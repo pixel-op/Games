@@ -103,8 +103,29 @@ var games = [
     title: "Blackjack",
     text: "Schlage den Dealer mit 21. Du startest mit 10 Pixelcoins.",
     href: "Blackjack.html",
-    hues: [350, 40, 150, 210, 280],
-    cards: true
+    tiles: [["A♠", "#f6f8ff", "#111a30"], ["K♥", "#f6f8ff", "#d6314a"]],
+    rot: true
+  },
+  {
+    title: "Zahlenfusion",
+    text: "Verschmelze gleiche Zahlen und knacke die 2048.",
+    href: "Zahlenfusion.html",
+    tiles: [["2", "hsl(224,60%,76%)", "#0b1322", 52, 52], ["4", "hsl(238,62%,70%)", "#0b1322", 52, 52], ["8", "hsl(252,63%,64%)", "#0b1322", 52, 52]],
+    gap: 4
+  },
+  {
+    title: "Flatterbot",
+    text: "Tippe zum Flattern und schlüpfe durch die Lücken. Wie weit kommst du?",
+    href: "Flatterbot.html",
+    tiles: [["", "#3ddc97", "#0b1322", 30, 38], ["🤖", "#eef3ff", "#0b1322", 40, 40], ["", "#3ddc97", "#0b1322", 30, 38]],
+    gap: 8
+  },
+  {
+    title: "Roulette",
+    text: "Setze Pixelcoins auf Zahlen, Farben und mehr. Du startest mit 10.",
+    href: "Roulette.html",
+    tiles: [["0", "#1f8a5b", "#fff", 36, 52], ["17", "#1b2233", "#fff", 36, 52], ["32", "#c0392b", "#fff", 36, 52]],
+    gap: 2
   }
 ];
 
@@ -117,12 +138,12 @@ games.forEach(function (g) {
 
   var thumb = document.createElement("div");
   thumb.className = "thumb";
-  if (g.cards) {
+  if (g.tiles) {
     thumb.style.flexDirection = "row"; thumb.style.alignItems = "center"; thumb.style.justifyContent = "center"; thumb.style.padding = "0"; thumb.style.gap = "0";
-    [["A♠", "#111a30"], ["K♥", "#d6314a"]].forEach(function (c, i) {
+    g.tiles.forEach(function (c, i, arr) {
       var k = document.createElement("div");
       k.textContent = c[0];
-      k.style.cssText = "width:56px;height:80px;border-radius:8px;background:#f6f8ff;color:" + c[1] + ";display:grid;place-items:center;font:800 22px var(--font-display);box-shadow:0 3px 8px rgba(0,0,0,.4);transform:rotate(" + (i ? 8 : -8) + "deg);margin:0 -6px";
+      k.style.cssText = "width:" + (c[3] || 56) + "px;height:" + (c[4] || 80) + "px;border-radius:8px;background:" + c[1] + ";color:" + c[2] + ";display:grid;place-items:center;font:800 22px var(--font-display);box-shadow:0 3px 8px rgba(0,0,0,.4);margin:0 " + (g.gap === undefined ? -6 : g.gap) + "px;transform:rotate(" + (g.rot ? (i - (arr.length - 1) / 2) * 8 : 0) + "deg)";
       thumb.appendChild(k);
     });
   } else g.hues.forEach(function (h, i) {

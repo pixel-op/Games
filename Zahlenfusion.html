@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Zahlenfusion</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap">
+<style>
+:root { --ink:#0b1322; --deep:#16284a; --card:#101d38; --paper:#eef3ff; --muted:#9db0d4; --accent:#ffcf5c; --accent-ink:#1a1405; --line:rgba(255,255,255,.14);
+  --font-display:"Bricolage Grotesque",ui-rounded,system-ui,sans-serif; --font-body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color-scheme:dark; }
+* { box-sizing:border-box; }
+html,body { height:100%; }
+body { margin:0; background:var(--ink); color:var(--paper); font-family:var(--font-body);
+  padding:max(10px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(10px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));
+  display:flex; justify-content:center; }
+.stage { width:100%; max-width:460px; height:100%; background:var(--deep); border-radius:20px; padding:16px; display:flex; flex-direction:column; gap:14px; overflow:auto;
+  user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent; }
+.top { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.back { color:var(--muted); text-decoration:none; font-size:13px; border:1px solid var(--line); border-radius:999px; padding:6px 12px; }
+h1 { margin:0; font-family:var(--font-display); font-weight:800; font-size:26px; letter-spacing:-.02em; }
+.scores { display:flex; gap:8px; }
+.sb { background:rgba(0,0,0,.25); border-radius:10px; padding:6px 12px; text-align:center; font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); min-width:64px; }
+.sb b { display:block; font-family:var(--font-display); font-size:20px; color:var(--paper); letter-spacing:0; font-variant-numeric:tabular-nums; }
+.row { display:flex; justify-content:space-between; align-items:center; gap:10px; color:var(--muted); font-size:14px; line-height:1.4; }
+.btn { border:0; border-radius:12px; padding:12px 18px; font-family:var(--font-display); font-weight:800; font-size:16px; cursor:pointer; background:var(--accent); color:var(--accent-ink); white-space:nowrap; }
+button:focus-visible,a:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+.boardwrap { position:relative; width:100%; aspect-ratio:1; touch-action:none; }
+.board { position:absolute; inset:0; background:rgba(0,0,0,.3); border-radius:14px; padding:8px; display:grid; grid-template:repeat(4,1fr)/repeat(4,1fr); gap:8px; }
+.cell { background:rgba(255,255,255,.06); border-radius:8px; }
+.tiles { position:absolute; inset:8px; }
+.tile { position:absolute; width:calc((100% - 24px)/4); height:calc((100% - 24px)/4); border-radius:8px; display:grid; place-items:center;
+  font-family:var(--font-display); font-weight:800; transition:left .1s ease,top .1s ease; color:#0b1322; font-variant-numeric:tabular-nums; }
+.tile.new { animation:pop .18s ease-out; } .tile.merge { animation:bump .18s ease-out; }
+@keyframes pop { from { transform:scale(.3); } to { transform:scale(1); } }
+@keyframes bump { 50% { transform:scale(1.15); } }
+.overlay { position:absolute; inset:0; border-radius:14px; background:rgba(8,14,28,.8); display:grid; place-content:center; justify-items:center; gap:12px; text-align:center; padding:20px; }
+.overlay h2 { margin:0; font-family:var(--font-display); font-size:34px; }
+.overlay p { margin:0; color:var(--muted); }
+[hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main class="stage">
+  <div class="top">
+    <a class="back" href="index.html">← Spiele</a>
+    <div class="scores">
+      <div class="sb">Punkte<b id="score">0</b></div>
+      <div class="sb">Rekord<b id="best">0</b></div>
+    </div>
+  </div>
+  <div class="row">
+    <div><h1>Zahlenfusion</h1>Gleiche Zahlen verschmelzen. Erreiche <b>2048</b>! Aber Vorsicht: Alle 12 Züge fällt ein <b>Stein</b> aufs Feld, der nie verschwindet.<div id="stone" style="margin-top:6px;color:var(--accent);font-weight:600"></div></div>
+    <button class="btn" id="new" type="button">Neu</button>
+  </div>
+  <div class="boardwrap" id="bw">
+    <div class="board" id="board"></div>
+    <div class="tiles" id="tiles"></div>
+    <div class="overlay" id="ov" hidden>
+      <h2 id="ovT">Game Over</h2><p id="ovP"></p>
+      <button class="btn" id="ovB" type="button">Nochmal</button>
+    </div>
+  </div>
+</main>
+<script>
+(function () {
+  var STONE_EVERY = 12, moves = 0, N = 4, grid, score, best = 0, won = false, over = false, nextId = 1;
+  var $ = function (i) { return document.getElementById(i); };
+  function load() { try { return +localStorage.getItem("zf_best") || 0; } catch (e) { return 0; } }
+  function save(v) { try { localStorage.setItem("zf_best", v); } catch (e) {} }
+  for (var i = 0; i < 16; i++) { var c = document.createElement("div"); c.className = "cell"; $("board").appendChild(c); }
+
+  function empty() { var a = []; for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) if (!grid[r][c]) a.push([r, c]); return a; }
+  function spawn() {
+    var e = empty(); if (!e.length) return;
+    var p = e[Math.floor(Math.random() * e.length)];
+    grid[p[0]][p[1]] = { v: Math.random() < .9 ? 2 : 4, id: nextId++, fresh: true };
+  }
+  function spawnStone() {
+    var e = empty(); if (!e.length) return;
+    var p = e[Math.floor(Math.random() * e.length)];
+    grid[p[0]][p[1]] = { v: -1, stone: true, id: nextId++, fresh: true };
+  }
+  function start() {
+    moves = 0;
+    grid = []; for (var r = 0; r < N; r++) { grid.push([null, null, null, null]); }
+    score = 0; won = false; over = false; $("ov").hidden = true;
+    spawn(); spawn(); render();
+  }
+  function color(v) { var l = Math.log2(v); return "hsl(" + (210 + l * 14) + "," + (60 + Math.min(l * 3, 25)) + "%," + Math.max(80 - l * 4, 46) + "%)"; }
+  function render() {
+    var t = $("tiles"), have = {};
+    Array.prototype.forEach.call(t.children, function (e) { have[e.dataset.id] = e; });
+    var keep = {};
+    for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) {
+      var g = grid[r][c]; if (!g) continue;
+      keep[g.id] = 1;
+      var e = have[g.id];
+      if (!e) { e = document.createElement("div"); e.dataset.id = g.id; t.appendChild(e); e.className = "tile"; }
+      e.style.left = "calc(" + c + " * (100% - 24px) / 4 + " + c * 8 + "px)";
+      e.style.top = "calc(" + r * 1 + " * (100% - 24px) / 4 + " + r * 8 + "px)";
+      e.textContent = g.stone ? "\u25A0" : g.v; e.style.background = g.stone ? "#3a4660" : color(g.v); e.style.color = g.stone ? "#9db0d4" : "#0b1322";
+      e.style.fontSize = g.v < 100 ? "clamp(22px,8vw,36px)" : g.v < 1000 ? "clamp(20px,7vw,32px)" : "clamp(16px,5.5vw,26px)";
+      if (g.fresh) { e.classList.remove("new", "merge"); void e.offsetWidth; e.classList.add("new"); g.fresh = false; }
+      if (g.merged) { e.classList.remove("new", "merge"); void e.offsetWidth; e.classList.add("merge"); g.merged = false; }
+    }
+    Object.keys(have).forEach(function (id) { if (!keep[id]) have[id].remove(); });
+    $("score").textContent = score; $("best").textContent = best;
+    var left = STONE_EVERY - (moves % STONE_EVERY); $("stone").textContent = "Nächster Stein in " + left + (left === 1 ? " Zug" : " Zügen") + " · Freie Felder: " + empty().length;
+  }
+  function move(dir) { // 0 links, 1 hoch, 2 rechts, 3 runter
+    if (over) return;
+    var moved = false, gained = 0;
+    for (var k = 0; k < N; k++) {
+      var line = [];
+      for (var j = 0; j < N; j++) {
+        var r = dir === 0 || dir === 2 ? k : (dir === 1 ? j : N - 1 - j);
+        var c = dir === 1 || dir === 3 ? k : (dir === 0 ? j : N - 1 - j);
+        line.push([r, c]);
+      }
+      var w = 0, lastT = null;
+      for (var j2 = 0; j2 < N; j2++) {
+        var p = line[j2], cell = grid[p[0]][p[1]];
+        if (!cell) continue;
+        if (cell.stone) { w = j2 + 1; lastT = null; continue; }
+        if (lastT && lastT.v === cell.v) {
+          lastT.v *= 2; lastT.merged = true; gained += lastT.v; grid[p[0]][p[1]] = null; lastT = null; moved = true;
+        } else {
+          var q = line[w];
+          if (q !== p) { grid[p[0]][p[1]] = null; grid[q[0]][q[1]] = cell; moved = true; }
+          w++; lastT = cell;
+        }
+      }
+    }
+    if (!moved) return;
+    score += gained; if (score > best) { best = score; save(best); }
+    moves++; spawn(); if (moves % STONE_EVERY === 0) spawnStone(); render();
+    var has2048 = grid.some(function (row) { return row.some(function (g) { return g && g.v >= 2048; }); });
+    if (has2048 && !won) { won = true; showOv("Geschafft! 2048", "Weiter geht's, oder starte neu.", "Weiterspielen", function () { $("ov").hidden = true; }); return; }
+    if (!canMove()) { over = true; showOv("Game Over", "Punkte: " + score, "Nochmal", start); }
+  }
+  function canMove() {
+    if (empty().length) return true;
+    for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) {
+      var v = grid[r][c].v; if (grid[r][c].stone) continue;
+      if ((c + 1 < N && !grid[r][c + 1].stone && grid[r][c + 1].v === v) || (r + 1 < N && !grid[r + 1][c].stone && grid[r + 1][c].v === v)) return true;
+    }
+    return false;
+  }
+  var ovAction = start;
+  function showOv(t, p, b, fn) { $("ovT").textContent = t; $("ovP").textContent = p; $("ovB").textContent = b; ovAction = fn; $("ov").hidden = false; }
+  $("ovB").addEventListener("click", function () { ovAction(); });
+  $("new").addEventListener("click", start);
+
+  document.addEventListener("keydown", function (e) {
+    var m = { ArrowLeft: 0, a: 0, ArrowUp: 1, w: 1, ArrowRight: 2, d: 2, ArrowDown: 3, s: 3 }[e.key];
+    if (m !== undefined) { e.preventDefault(); move(m); }
+  });
+  var sx, sy, bw = $("bw");
+  bw.addEventListener("pointerdown", function (e) { sx = e.clientX; sy = e.clientY; });
+  bw.addEventListener("pointerup", function (e) {
+    if (sx === undefined) return;
+    var dx = e.clientX - sx, dy = e.clientY - sy; sx = undefined;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+    if (Math.abs(dx) > Math.abs(dy)) move(dx < 0 ? 0 : 2); else move(dy < 0 ? 1 : 3);
+  });
+  best = load(); start();
+})();
+</script>
+</body>
+</html>
