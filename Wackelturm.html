@@ -1,0 +1,473 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Wackelturm</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap">
+<style>
+/* Layout: one portrait play field, centred, HUD floating on top, cards over it. Single dark look by choice. */
+:root {
+  --ink: #0b1322;
+  --deep: #16284a;
+  --card: #101d38;
+  --paper: #eef3ff;
+  --muted: #9db0d4;
+  --accent: #ffcf5c;
+  --accent-ink: #1a1405;
+  --line: rgba(255, 255, 255, 0.14);
+  --font-display: "Bricolage Grotesque", ui-rounded, system-ui, sans-serif;
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-body);
+  padding-block: 10px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex;
+  justify-content: center;
+}
+.stage {
+  position: relative;
+  width: 100%;
+  max-width: 460px;
+  height: 100%;
+  min-height: 0;
+  border-radius: 20px;
+  overflow: hidden;
+  background: var(--deep);
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+canvas { display: block; width: 100%; height: 100%; }
+
+.hud {
+  position: absolute;
+  inset: 0 0 auto 0;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: start;
+  padding: 14px 16px;
+  pointer-events: none;
+}
+.best { display: grid; gap: 2px; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.best b { font-family: var(--font-display); font-size: 22px; letter-spacing: 0; color: var(--paper); font-variant-numeric: tabular-nums; }
+.score {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 64px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.45);
+}
+.sound {
+  justify-self: end;
+  pointer-events: auto;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 7px 13px;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(8, 14, 28, 0.58);
+  backdrop-filter: blur(3px);
+}
+.card {
+  width: min(330px, 100%);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 24px 22px 20px;
+  display: grid;
+  gap: 14px;
+}
+.card h1, .card h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 40px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.card p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.5; }
+.card p strong { color: var(--paper); font-weight: 600; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.stats div { display: grid; gap: 2px; }
+.stats span { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.stats b { font-family: var(--font-display); font-size: 30px; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.tag { justify-self: start; background: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; }
+.btn {
+  width: 100%;
+  border: 0;
+  border-radius: 12px;
+  padding: 14px 18px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 18px;
+  cursor: pointer;
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.btn.ghost { background: transparent; color: var(--paper); border: 1px solid var(--line); font-size: 15px; font-weight: 600; padding: 11px 16px; }
+.hint { font-size: 12px; color: var(--muted); text-align: center; }
+.sharetext { user-select: text; -webkit-user-select: text; font-size: 12px; color: var(--muted); line-height: 1.4; }
+</style>
+
+<main class="stage" id="stage">
+  <canvas id="cv" aria-label="Spielfeld Wackelturm"></canvas>
+
+  <div class="hud">
+    <div class="best"><span>Rekord</span><b id="best">0</b></div>
+    <div class="score" id="score" aria-live="polite">0</div>
+    <button class="sound" id="sound" type="button">Ton an</button>
+  </div>
+
+  <section class="overlay" id="ready">
+    <div class="card">
+      <h1>Wackelturm</h1>
+      <p>Setze jeden Block so genau wie möglich auf den Turm. <strong>Was über den Rand ragt, fällt ab</strong> und der Turm wird schmaler.</p>
+      <p>Punktgenau gesetzt gibt <strong>+2</strong>, und drei Treffer in Folge machen den Turm wieder breiter.</p>
+      <button class="btn" id="start" type="button">Starten</button>
+      <div class="hint">Tippen oder Leertaste lässt den Block fallen.</div>
+    </div>
+  </section>
+
+  <section class="overlay" id="over" hidden>
+    <div class="card">
+      <h2>Turm gefallen</h2>
+      <span class="tag" id="newbest" hidden>Neuer Rekord</span>
+      <div class="stats">
+        <div><span>Punkte</span><b id="oScore">0</b></div>
+        <div><span>Stockwerke</span><b id="oFloors">0</b></div>
+        <div><span>Rekord</span><b id="oBest">0</b></div>
+      </div>
+      <button class="btn" id="again" type="button">Nochmal</button>
+      <button class="btn ghost" id="copy" type="button">Ergebnis kopieren</button>
+      <div class="sharetext" id="sharetext"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var W = 300, BH = 22, START_W = 150;
+  var FONT = '"Bricolage Grotesque", system-ui, sans-serif';
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var stage = document.getElementById("stage");
+  var cv = document.getElementById("cv");
+  var ctx = cv.getContext("2d");
+  var elScore = document.getElementById("score");
+  var elBest = document.getElementById("best");
+  var elReady = document.getElementById("ready");
+  var elOver = document.getElementById("over");
+  var btnSound = document.getElementById("sound");
+  var btnStart = document.getElementById("start");
+  var btnAgain = document.getElementById("again");
+  var btnCopy = document.getElementById("copy");
+  var elShare = document.getElementById("sharetext");
+
+  function load(k, d) { try { var v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } }
+  function save(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) {} }
+
+  var best = parseInt(load("wackelturm-best", "0"), 10) || 0;
+  var audioOn = load("wackelturm-sound", "1") === "1";
+  var ac = null;
+
+  var scale = 1, H = 600;
+  var state = "ready";
+  var blocks, mover, debris, pops, pulses, cam, combo, score, newBest;
+  var t = 0;
+
+  var stars = [];
+  for (var i = 0; i < 60; i++) stars.push({ x: Math.random() * W, y: Math.random() * 900, r: 0.5 + Math.random() * 1.1 });
+
+  function resize() {
+    var r = cv.getBoundingClientRect();
+    var dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    var cw = Math.max(1, Math.round(r.width * dpr));
+    var chh = Math.max(1, Math.round(r.height * dpr));
+    cv.width = cw; cv.height = chh;
+    scale = cw / W; H = chh / scale;
+  }
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(stage);
+  window.addEventListener("resize", resize);
+  resize();
+
+  function baseY() { return H - 96; }
+  function yFor(level) { return baseY() - (level + 1) * BH; }
+  function speed() { return Math.min(95 + (blocks.length - 1) * 5, 260); }
+
+  function updateHud() {
+    elScore.textContent = score;
+    elBest.textContent = best;
+    btnSound.textContent = audioOn ? "Ton an" : "Ton aus";
+  }
+
+  function reset() {
+    blocks = [{ x: (W - START_W) / 2, w: START_W, hue: 200 }];
+    debris = []; pops = []; pulses = [];
+    cam = 0; combo = 0; score = 0; newBest = false;
+    spawn();
+    updateHud();
+  }
+
+  function spawn() {
+    var top = blocks[blocks.length - 1];
+    var dir = Math.random() < 0.5 ? 1 : -1;
+    var w = top.w;
+    mover = { w: w, hue: (200 + blocks.length * 13) % 360, dir: dir, x: dir === 1 ? -w * 0.4 : W - w * 0.6 };
+  }
+
+  /* ---- sound ---- */
+  function initAudio() {
+    if (ac) { if (ac.state === "suspended") ac.resume(); return; }
+    try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { ac = null; }
+  }
+  function tone(freq, dur, type, vol, delay) {
+    if (!audioOn || !ac) return;
+    try {
+      var o = ac.createOscillator(), g = ac.createGain();
+      var t0 = ac.currentTime + (delay || 0);
+      o.type = type || "sine"; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(vol || 0.15, t0 + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g); g.connect(ac.destination);
+      o.start(t0); o.stop(t0 + dur + 0.03);
+    } catch (e) {}
+  }
+  function sfx(kind) {
+    if (kind === "place") tone(170 + (blocks.length % 12) * 15, 0.13, "triangle", 0.2);
+    else if (kind === "perfect") {
+      var base = 520 + Math.min(combo, 6) * 40;
+      tone(base, 0.12, "sine", 0.16); tone(base * 1.25, 0.12, "sine", 0.16, 0.07); tone(base * 1.5, 0.18, "sine", 0.16, 0.14);
+    } else if (kind === "fail") { tone(130, 0.4, "sawtooth", 0.13); tone(82, 0.5, "sawtooth", 0.12, 0.08); }
+  }
+
+  /* ---- game flow ---- */
+  function startGame() {
+    initAudio();
+    reset();
+    state = "play";
+    elReady.hidden = true; elOver.hidden = true;
+  }
+
+  function addDebris(x, w, level, hue, vx) {
+    debris.push({ x: x, w: w, y: yFor(level), vy: 0, vx: vx || 0, hue: hue });
+  }
+
+  function endGame() {
+    state = "over";
+    mover = null;
+    if (score > best) { best = score; newBest = score > 0; save("wackelturm-best", best); }
+    updateHud();
+    setTimeout(function () {
+      if (state !== "over") return;
+      document.getElementById("oScore").textContent = score;
+      document.getElementById("oFloors").textContent = blocks.length - 1;
+      document.getElementById("oBest").textContent = best;
+      document.getElementById("newbest").hidden = !newBest;
+      elShare.textContent = "";
+      btnCopy.textContent = "Ergebnis kopieren";
+      elOver.hidden = false;
+      btnAgain.focus({ preventScroll: true });
+    }, 650);
+  }
+
+  function drop() {
+    if (state !== "play" || !mover) return;
+    var top = blocks[blocks.length - 1];
+    var level = blocks.length;
+    var left = Math.max(mover.x, top.x);
+    var right = Math.min(mover.x + mover.w, top.x + top.w);
+    var ov = right - left;
+
+    if (ov <= 1) {
+      addDebris(mover.x, mover.w, level, mover.hue, mover.dir * 40);
+      sfx("fail");
+      endGame();
+      return;
+    }
+
+    var nx = left, nw = ov;
+    var perfect = Math.abs(mover.x - top.x) <= 5;
+    if (perfect) {
+      combo++;
+      nx = top.x; nw = top.w;
+      if (combo >= 3 && nw < START_W) {
+        var g = Math.min(6, START_W - nw);
+        nx -= g / 2; nw += g;
+      }
+      score += 2;
+      pulses.push({ x: nx, w: nw, y: yFor(level), t: 0 });
+      pops.push({ text: combo > 1 ? "Perfekt x" + combo : "Perfekt", x: nx + nw / 2, y: yFor(level) - 6, t: 0 });
+      sfx("perfect");
+    } else {
+      combo = 0;
+      score += 1;
+      if (mover.x < top.x) addDebris(mover.x, top.x - mover.x, level, mover.hue, -30);
+      if (mover.x + mover.w > top.x + top.w) addDebris(right, mover.x + mover.w - right, level, mover.hue, 30);
+      sfx("place");
+    }
+    blocks.push({ x: nx, w: nw, hue: mover.hue });
+    spawn();
+    updateHud();
+  }
+
+  /* ---- input ---- */
+  cv.addEventListener("pointerdown", function (e) { e.preventDefault(); drop(); });
+  document.addEventListener("keydown", function (e) {
+    if (e.target && e.target.tagName === "BUTTON") return;
+    if (e.code === "Space" || e.code === "Enter" || e.code === "ArrowDown") {
+      e.preventDefault();
+      if (state === "play") drop();
+      else if (state === "ready" || (state === "over" && !elOver.hidden)) startGame();
+    }
+  });
+  btnStart.addEventListener("click", startGame);
+  btnAgain.addEventListener("click", startGame);
+  btnSound.addEventListener("click", function () {
+    audioOn = !audioOn; save("wackelturm-sound", audioOn ? "1" : "0");
+    if (audioOn) initAudio();
+    updateHud();
+  });
+
+  function selectShare() {
+    try {
+      var r = document.createRange(); r.selectNodeContents(elShare);
+      var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+    } catch (e) {}
+  }
+  btnCopy.addEventListener("click", function () {
+    var text = "Wackelturm: " + score + " Punkte, " + (blocks.length - 1) + " Stockwerke. Schaffst du mehr?";
+    elShare.textContent = text;
+    var started = false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        started = true;
+        navigator.clipboard.writeText(text).then(function () {
+          btnCopy.textContent = "Kopiert";
+          setTimeout(function () { btnCopy.textContent = "Ergebnis kopieren"; }, 1800);
+        }, selectShare);
+      }
+    } catch (e) { started = false; }
+    if (!started) selectShare();
+  });
+
+  /* ---- update ---- */
+  function update(dt) {
+    t += dt;
+    if (mover && (state === "play" || state === "ready")) {
+      mover.x += mover.dir * speed() * dt;
+      var lo = -mover.w * 0.4, hi = W - mover.w * 0.6;
+      if (mover.x > hi) { mover.x = hi; mover.dir = -1; }
+      else if (mover.x < lo) { mover.x = lo; mover.dir = 1; }
+    }
+    var target = Math.max(0, H * 0.42 - yFor(blocks.length));
+    cam = reduce ? target : cam + (target - cam) * Math.min(1, dt * 5);
+
+    for (var i = debris.length - 1; i >= 0; i--) {
+      var d = debris[i];
+      d.vy += 900 * dt; d.y += d.vy * dt; d.x += d.vx * dt;
+      if (d.y + cam > H + 60) debris.splice(i, 1);
+    }
+    for (var j = pops.length - 1; j >= 0; j--) { pops[j].t += dt; if (pops[j].t > 0.9) pops.splice(j, 1); }
+    for (var k = pulses.length - 1; k >= 0; k--) { pulses[k].t += dt; if (pulses[k].t > 0.45) pulses.splice(k, 1); }
+  }
+
+  /* ---- draw ---- */
+  function rr(x, y, w, h, r) {
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h);
+  }
+  function block(x, y, w, hue, alpha) {
+    ctx.globalAlpha = alpha == null ? 1 : alpha;
+    ctx.fillStyle = "hsl(" + hue + ",66%,58%)"; rr(x, y, w, BH, 3); ctx.fill();
+    ctx.fillStyle = "hsla(" + hue + ",85%,80%,.85)"; ctx.fillRect(x + 1.5, y + 1, Math.max(0, w - 3), 3.5);
+    ctx.fillStyle = "hsla(" + hue + ",60%,30%,.55)"; ctx.fillRect(x + 1.5, y + BH - 4.5, Math.max(0, w - 3), 3.5);
+    ctx.globalAlpha = 1;
+  }
+
+  function draw() {
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    var n = blocks.length;
+
+    var g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, "hsl(232,48%,9%)");
+    g.addColorStop(1, "hsl(" + (205 + Math.min(n, 50) * 0.6) + ",50%,24%)");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+    var starAlpha = Math.min(0.9, 0.18 + n / 40);
+    ctx.fillStyle = "rgba(238,243,255," + starAlpha + ")";
+    for (var s = 0; s < stars.length; s++) {
+      var st = stars[s];
+      var sy = (((st.y + (reduce ? 0 : cam * 0.2)) % H) + H) % H;
+      ctx.fillRect(st.x, sy, st.r, st.r);
+    }
+
+    var gy = baseY() + cam;
+    if (gy < H) {
+      ctx.fillStyle = "#1a2c52"; ctx.fillRect(0, gy, W, H - gy + 4);
+      ctx.fillStyle = "#2c4478"; ctx.fillRect(0, gy, W, 2);
+    }
+
+    for (var i = 0; i < blocks.length; i++) {
+      var y = yFor(i) + cam;
+      if (y > H || y < -BH) continue;
+      block(blocks[i].x, y, blocks[i].w, blocks[i].hue);
+    }
+
+    for (var d = 0; d < debris.length; d++) {
+      var db = debris[d];
+      block(db.x, db.y + cam, db.w, db.hue, 0.9);
+    }
+
+    for (var p = 0; p < pulses.length; p++) {
+      var pu = pulses[p], k = pu.t / 0.45, pad = k * 12;
+      ctx.strokeStyle = "rgba(255,255,255," + (1 - k) + ")"; ctx.lineWidth = 2;
+      rr(pu.x - pad, pu.y + cam - pad, pu.w + pad * 2, BH + pad * 2, 5 + pad * 0.5); ctx.stroke();
+    }
+
+    if (mover) block(mover.x, yFor(n) + cam, mover.w, mover.hue);
+
+    ctx.textAlign = "center";
+    for (var q = 0; q < pops.length; q++) {
+      var po = pops[q], a = 1 - po.t / 0.9;
+      ctx.font = "800 15px " + FONT;
+      ctx.fillStyle = "rgba(255,255,255," + a + ")";
+      ctx.fillText(po.text, po.x, po.y + cam - po.t * 34);
+    }
+  }
+
+  var last = 0;
+  function frame(ts) {
+    var dt = Math.min(0.033, (ts - last) / 1000 || 0.016);
+    last = ts;
+    update(dt); draw();
+    requestAnimationFrame(frame);
+  }
+
+  reset();
+  requestAnimationFrame(frame);
+})();
+</script>
+
+</body></html>
