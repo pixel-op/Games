@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bergwerk-Tycoon</title>
+<style>
+:root{--bg:#120d0a;--p:#1f1712;--p2:#2c2119;--ln:rgba(255,190,120,.2);--tx:#f4e8da;--mu:#b9a48f;--ac:#ffb347;--bad:#ff6b5a;--ok:#7be08a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(800px 500px at 50% -10%,#3a2616,var(--bg));color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--ln);background:var(--p2);border-radius:8px;padding:7px 10px;min-height:36px}
+button:hover{border-color:var(--ac)}
+button.no{opacity:.45}
+button.pri{background:var(--ac);color:#2a1500;border-color:var(--ac);font-weight:700}
+.wrap{max-width:1150px;margin:0 auto;display:grid;gap:8px}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{background:var(--p);border:1px solid var(--ln);border-radius:10px;padding:5px 10px;white-space:nowrap}
+.chip b{color:var(--ac)}.chip.bad b{color:var(--bad)}
+.grow{flex:1;min-width:140px}
+.pb{height:7px;background:#0d0906;border-radius:4px;overflow:hidden;margin-top:3px}
+.pb i{display:block;height:100%;background:var(--ac)}.pb.r i{background:var(--bad)}
+.goal{color:var(--mu);font-size:13px}
+.main{display:grid;grid-template-columns:130px minmax(0,1fr) 340px;gap:8px}
+@media(max-width:860px){.main{grid-template-columns:1fr}.lv{display:flex;overflow-x:auto;gap:6px}.lv .it{min-width:120px}}
+.box{background:var(--p);border:1px solid var(--ln);border-radius:12px;padding:8px}
+.map{display:grid;grid-template-columns:repeat(8,1fr);gap:3px}
+.c{aspect-ratio:1;padding:0;font-size:clamp(16px,4.5vw,28px);border-radius:5px;display:grid;place-items:center;border:1px solid #0006;position:relative}
+.c.u{background:#0a0705}
+.c.d{background:#3a2a1e}.c.x{background:#4a1f18}
+.c.s{background:#5b6370}.c.k{background:#25252c}.c.e{background:#8a4c24}.c.g{background:#8c7014}.c.d4{background:#15606e}.c.o{background:#3b2f31}
+.c.sel{outline:2px solid #fff;z-index:1}.c.r{box-shadow:inset 0 0 0 2px #ffd36b}
+.c.job::after{content:"⏳";position:absolute;right:0;bottom:0;font-size:12px}
+.tabs{display:flex;gap:4px;margin-bottom:8px}.tabs button{flex:1;padding:6px 2px;font-size:13px}.tabs .act{background:var(--ac);color:#2a1500;font-weight:700}
+.it{border:1px solid var(--ln);border-radius:10px;padding:7px;margin-bottom:6px;background:var(--p2)}
+.it.sel{border-color:var(--ac)}.it.cur{border-color:#fff}
+.it h4{margin:0 0 2px;font-size:14px}.it p{margin:2px 0;color:var(--mu);font-size:12.5px}
+.row{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
+h3{margin:8px 0 5px;font-size:14px;color:var(--ac)}
+#panel{max-height:520px;overflow:auto}
+.log{max-height:110px;overflow:auto;font-size:13px;margin:0;padding:0;list-style:none}
+.log li{padding:2px 0;border-bottom:1px solid var(--ln)}.log .ok{color:var(--ok)}.log .bad{color:var(--bad)}.log .ev{color:var(--ac)}
+#toast{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);background:#000d;border:1px solid var(--ac);padding:8px 14px;border-radius:20px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center;z-index:9}
+#toast.v{opacity:1}
+#md{position:fixed;inset:0;background:#000b;display:none;place-items:center;padding:16px;z-index:10}#md.v{display:grid}
+#md .box{max-width:440px;width:100%;background:var(--p2)}
+.mk{display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap}
+.up{color:var(--ok)}.dn{color:var(--bad)}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="bar"><div id="top" class="bar grow"></div><button data-a="help">❓ Anleitung</button><button data-a="reset">♻️ Reset</button></div>
+ <div class="goal" id="goal"></div>
+ <div class="main">
+  <div class="lv" id="lv"></div>
+  <div class="box"><div class="map" id="map"></div><p class="goal" id="hint" style="margin:6px 0 0;text-align:center"></p></div>
+  <div class="box"><div class="tabs" id="tabs"></div><div id="panel"></div></div>
+ </div>
+ <div class="box"><div class="goal" id="goals"></div><ul class="log" id="log"></ul></div>
+</div>
+<div id="toast"></div>
+<div id="md"><div class="box"><h3 id="mt"></h3><p id="mx"></p><div class="row" id="mb"></div></div></div>
+<script>
+var KEY="bergwerk_v1",W=8,N=48;
+var RS=["stone","coal","ore","gold","gem","bar"],RN={stone:"Stein",coal:"Kohle",ore:"Erz",gold:"Gold",gem:"Edelsteine",bar:"Barren"},RI={stone:"🪨",coal:"⚫",ore:"🔶",gold:"🟡",gem:"💎",bar:"🔩"};
+var BP={stone:2,coal:6,ore:12,gold:45,gem:130,bar:40};
+var TY={s:{n:"Stein",i:"🪨",r:"stone",tm:3,nd:1,en:1,k:"s"},k:{n:"Kohle",i:"⚫",r:"coal",tm:4,nd:1,en:1,k:"k"},e:{n:"Erz",i:"🔶",r:"ore",tm:5,nd:2,en:2,k:"e"},g:{n:"Gold",i:"🟡",r:"gold",tm:7,nd:3,en:2,k:"g"},d:{n:"Edelsteine",i:"💎",r:"gem",tm:10,nd:4,en:3,k:"d4"},o:{n:"Hindernis (Fels)",i:"🧱",r:"",tm:8,nd:2,en:2,k:"o"}};
+var TN=["","Spitzhacke","Stahlhacke","Presslufthammer","Diamantbohrer"];
+var TC=[0,[200,{ore:10}],[800,{gold:10}],[2500,{gold:20,gem:5}]];
+var B={
+ conv:{n:"Förderband",i:"➡️",c:[40,{stone:5}],e:.5,lv:1,r:2,d:"Verbindet Bohrmaschinen in Reichweite 2 mit dem Lager."},
+ lift:{n:"Aufzug",i:"🛗",c:[300,{ore:10}],e:2,lv:2,d:"Öffnet dasselbe Feld auf der Ebene darunter und verbindet sie mit dem Lager."},
+ drill:{n:"Bohrmaschine",i:"⛏️",c:[250,{ore:8}],e:3,lv:2,r:1,d:"Gräbt alle 8 s ein Nachbarfeld (Reichweite 1). Braucht Förderband, Arbeiter, Energie."},
+ smelt:{n:"Schmelzofen",i:"🔥",c:[400,{stone:20}],e:3,lv:3,d:"2 Erz + 1 Kohle → 1 Barren alle 4 s."},
+ store:{n:"Lagerraum",i:"📦",c:[120,{stone:10}],e:0,lv:1,d:"+100 Lager je Rohstoff."},
+ gen:{n:"Generator",i:"🔋",c:[150,{ore:5}],e:-8,lv:1,d:"+8 Energie. Verbrennt 1 Kohle pro 10 s."},
+ supp:{n:"Stützbalken",i:"🪵",c:[50,{stone:10}],e:0,lv:1,r:2,d:"Senkt die Einsturzgefahr der Ebene."},
+ light:{n:"Lichtanlage",i:"💡",c:[120,{coal:3}],e:1,lv:2,r:2,d:"Deckt Felder im Umkreis 2 auf."},
+ work:{n:"Werkstatt",i:"🔧",c:[300,{ore:10}],e:1,lv:1,d:"Schaltet Verbesserungen frei."},
+ sell:{n:"Verkaufsstation",i:"💰",c:[200,{stone:10}],e:1,lv:2,d:"Verkauft Auto-Rohstoffe (2 Stück/s)."}
+};
+var UP={speed:["Schnelleres Graben",5,100,"−12 % Grabzeit"],cap:["Lager-Ausbau",5,80,"+50 Lager je Rohstoff"],eco:["Energiesparen",3,150,"−10 % Energiebedarf"],mach:["Maschinenstärke",3,200,"+25 % Maschinentempo"],sup:["Stützverstärkung",3,150,"+30 % Stützwirkung"]};
+var XP=[0,60,200,500,1200],UNL={2:"Ebene 2, Aufzug, Bohrmaschine, Licht, Verkaufsstation",3:"Ebene 3, Schmelzofen",4:"Ebene 4",5:"Maximalstufe"};
+var GO=[["Gräbe 10 Felder",function(s,h){return s.st.dug>=10}],["Finde 10 Erz",function(s){return s.st.f.ore>=10}],["Baue ein Förderband",function(s,h){return h.conv}],["Erreiche Stufe 2",function(s){return s.lv>=2}],["Baue einen Aufzug",function(s,h){return h.lift}],["Baue eine Bohrmaschine",function(s,h){return h.drill}],["Erreiche Ebene 3",function(s){return s.st.deep>=3}],["Verkaufe für 1000 💰",function(s){return s.st.sold>=1000}],["Baue einen Schmelzofen",function(s,h){return h.smelt}],["Finde 5 Edelsteine",function(s){return s.st.f.gem>=5}]];
+var S,M=[],modalOpen=false,logs=[],tt,btn=[];
+var $=function(s){return document.querySelector(s)};
+
+function genLv(l){var c=[];for(var i=0;i<N;i++){var r=Math.random()*100,t="s",w=[["o",7],["d",l*3],["g",l?2+l*4:1],["e",12+l*4],["k",16]],a=0;
+ for(var j=0;j<w.length;j++){a+=w[j][1];if(r<a){t=w[j][0];break}}c.push({t:t,v:0,d:0,b:"",x:0,br:0,p:0})}return c}
+function fresh(){var L=[0,1,2,3].map(genLv);var s={money:500,res:{stone:30,coal:10,ore:5,gold:0,gem:0,bar:0},lv:1,xp:0,sel:null,cl:0,cs:null,tab:"cell",L:L,as:[3,0,0,0],w:3,pick:1,up:{speed:0,cap:0,eco:0,mach:0,sup:0},job:null,auto:{},P:{},st:{dug:0,sold:0,deep:1,f:{stone:0,coal:0,ore:0,gold:0,gem:0}},gd:[],tut:0,evt:60,t:0,gt:0,wt:{}};
+ RS.forEach(function(r){s.P[r]={f:1,d:0}});
+ var c=L[0][16];c.t="s";c.d=1;c.v=1;S=s;reveal(0,16);return s}
+function load(){fresh();try{var j=JSON.parse(localStorage.getItem(KEY));if(j&&j.L&&j.L.length===4)for(var k in j)S[k]=j[k]}catch(e){}S.sel=null;S.cs=null}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function toast(m){var t=$("#toast");t.textContent=m;t.className="v";clearTimeout(tt);tt=setTimeout(function(){t.className=""},2300)}
+function Lg(m,c,q){logs.unshift({m:m,c:c||""});logs.length=Math.min(logs.length,30);if(!q)toast(m);$("#log").innerHTML=logs.map(function(l){return"<li class='"+l.c+"'>"+l.m+"</li>"}).join("")}
+function f0(x){return Math.floor(x+1e-9)}
+function nb(i,r,orth){var o=[],x=i%W,y=Math.floor(i/W);for(var dy=-r;dy<=r;dy++)for(var dx=-r;dx<=r;dx++){if(!dx&&!dy)continue;if(orth&&dx&&dy)continue;var a=x+dx,b=y+dy;if(a>=0&&a<W&&b>=0&&b<6)o.push(b*W+a)}return o}
+function reveal(l,i){nb(i,1,1).forEach(function(j){S.L[l][j].v=1})}
+function each(f){for(var l=0;l<4;l++)for(var i=0;i<N;i++)f(l,i,S.L[l][i])}
+
+function E(){
+ var e={n:{},act:{},mc:[0,0,0,0],sp:[0,0,0,0],dg:[0,0,0,0],gens:0,dem:0,lift:[1,0,0,0]};
+ each(function(l,i,c){if(c.d&&!c.x)e.dg[l]++;var b=c.b;if(!b)return;e.n[b]=(e.n[b]||0)+1;if(c.br)return;e.act[b]=(e.act[b]||0)+1;
+  if(b==="drill"||b==="smelt")e.mc[l]++;if(b==="supp")e.sp[l]++;if(b==="lift")e.lift[l]=1;
+  if(b==="gen"){if(S.res.coal>=1)e.gens++}else e.dem+=B[b].e});
+ e.dem*=1-.1*S.up.eco;if(S.job)e.dem+=TY[S.L[S.job.l][S.job.i].t].en;
+ e.sup=3+8*e.gens;e.eff=e.dem>0?Math.min(1,e.sup/e.dem):1;
+ e.cap=50+100*(e.n.store||0)+50*S.up.cap;
+ e.wf=e.mc.map(function(m,l){return m?Math.min(1,S.as[l]/m):1});
+ e.dng=e.dg.map(function(d,l){return d*(l+1)*.35/(6+6*e.sp[l]*(1+.3*S.up.sup))});
+ return e}
+function add(r,n,e){var cap=(e||E()).cap,a=Math.max(0,Math.min(n,cap-S.res[r]));S.res[r]+=a;return a}
+function digDone(l,i,man){
+ var c=S.L[l][i],t=TY[c.t],e=E();c.d=1;c.v=1;reveal(l,i);S.st.dug++;S.st.deep=Math.max(S.st.deep,l+1);
+ if(t.r){var n=c.t==="s"?2:1+(l>>1),a=add(t.r,n,e);if(S.st.f[t.r]!==undefined)S.st.f[t.r]+=a;if(man||a)Lg("Gefunden: "+a+"× "+RI[t.r]+" "+RN[t.r]+(a<n?" (Lager voll)":""),"ok",!man)}
+ else if(man)Lg("Hindernis weggesprengt.","",true)}
+function sell(r,a,q){a=Math.min(a,f0(S.res[r]));if(a<=0){if(!q)toast("Kein "+RN[r]+" im Lager.");return}
+ var v=a*Math.round(BP[r]*S.P[r].f);S.res[r]-=a;S.money+=v;S.st.sold+=v;S.xp+=v/8;lvCheck();if(!q)Lg("Verkauft: "+a+"× "+RN[r]+" für "+v+" 💰","ok")}
+function lvCheck(){while(S.lv<5&&S.xp>=XP[S.lv]){S.lv++;Lg("⭐ Bergwerkstufe "+S.lv+"! Neu: "+UNL[S.lv],"ok")}}
+function dst(l,i,e){var c=S.L[l][i];
+ if(!e.lift[l])return{m:"Kein Aufzug auf dieser Ebene"};
+ if(!nb(i,2).some(function(j){var d=S.L[l][j];return d.b==="conv"&&!d.br}))return{m:"Kein Förderband in Reichweite 2"};
+ if(!S.as[l])return{m:"Keine Arbeiter auf dieser Ebene"};
+ if(e.eff<.3)return{m:"Zu wenig Energie"};
+ var best=null,bv=-1,full=false;
+ nb(i,1).forEach(function(j){var d=S.L[l][j],t=TY[d.t];if(!d.v||d.d||d.x||t.nd>S.pick)return;if(t.r&&S.res[t.r]>=e.cap){full=true;return}var v=t.r?BP[t.r]:0;if(v>bv){bv=v;best=j}});
+ return best===null?{m:full?"Lager voll":"Kein grabbares Nachbarfeld"}:{tg:best}}
+function collapse(l){var e=[];S.L[l].forEach(function(c,i){if(c.d&&c.b!=="lift"&&!c.x)e.push(i)});
+ var n=0,dm=0;while(n<3&&e.length){var k=e.splice(Math.floor(Math.random()*e.length),1)[0],c=S.L[l][k];if(c.b){if(!c.br){c.br=1;dm++}}else c.x=1;n++}
+ Lg("💥 Einsturz auf Ebene "+(l+1)+"! "+n+" Felder betroffen"+(dm?", "+dm+" Maschine(n) beschädigt":"")+". Räume Felder oder repariere.","bad")}
+
+function tick(){
+ S.t++;var e=E();
+ if(e.gens&&++S.gt>=10){S.gt=0;S.res.coal=Math.max(0,S.res.coal-e.gens)}
+ if(S.job){S.job.left-=e.eff;if(S.job.left<=0){var j=S.job;S.job=null;digDone(j.l,j.i,true);renderPanel()}}
+ var mm=1+.25*S.up.mach;
+ each(function(l,i,c){if(c.br||!c.b)return;
+  if(c.b==="drill"){var s=dst(l,i,e);if(s.m)return;c.p+=e.eff*e.wf[l]*mm;if(c.p>=8){c.p=0;digDone(l,s.tg,false)}}
+  else if(c.b==="smelt"){if(S.res.ore<2||S.res.coal<1||S.res.bar>=e.cap||!S.as[l])return;c.p+=e.eff*e.wf[l]*mm;if(c.p>=4){c.p=0;S.res.ore-=2;S.res.coal-=1;S.res.bar+=1}}
+  else if(c.b==="light"){nb(i,2).forEach(function(k){S.L[l][k].v=1})}});
+ var left=2*(e.act.sell||0)*Math.min(1,e.eff+.2);RS.forEach(function(r){if(S.auto[r]&&left>0&&S.res[r]>=1){var a=Math.min(Math.floor(left),f0(S.res[r]));if(a>0){sell(r,a,true);left-=a}}});
+ if(S.t%30===0)RS.forEach(function(r){var p=S.P[r],nf=Math.max(.6,Math.min(1.6,p.f*(.85+Math.random()*.3)));p.d=nf/p.f-1;p.f=nf;if(S.tab==="mkt")renderPanel()});
+ e.dng.forEach(function(d,l){if(l>=S.lv)return;if(d>=.8&&S.t-(S.wt[l]||-99)>30){S.wt[l]=S.t;Lg("⚠️ Einsturzgefahr auf Ebene "+(l+1)+": baue Stützbalken!","bad")}
+  if(d>1&&Math.random()<(d-1)*.01)collapse(l)});
+ if(--S.evt<=0&&!modalOpen&&S.t>60){S.evt=50+Math.floor(Math.random()*40);ev()}
+ goalCheck();if(S.t%5===0)save();renderTop();paint()}
+
+function hasB(){var h={};each(function(l,i,c){if(c.b)h[c.b]=1});return h}
+function goalCheck(){var h=hasB();GO.forEach(function(g,i){if(S.gd.indexOf(i)<0&&g[1](S,h)){S.gd.push(i);var r=100+50*i;S.money+=r;Lg("🎯 Ziel erreicht: "+g[0]+" (+"+r+" 💰)","ok")}})}
+
+function ev(){var e=E(),l=Math.floor(Math.random()*S.lv),k=Math.floor(Math.random()*3),m=[];
+ each(function(a,i,c){if(c.b&&c.b!=="lift"&&!c.br)m.push(c)});
+ if(k===2&&!m.length)k=0;
+ var E3=[
+ {t:"🪙 Alte Münzen gefunden",x:"Behalten bringt sicher 150 💰. Dem Museum melden bringt sicher 40 Erfahrung.",o:[{l:"Behalten (+150 💰)",f:function(){S.money+=150;Lg("+150 💰","ok")}},{l:"Melden (+40 XP)",f:function(){S.xp+=40;lvCheck();Lg("+40 Erfahrung","ok")}}]},
+ {t:"🪵 Lockerer Balken auf Ebene "+(l+1),x:"Reparieren kostet 60 💰 und verhindert das Problem sicher. Ignorieren: 35 % Chance auf einen Einsturz.",o:[{l:"Reparieren (60 💰)",f:function(){if(S.money>=60){S.money-=60;Lg("Balken repariert.","ok")}else{Lg("Zu wenig Geld!","bad");if(Math.random()<.35)collapse(l)}}},{l:"Ignorieren",f:function(){if(Math.random()<.35)collapse(l);else Lg("Es ist nichts passiert.","ev")}}]},
+ {t:"🔧 Maschinenproblem",x:"Wartung kostet 80 💰. Ohne Wartung fällt eine Maschine sicher aus und muss repariert werden.",o:[{l:"Wartung (80 💰)",f:function(){if(S.money>=80){S.money-=80;Lg("Wartung erledigt.","ok")}else{m[0].br=1;Lg("Zu wenig Geld: Maschine ausgefallen.","bad")}}},{l:"Ignorieren",f:function(){m[Math.floor(Math.random()*m.length)].br=1;Lg("Eine Maschine ist ausgefallen. Repariere sie im Feld-Menü.","bad")}}]}];
+ var x=E3[k];Lg("Ereignis: "+x.t,"ev",true);ask(x.t,x.x,x.o)}
+function ask(t,x,o){M=o;modalOpen=true;$("#mt").textContent=t;$("#mx").textContent=x;$("#mb").innerHTML=o.map(function(b,i){return"<button class='pri' data-a='m:"+i+"'>"+b.l+"</button>"}).join("");$("#md").className="v"}
+function closeM(){modalOpen=false;$("#md").className="";renderAll()}
+var TUT=["Willkommen im Bergwerk! Tippe auf ein dunkles, aber sichtbares Feld (Stein, Kohle…) und starte im Feld-Menü das Graben. Du siehst vorher Dauer, Energie und nötiges Werkzeug.",
+ "Rohstoffe landen im Lager. Im Reiter „Markt“ verkaufst du sie. Das bringt Geld und Erfahrung. Mit Erfahrung steigt die Stufe und neue Ebenen und Maschinen werden frei.",
+ "Im Reiter „Bauen“ wählst du ein Gebäude und tippst auf ein freigegrabenes Feld. Ein Generator liefert Energie, Stützbalken verhindern Einstürze, eine Werkstatt schaltet Verbesserungen frei.",
+ "Ab Stufe 2: Ein Aufzug öffnet die nächste Ebene. Bohrmaschinen graben dort automatisch, brauchen aber ein Förderband in der Nähe, einen Aufzug auf der Ebene, Arbeiter und Energie.",
+ "Achte auf Warnungen zur Einsturzgefahr (roter Balken links). Ein Einsturz blockiert Felder und beschädigt Maschinen, aber das Spiel geht weiter. Gespeichert wird automatisch."];
+function tut(i){if(i>=TUT.length){S.tut=1;save();closeM();return}ask("Anleitung "+(i+1)+"/"+TUT.length,TUT[i],[{l:i<TUT.length-1?"Weiter":"Los geht's",keep:1,f:function(){setTimeout(function(){tut(i+1)},0)}}])}
+
+function pay(c){if(S.money<c[0])return"Zu wenig Geld ("+c[0]+" 💰)";for(var r in c[1])if(S.res[r]<c[1][r])return"Zu wenig "+RN[r]+" ("+c[1][r]+")";return""}
+function spend(c){S.money-=c[0];for(var r in c[1])S.res[r]-=c[1][r]}
+function costTxt(c){var s=c[0]+" 💰";for(var r in c[1])s+=" "+RI[r]+c[1][r];return s}
+function build(l,i){var k=S.sel,b=B[k],c=S.L[l][i],w;
+ if(!c.d||c.x||c.b)return toast(c.b?"Das Feld ist belegt.":c.x?"Das Feld ist eingestürzt: erst räumen.":"Hier ist noch Gestein: erst graben.");
+ if(S.lv<b.lv)return toast("Erst ab Stufe "+b.lv);
+ if(k==="lift"){if(l+1>=4||l+1>=S.lv)return toast("Die nächste Ebene ist noch nicht freigeschaltet.");if(S.L[l+1][i].d)return toast("Dort unten ist schon gegraben.")}
+ if(w=pay(b.c))return toast(w);
+ spend(b.c);c.b=k;if(k==="lift"){var d=S.L[l+1][i];d.d=1;d.v=1;d.b="lift";reveal(l+1,i);Lg("Aufzug gebaut: Ebene "+(l+2)+" ist erreichbar.","ok")}
+ else Lg("Gebaut: "+b.i+" "+b.n,"ok");
+ var e=E();if(e.dem>e.sup)Lg("Energie reicht nicht ("+f0(e.sup)+"/"+Math.ceil(e.dem)+"). Baue einen Generator.","bad",true)}
+function dig(l,i){var c=S.L[l][i],t=TY[c.t],e=E();
+ if(S.job)return toast("Es wird schon gegraben.");
+ if(!c.v||c.d||c.x)return toast("Dieses Feld kann nicht gegraben werden.");
+ if(t.nd>S.pick)return toast("Werkzeug zu schwach: "+TN[t.nd]+" nötig.");
+ if(t.r&&S.res[t.r]>=e.cap)return toast("Lager voll für "+RN[t.r]+". Verkaufe oder baue Lagerräume.");
+ S.job={l:l,i:i,left:t.tm*(1-.12*S.up.speed)/(1+.15*S.as[l])};save()}
+function act(a){var p=a.split(":"),k=p[0],v=p[1],w=p[2];
+ if(k==="m"){var o=M[+v];if(!o)return;modalOpen=false;$("#md").className="";o.f();if(o.keep)renderAll();else closeM();save();return}
+ if(modalOpen)return;
+ if(k==="tab"){S.tab=v;S.sel=null}
+ else if(k==="lvl"){if(+v>=S.lv)return toast("Ebene "+(+v+1)+" öffnet bei Stufe "+(+v+1));S.cl=+v;S.cs=null}
+ else if(k==="sel"){S.sel=S.sel===v?null:v}
+ else if(k==="cell"){var i=+v,c=S.L[S.cl][i];if(S.sel){build(S.cl,i)}else{if(!c.v)toast("Noch unbekannt: grabe ein Nachbarfeld frei.");S.cs=i;S.tab="cell"}}
+ else if(k==="dig")dig(S.cl,S.cs);
+ else if(k==="clr"){var c2=S.L[S.cl][S.cs];if(S.money<40)toast("40 💰 nötig.");else{S.money-=40;c2.x=0;Lg("Feld geräumt.","ok")}}
+ else if(k==="rep"){var c3=S.L[S.cl][S.cs],rc=Math.round(B[c3.b].c[0]*.4);if(S.money<rc)toast(rc+" 💰 nötig.");else{S.money-=rc;c3.br=0;Lg("Repariert: "+B[c3.b].n,"ok")}}
+ else if(k==="del"){var c4=S.L[S.cl][S.cs];if(c4.b==="lift")toast("Aufzüge lassen sich nicht abreißen.");else{S.money+=f0(B[c4.b].c[0]/2);c4.b="";c4.br=0;c4.p=0;Lg("Abgerissen.")}}
+ else if(k==="as"){var free=S.w-S.as.reduce(function(x,y){return x+y},0),d=+w;if(d>0&&free<1)toast("Keine freien Arbeiter. Stelle neue ein (Verbesserungen).");else if(d<0&&S.as[+v]<1)toast("Keine Arbeiter dort.");else S.as[+v]+=d}
+ else if(k==="hire"){var hc=100+40*S.w;if(S.w>=4+2*S.lv)toast("Mehr Arbeiter ab höherer Stufe.");else if(S.money<hc)toast(hc+" 💰 nötig.");else{S.money-=hc;S.w++;Lg("Arbeiter eingestellt.","ok")}}
+ else if(k==="up"){if(!hasB().work)return toast("Dafür brauchst du eine Werkstatt.");
+  if(v==="pick"){if(S.pick>=4)return toast("Maximal.");var c5=[TC[S.pick][0],TC[S.pick][1]],m5=pay(c5);if(m5)return toast(m5);spend(c5);S.pick++;Lg("Neues Werkzeug: "+TN[S.pick],"ok")}
+  else{var u=UP[v],n=S.up[v];if(n>=u[1])return toast("Maximal.");var cc=u[2]*(n+1)*(n+1);if(S.money<cc)return toast(cc+" 💰 nötig.");S.money-=cc;S.up[v]++;Lg("Verbessert: "+u[0],"ok")}}
+ else if(k==="sell")sell(v,w==="a"?1e9:1);
+ else if(k==="auto"){S.auto[v]=!S.auto[v];if(S.auto[v]&&!E().act.sell)toast("Auto-Verkauf braucht eine Verkaufsstation.")}
+ else if(k==="help"){tut(0);return}
+ else if(k==="reset"){ask("Wirklich zurücksetzen?","Dein gesamter Spielstand wird unwiderruflich gelöscht.",[{l:"Ja, alles löschen",keep:1,f:function(){try{localStorage.removeItem(KEY)}catch(x){}fresh();logs=[];Lg("Neues Bergwerk gestartet.");setTimeout(function(){tut(0)},0)}},{l:"Abbrechen",f:function(){}}]);return}
+ save();renderAll()}
+
+function renderTop(){var e=E(),h="";
+ h+="<span class='chip'>💰 <b>"+f0(S.money)+"</b></span><span class='chip'>🔶 <b>"+f0(S.res.ore)+"</b> ⚫ <b>"+f0(S.res.coal)+"</b> 💎 <b>"+f0(S.res.gem)+"</b> <small>/"+e.cap+"</small></span>";
+ h+="<span class='chip"+(e.dem>e.sup?" bad":"")+"'>⚡ <b>"+f0(e.sup)+"/"+Math.ceil(e.dem)+"</b></span><span class='chip'>⭐ Stufe <b>"+S.lv+"</b></span>";
+ $("#top").innerHTML=h;
+ var nx=S.lv<5?"Stufe "+(S.lv+1)+": "+f0(S.xp)+"/"+XP[S.lv]+" XP · schaltet frei: "+UNL[S.lv+1]:"Höchste Stufe erreicht.";
+ $("#goal").textContent=nx;
+ var gl=GO.map(function(g,i){return[g[0],i]}).filter(function(g){return S.gd.indexOf(g[1])<0}).slice(0,3).map(function(g){return"🎯 "+g[0]});
+ $("#goals").textContent=gl.length?gl.join("   "):"Alle Ziele erreicht!";
+ RS.forEach(function(r){var s=$("#stk_"+r);if(s)s.textContent=f0(S.res[r])});
+ var b=document.querySelectorAll("[data-c]");for(var i=0;i<b.length;i++)b[i].classList.toggle("no",S.money<+b[i].dataset.c);
+ var lv=$("#lv");lv.querySelectorAll("[data-d]").forEach(function(x){var d=e.dng[+x.dataset.d];x.style.width=Math.min(100,d*100)+"%"});
+}
+function renderLv(){var e=E(),h="";
+ for(var l=0;l<4;l++){var lk=l>=S.lv;
+  h+="<div class='it"+(l===S.cl?" cur":"")+"'><button style='width:100%' data-a='lvl:"+l+"'>"+(lk?"🔒 Ebene "+(l+1):"Ebene "+(l+1))+"</button>";
+  if(!lk)h+="<p>Einsturzgefahr<span class='pb r'><i data-d='"+l+"'></i></span></p><div class='row' style='align-items:center'><button data-a='as:"+l+":-1'>−</button>👷 "+S.as[l]+"<button data-a='as:"+l+":1'>+</button></div>";
+  h+="</div>"}
+ var free=S.w-S.as.reduce(function(x,y){return x+y},0);
+ h+="<div class='it'><p>Freie Arbeiter: "+free+"/"+S.w+"</p><button data-c='"+(100+40*S.w)+"' data-a='hire'>Einstellen "+(100+40*S.w)+" 💰</button></div>";
+ $("#lv").innerHTML=h}
+function cellView(c,i){var cl="c u",tx="";
+ if(c.v&&!c.d){var t=TY[c.t];cl="c "+t.k;tx=t.i}
+ else if(c.d){cl="c d";if(c.x){cl="c x";tx="🚧"}else if(c.b)tx=(c.br?"⚠️":"")+B[c.b].i}
+ if(S.job&&S.job.l===S.cl&&S.job.i===i)cl+=" job";
+ return[cl,tx]}
+function rangeSet(){var s={},c=S.cs===null?null:S.L[S.cl][S.cs];if(c&&c.b&&B[c.b].r)nb(S.cs,B[c.b].r).forEach(function(j){s[j]=1});return s}
+function paint(){var mp=$("#map");if(!btn.length){mp.innerHTML=S.L[0].map(function(c,i){return"<button class='c' data-a='cell:"+i+"'></button>"}).join("");btn=[].slice.call(mp.children)}
+ var rs=rangeSet();S.L[S.cl].forEach(function(c,i){var v=cellView(c,i),cl=v[0]+(S.cs===i?" sel":"")+(rs[i]?" r":"");if(btn[i].className!==cl)btn[i].className=cl;if(btn[i].textContent!==v[1])btn[i].textContent=v[1]});
+ $("#hint").textContent=S.sel?"Tippe auf ein freigegrabenes Feld, um "+B[S.sel].n+" zu bauen.":"Ebene "+(S.cl+1)+": Tippe auf ein Feld für Infos und Graben."}
+function pc(l){return l.toFixed(0)}
+function panelCell(){
+ if(S.cs===null)return"<p class='goal'>Tippe auf ein Feld der Karte.</p>";
+ var c=S.L[S.cl][S.cs],e=E(),h="";
+ if(!c.v)return"<div class='it'><h4>❓ Unbekannt</h4><p>Grabe ein angrenzendes Feld frei, um es zu entdecken.</p></div>";
+ if(c.x)return"<div class='it'><h4>🚧 Eingestürzt</h4><p>Das Feld ist blockiert. Räumen kostet 40 💰.</p><button data-c='40' data-a='clr'>Räumen (40 💰)</button></div>";
+ if(c.b){var b=B[c.b],st="Aktiv";
+  if(c.br)st="⚠️ Defekt: reparieren";else if(c.b==="drill")st=dst(S.cl,S.cs,e).m||"Aktiv";else if(c.b==="smelt")st=!S.as[S.cl]?"Keine Arbeiter":S.res.ore<2||S.res.coal<1?"Wartet auf Erz/Kohle":"Aktiv";
+  else if(c.b==="gen")st=S.res.coal>=1?"Aktiv":"Keine Kohle!";
+  h="<div class='it'><h4>"+b.i+" "+b.n+"</h4><p>"+b.d+"</p><p>Energie "+(b.e>0?"−":"+")+Math.abs(b.e)+(b.r?" · Reichweite "+b.r:"")+"</p><p>Status: "+st+"</p><div class='row'>";
+  if(c.br)h+="<button class='pri' data-c='"+Math.round(b.c[0]*.4)+"' data-a='rep'>Reparieren ("+Math.round(b.c[0]*.4)+" 💰)</button>";
+  return h+"<button data-a='del'>Abreißen (+"+f0(b.c[0]/2)+" 💰)</button></div></div>"}
+ if(c.d)return"<div class='it'><h4>Freier Tunnel</h4><p>Wähle im Reiter „Bauen“ ein Gebäude und tippe dieses Feld an.</p></div>";
+ var t=TY[c.t],ok=t.nd<=S.pick,tm=t.tm*(1-.12*S.up.speed)/(1+.15*S.as[S.cl])/Math.max(.1,e.eff);
+ return"<div class='it'><h4>"+t.i+" "+t.n+"</h4><p>Dauer ca. "+Math.ceil(tm)+" s · Energie "+t.en+"</p><p>Werkzeug: "+TN[t.nd]+(ok?" ✅":" ❌ (du hast: "+TN[S.pick]+")")+"</p><p>Ertrag: "+(t.r?(c.t==="s"?2:1+(S.cl>>1))+"× "+RN[t.r]:"nichts")+"</p>"+
+  (S.job&&S.job.l===S.cl&&S.job.i===S.cs?"<p>⏳ Wird gegraben…</p>":"<button class='pri' data-a='dig'>⛏️ Graben</button>")+"</div>"}
+function panelBuild(){var h="";for(var k in B){var b=B[k],lk=S.lv<b.lv;
+ h+="<div class='it"+(S.sel===k?" sel":"")+"'><h4>"+b.i+" "+b.n+"</h4><p>"+b.d+"</p><p>"+costTxt(b.c)+" · Platz 1 Feld · Energie "+(b.e>0?"−":"+")+Math.abs(b.e)+(b.r?" · Reichweite "+b.r:"")+"</p><button data-c='"+b.c[0]+"' data-a='sel:"+k+"'"+(lk?" disabled":"")+">"+(lk?"🔒 Stufe "+b.lv:S.sel===k?"Gewählt: Feld antippen":"Wählen")+"</button></div>"}return h}
+function panelUp(){var h=hasB().work?"":"<p class='goal'>⚠️ Baue eine Werkstatt, um Verbesserungen zu kaufen.</p>";
+ var pk=S.pick<4?TC[S.pick]:null;
+ h+="<div class='it'><h4>⛏️ "+TN[S.pick]+"</h4><p>"+(pk?"Nächstes: "+TN[S.pick+1]+" ("+costTxt(pk)+")":"Bestes Werkzeug")+"</p>"+(pk?"<button class='pri' data-c='"+pk[0]+"' data-a='up:pick'>Werkzeug verbessern</button>":"")+"</div>";
+ for(var k in UP){var u=UP[k],n=S.up[k],cc=u[2]*(n+1)*(n+1);h+="<div class='it'><h4>"+u[0]+" "+n+"/"+u[1]+"</h4><p>"+u[3]+"</p>"+(n<u[1]?"<button data-c='"+cc+"' data-a='up:"+k+"'>"+cc+" 💰</button>":"<p>Maximal</p>")+"</div>"}return h}
+function panelMkt(){var h="<p class='goal'>Preise schwanken. Auto-Verkauf braucht eine Verkaufsstation.</p>";
+ RS.forEach(function(r){var p=S.P[r],ch=Math.round(p.d*100);
+  h+="<div class='it'><div class='mk'><b>"+RI[r]+" "+RN[r]+" <span id='stk_"+r+"'>"+f0(S.res[r])+"</span></b><span>"+Math.round(BP[r]*p.f)+" 💰 <span class='"+(ch>=0?"up":"dn")+"'>"+(ch>=0?"▲ +":"▼ ")+ch+" %</span></span></div><div class='row'><button data-a='sell:"+r+":1'>Verkaufe 1</button><button data-a='sell:"+r+":a'>Alle</button><button class='"+(S.auto[r]?"pri":"")+"' data-a='auto:"+r+"'>Auto "+(S.auto[r]?"an":"aus")+"</button></div></div>"});return h}
+function renderPanel(){var t=[["cell","🔍 Feld"],["build","🏗️ Bauen"],["up","⬆️ Upgrades"],["mkt","💱 Markt"]];
+ $("#tabs").innerHTML=t.map(function(x){return"<button class='"+(S.tab===x[0]?"act":"")+"' data-a='tab:"+x[0]+"'>"+x[1]+"</button>"}).join("");
+ $("#panel").innerHTML=S.tab==="cell"?panelCell():S.tab==="build"?panelBuild():S.tab==="up"?panelUp():panelMkt()}
+function renderAll(){renderLv();renderPanel();renderTop();paint()}
+document.addEventListener("click",function(e){var b=e.target.closest("[data-a]");if(b&&!b.disabled)act(b.dataset.a)});
+load();renderAll();Lg("Bergwerk geladen. Viel Erfolg!","",true);
+if(!S.tut)tut(0);
+setInterval(tick,1000);window.addEventListener("pagehide",save);
+</script>
+</body>
+</html>
