@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Muskel-Master – Gym Evolution</title>
+<style>
+:root{--bg:#07080d;--p:#121623;--p2:#1b2132;--ln:#2c3550;--tx:#eef2ff;--mu:#97a2c4;--ac:#b6ff3b;--ac2:#ff4d6d;--bl:#39a8ff;--or:#ffa63d;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{background:radial-gradient(900px 500px at 80% -10%,#25173f,transparent),radial-gradient(700px 420px at 0 0,#10283a,transparent),var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;padding:0 max(10px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+.ic{width:1.3em;height:1.3em;flex:none;vertical-align:-.28em;fill:currentColor}
+.app{max-width:1200px;margin:0 auto}
+.top{position:sticky;top:0;z-index:5;padding:max(8px,env(safe-area-inset-top)) 0 8px;display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;background:linear-gradient(var(--bg) 78%,transparent)}
+.logo{display:flex;align-items:center;gap:8px;font-weight:900;font-size:20px;letter-spacing:.5px;text-transform:uppercase;font-style:italic;padding:0 6px}
+.logo .ic{width:1.8em;height:1.8em;color:var(--ac);filter:drop-shadow(0 0 8px var(--ac))}.logo small{display:block;font-size:11px;color:var(--ac);letter-spacing:3px;line-height:1}
+.chip{flex:1 1 170px;display:flex;align-items:center;gap:10px;background:linear-gradient(180deg,var(--p2),var(--p));border:1px solid var(--ln);border-radius:16px;padding:6px 12px;box-shadow:0 4px 14px #0008,inset 0 1px 0 #ffffff14}
+.chip>.ic{width:1.8em;height:1.8em}.chip div{flex:1;min-width:0}.chip small{display:block;font-size:12px;color:var(--mu);line-height:1.1}.chip b{font-size:17px}
+.bar{height:10px;border-radius:99px;background:#0b0e18;overflow:hidden;border:1px solid var(--ln);margin-top:3px}.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--ac),#6ee83a);box-shadow:0 0 10px #b6ff3b88;transition:width .25s}
+.bar.e i{background:linear-gradient(90deg,var(--bl),#7fd6ff);box-shadow:0 0 10px #39a8ff88}.bar.x i{background:linear-gradient(90deg,var(--or),#ffd23d)}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:12px;align-items:start}
+@media(max-width:920px){main{grid-template-columns:1fr}}
+.card{background:linear-gradient(180deg,var(--p2),var(--p));border:1px solid var(--ln);border-radius:22px 6px 22px 6px;padding:12px;margin-bottom:12px;box-shadow:0 10px 26px #000a,inset 0 1px 0 #ffffff12;min-width:0}
+.stage{padding:0;overflow:hidden;position:relative;border-radius:26px 6px 26px 6px}#scene{display:block;width:100%;height:auto}
+#fx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.fl{position:absolute;left:50%;top:30%;font-weight:900;font-size:22px;color:var(--ac);text-shadow:0 0 10px #000,0 2px 0 #000;animation:up 1.2s ease-out forwards;white-space:nowrap}
+@keyframes up{from{transform:translate(-50%,0)}to{transform:translate(-50%,-70px);opacity:0}}
+.badge{position:absolute;left:10px;top:10px;background:#000a;border:1px solid var(--ac);color:var(--ac);border-radius:99px;padding:3px 12px;font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:1px}
+button{font:inherit;font-weight:800;color:#0a0d14;cursor:pointer;border:0;border-radius:14px 4px 14px 4px;padding:10px 16px;min-height:46px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center;background:linear-gradient(180deg,#d4ff74,var(--ac));box-shadow:0 4px 0 #5f9a0f,0 8px 16px #b6ff3b33,inset 0 1px 0 #fff9;transition:transform .1s,box-shadow .1s,filter .15s;touch-action:manipulation}
+button:hover{filter:brightness(1.08)}button:active{transform:translateY(3px);box-shadow:0 1px 0 #5f9a0f,inset 0 2px 6px #0005}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button.s{background:linear-gradient(180deg,#3b4668,#262e47);color:var(--tx);box-shadow:0 4px 0 #11162a,inset 0 1px 0 #ffffff22}
+button.r{background:linear-gradient(180deg,#ff7a92,var(--ac2));color:#fff;box-shadow:0 4px 0 #8f1c35}
+button.b{background:linear-gradient(180deg,#7fcbff,var(--bl));box-shadow:0 4px 0 #1b5e99}
+button.no{filter:grayscale(.9) brightness(.65);border:2px dashed #ffffff55;cursor:not-allowed}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.tabs button{flex:1 1 auto;padding:6px 10px;min-height:44px;font-size:14px}
+.tabs button.s.act{background:linear-gradient(180deg,#d4ff74,var(--ac));color:#0a0d14;box-shadow:0 4px 0 #5f9a0f,0 0 16px #b6ff3b55}
+.it{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:center;background:#0e1220;border:1px solid var(--ln);border-left:4px solid var(--ac);border-radius:14px 4px 14px 4px;padding:10px;margin-bottom:8px}
+.it>.ic{width:2.2em;height:2.2em;color:var(--ac)}.it h4{margin:0;font-size:16px}.it p{margin:2px 0 0;color:var(--mu);font-size:14px}
+.it .ac{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.it .ac button{flex:1 1 130px}
+.it.lk{opacity:.7;border-left-color:#55607f}.it.dn{border-left-color:var(--bl)}
+.st{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;align-items:center;margin-bottom:8px}.st .ic{width:1.6em;height:1.6em}.st b{font-variant-numeric:tabular-nums}.st .bar{grid-column:2}.st small{grid-column:1/-1;color:var(--mu);font-size:13px}
+.track{position:relative;height:40px;border-radius:99px;background:#0b0e18;border:2px solid var(--ln);overflow:hidden;margin:10px 0}
+.zone{position:absolute;top:0;bottom:0;background:linear-gradient(90deg,#b6ff3b44,#b6ff3b99,#b6ff3b44);border-left:2px solid var(--ac);border-right:2px solid var(--ac)}
+.mk{position:absolute;top:3px;bottom:3px;width:10px;margin-left:-5px;border-radius:5px;background:#fff;box-shadow:0 0 12px #fff}
+h3{margin:12px 0 8px;font-size:17px;display:flex;align-items:center;gap:8px}.mut{color:var(--mu);font-size:14px}
+.sw{display:flex;gap:8px;flex-wrap:wrap}.sw button{width:46px;padding:0;border:3px solid transparent;border-radius:50%;min-height:46px}.sw button.on{border-color:#fff}
+#toast{position:fixed;left:50%;top:max(74px,env(safe-area-inset-top));transform:translate(-50%,-14px);background:#0c101c;border:1px solid var(--ac);box-shadow:0 0 18px #b6ff3b44;padding:10px 18px;border-radius:99px;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;max-width:92vw;text-align:center;z-index:20;font-weight:700}#toast.v{opacity:1;transform:translate(-50%,0)}
+#md{position:fixed;inset:0;background:#02030acc;display:none;place-items:center;padding:16px;z-index:30}#md.v{display:grid}#md .card{max-width:460px;width:100%;margin:0;animation:pp .25s}
+@keyframes pp{from{transform:scale(.92);opacity:0}}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.row button{flex:1 1 120px}
+body.rm *{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="dumb" viewBox="0 0 24 24"><rect x="1.5" y="9" width="3" height="6" rx="1"/><rect x="4.5" y="6.5" width="3.2" height="11" rx="1.2"/><rect x="7.7" y="11" width="8.6" height="2"/><rect x="16.3" y="6.5" width="3.2" height="11" rx="1.2"/><rect x="19.5" y="9" width="3" height="6" rx="1"/></symbol>
+<symbol id="bolt" viewBox="0 0 24 24"><path d="M13.5 1.5L4.5 13.5h6l-1.5 9 10.5-13h-6.5z"/></symbol>
+<symbol id="flex" viewBox="0 0 24 24"><path d="M2.5 16c1.5-6 5.5-9.500 10.500-8.500l2-3.500 4.500 3-2 3.500c1.300 2 1.300 4 .2 6-2.200 3.500-6.700 3.500-9.700 2.500-2.500-.2-4.500-1.200-5.500-3z"/></symbol>
+<symbol id="heart" viewBox="0 0 24 24"><path d="M12 21.500s-9-5.800-9-12A5 5 0 0112 6.500a5 5 0 019 3c0 6.200-9 12-9 12z"/></symbol>
+<symbol id="target" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 3a7 7 0 110 14 7 7 0 010-14zm0 3a4 4 0 100 8 4 4 0 000-8zm0 3a1.500 1.500 0 110 3 1.500 1.500 0 010-3z"/></symbol>
+<symbol id="coin" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 1.500a10.500 10.500 0 100 21 10.500 10.500 0 000-21zm0 3a7.500 7.500 0 110 15 7.500 7.500 0 010-15zM11 8v1.200c-1.500.3-2.200 1.200-2.200 2.300 0 2.300 4.400 1.400 4.400 3 0 .6-.6 1-1.400 1-.9 0-1.500-.4-1.600-1.100H8.600c.1 1.300 1 2.200 2.400 2.500V18h2v-1.200c1.500-.3 2.300-1.200 2.300-2.400 0-2.400-4.400-1.500-4.400-3 0-.5.500-.9 1.200-.9s1.300.4 1.400 1h1.700c-.1-1.200-.9-2-2.200-2.300V8z"/></symbol>
+<symbol id="star" viewBox="0 0 24 24"><path d="M12 1.500l3.200 6.800 7.300.9-5.400 5 1.500 7.300L12 17.800 5.400 21.500 6.900 14.200 1.500 9.200l7.300-.9z"/></symbol>
+<symbol id="trophy" viewBox="0 0 24 24"><path d="M6.500 2.500h11v6a5.500 5.500 0 01-11 0zM2.500 4.500h4v2.500a3 3 0 01-4-2.500zM17.500 4.500h4A3 3 0 0117.500 7zM10.500 14h3v3.500h3.500v3.500H7v-3.500h3.500z"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 1.500a5 5 0 00-5 5V9H5.500v12.500h13V9H17V6.500a5 5 0 00-5-5zm0 2.500a2.500 2.500 0 012.500 2.500V9h-5V6.500A2.500 2.500 0 0112 4z"/></symbol>
+<symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4.500"/><path d="M3 22c0-5.500 4-8.500 9-8.500s9 3 9 8.500z"/></symbol>
+<symbol id="bag" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M8 7V5.500a4 4 0 018 0V7h2.500l2 14.500h-17L5.500 7zm2.200 0h3.600V5.500a1.800 1.800 0 00-3.600 0z"/></symbol>
+<symbol id="apple" viewBox="0 0 24 24"><path d="M12 7.500c-2.500-2.500-8-1.500-8 5 0 5 3.500 9 6 9 1 0 1.500-.5 2-.5s1 .5 2 .5c2.500 0 6-4 6-9 0-6.500-5.500-7.500-8-5zM12.500 6.500c-.2-2.500 1.200-4.500 3.500-5 .2 2.500-1.200 4.500-3.500 5z"/></symbol>
+<symbol id="gear" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M10 1.500h4l.6 3 1.800.8 2.600-1.700 2.800 2.800-1.700 2.600.8 1.800 3 .6v4l-3 .6-.8 1.800 1.700 2.600-2.800 2.800-2.600-1.700-1.800.8-.6 3h-4l-.6-3-1.800-.8-2.600 1.700-2.800-2.800 1.700-2.600-.8-1.800-3-.6v-4l3-.6.8-1.800L3.200 7l2.800-2.800 2.600 1.700 1.800-.8zM12 8.500a3.500 3.500 0 100 7 3.500 3.500 0 000-7z"/></symbol>
+<symbol id="home" viewBox="0 0 24 24"><path d="M2.500 11.500L12 3l9.500 8.500-1.500 1.500-1-.9V21h-5.500v-6h-3v6H5v-8.900l-1 .9z"/></symbol>
+<symbol id="up" viewBox="0 0 24 24"><path d="M12 2l9 10h-5.500v10h-7V12H3z"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="M9.500 17.500L4 12l2-2 3.500 3.500L18 5l2 2z"/></symbol>
+<symbol id="flag" viewBox="0 0 24 24"><path d="M4 2h2.500v20H4zM8 3.500h13l-3.500 4.500L21 12.500H8z"/></symbol>
+<symbol id="shirt" viewBox="0 0 24 24"><path d="M8 2.500l-6 4 3 4.500 3-1.500V22h10V9.500l3 1.500 3-4.500-6-4c-1.500 2.500-6.500 2.500-8 0z"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M10.500 3h3v7.500H21v3h-7.500V21h-3v-7.500H3v-3h7.500z"/></symbol>
+<symbol id="run" viewBox="0 0 24 24"><circle cx="15" cy="4" r="2.500"/><path d="M10 22l3.500-7-3-3 1-4.500 4-1 2.500 3.500H21v2.500h-3.500l-2.200-2.500-.8 3 3 3L14 22.500l-2-1-1 .5zM7.500 9.500L11 8l1 2-3.500 1.500-1 2.500-2-1z"/></symbol>
+<symbol id="bottle" viewBox="0 0 24 24"><path d="M9 1.500h6v3l2.500 3.500v13a1.500 1.500 0 01-1.500 1.500H8A1.500 1.500 0 016.500 21V8L9 4.500z"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2a10 10 0 100 20 10 10 0 000-20zm-1 4h2v5.600l3.500 2-1 1.700L11 13z"/></symbol>
+</defs></svg>
+<div class="app">
+ <header class="top">
+  <div class="logo"><svg class="ic"><use href="#dumb"/></svg><div>Muskel-Master<small>GYM EVOLUTION</small></div></div>
+  <div class="chip"><svg class="ic" style="color:#ffd23d"><use href="#coin"/></svg><div><small>Studiogeld</small><b id="tm">0</b></div></div>
+  <div class="chip"><svg class="ic" style="color:var(--bl)"><use href="#bolt"/></svg><div><small>Energie <span id="te"></span></small><div class="bar e"><i id="be"></i></div></div></div>
+  <div class="chip"><svg class="ic" style="color:var(--or)"><use href="#star"/></svg><div><small>Studiolevel <b id="tl"></b> · <span id="tx"></span></small><div class="bar x"><i id="bx"></i></div></div></div>
+ </header>
+ <main>
+  <section>
+   <div class="card stage"><div class="badge" id="bdg"></div><div id="sc"></div><div id="fx"></div></div>
+   <div class="card" id="train"></div>
+   <div class="card" id="stats"></div>
+  </section>
+  <section class="card"><div class="tabs" id="tabs"></div><div id="pn"></div></section>
+ </main>
+</div>
+<div id="toast"></div>
+<div id="md"><div class="card"><h3 id="mt"></h3><p id="mx" style="margin:0"></p><div class="row" id="mb"></div></div></div>
+<script>
+"use strict";
+var KEY="muskelmaster_v1";
+/* ===== Daten ===== */
+var STG=["Anfänger","Fortgeschrittener","Profi","Champion"],SKIN=["#f2c9a0","#d9a066","#a8703f","#6b4226"],OUTS=["#8a93a3","#2f7bff","#ff3b5c"],CHAMP=["#ffcf3d","#b6ff3b","#ff6a1a","#b58cff","#39e0ff","#ff5fa8"];
+/* id, Name, Gerät, Level, Dauer s, Energie, [Kraft,Muskel,Ausdauer,Technik,XP,Geld], Pose */
+var EX=[["push","Liegestütze",null,1,5,8,[1,1,.3,.3,6,3],"press"],["curl","Kurzhantel-Curls","db",2,5,10,[1.4,1.8,0,.5,9,4],"curl"],["bench","Bankdrücken","bench",3,6,14,[3,3,0,.6,14,8],"press"],["squat","Kniebeugen","rack",5,6,16,[3.5,3.2,.8,.6,16,10],"squat"],["ohp","Schulterdrücken","db",6,6,15,[3.2,4,0,.8,18,12],"press"],["row","Rudern am Kabelzug","cable",7,6,16,[3,3.6,0,1,20,14],"curl"],["run","Laufband-Intervalle","tread",9,8,12,[.3,.2,4,.2,16,12],"run"]];
+var AR=[["free","Freihantelbereich",250,2,"Hanteln, Bank und Ständer"],["mach","Gerätebereich",2500,5,"Kabelzug und Trainer"],["card","Cardiozone",9000,8,"Laufband und Ausdauertrainer"],["rec","Erholungszone",25000,10,"Erholungsliege und Technikcoach"],["pro","Profibereich",120000,13,"Profi-Plattform und Meistercoach"]];
+var EQ=[["db","Kurzhanteln","free",80,"Curls und Schulterdrücken"],["bench","Hantelbank","free",220,"Bankdrücken"],["rack","Kniebeugenständer","free",650,"Kniebeugen"],["cable","Kabelzug","mach",1800,"Rudern"],["tread","Laufband","card",6000,"Laufband-Intervalle"],["rest","Erholungsliege","rec",18000,"Energie füllt sich schneller (+25 % je Stufe)"],["pro","Profi-Plattform","pro",90000,"Alle Trainingserfolge +8 % je Stufe"]];
+/* id, Name, Bereich, Preis, Rate/s [Kraft,Muskel,Ausd.,Technik,XP,Geld] */
+var TR=[["t1","Hilfstrainer","free",300,[.05,.04,0,0,.12,.06]],["t2","Kraftcoach","mach",2200,[.25,.22,0,.02,.5,.4]],["t3","Ausdauercoach","card",8000,[.08,.05,.3,.02,.9,.8]],["t4","Technikcoach","rec",30000,[.1,.1,.1,.2,1.8,2]],["t5","Meistercoach","pro",150000,[.8,.7,.5,.5,5,12]]];
+/* id, Name, Kategorie, Preis, ab Level, Seltenheit, Wirkung */
+var IT=[["water","Wasser","Nahrung",25,1,0,"+15 Energie"],["bar","Proteinriegel","Nahrung",60,1,0,"+35 Energie"],["shake","Protein-Shake","Nahrung",140,3,1,"+70 Energie"],["meal","Erholungsmahlzeit","Nahrung",420,6,2,"Energie komplett"],["mag","Magnesium","Trainingshilfe",90,2,0,"Nächste 3 Einheiten +25 %"],["pre","Pre-Workout","Trainingshilfe",320,5,1,"Nächste 5 Einheiten +40 %"],["band","Stirnband","Kosmetik",150,2,0,"Rotes Stirnband für den Avatar"],["glove","Handschuhe","Kosmetik",420,4,1,"Trainingshandschuhe"],["shade","Sonnenbrille","Kosmetik",900,8,1,"Coole Sonnenbrille"],["chain","Goldkette","Kosmetik",2500,12,2,"Seltene Goldkette"]];
+var DISC=["Kraft","Muskelmasse","Technik","Ausdauer"],DSC=[1,1,.35,.4],CN=["Vereinscup","Stadtmeisterschaft","Regionalmeisterschaft","Landesmeisterschaft","Nationale Meisterschaft","Weltmeisterschaft"];
+var GL=[["g1","Trainiere 5 Einheiten",function(){return S.ses>=5},{m:25,x:10}],["g2","Erreiche Studiolevel 2",function(){return S.lv>=2},{m:60,x:0,i:"water"}],["g3","Erreiche 10 Kraft",function(){return S.k>=10},{m:60,x:15}],["g4","Eröffne den Freihantelbereich",function(){return !!S.ar.free},{m:80,x:25,p:.01}],["g5","Kaufe die Hantelbank",function(){return !!S.eq.bench},{m:100,x:30,i:"band"}],["g6","Stelle deinen ersten Trainer ein",function(){return Object.keys(S.tr).length>0},{m:150,x:40}],["g7","Triff 5 perfekte Timings",function(){return S.perf>=5},{m:120,x:40,p:.01}],["g8","Erreiche 100 Muskelpunkte",function(){return S.m>=100},{m:200,x:60}],["g9","Gewinne deinen ersten Wettkampf",function(){return S.ct>=1},{m:250,x:80,i:"shake"}],["g10","Erreiche Studiolevel 10",function(){return S.lv>=10},{m:1500,x:0,p:.03}],["g11","Gewinne die Landesmeisterschaft",function(){return S.ct>=4},{m:4000,x:300,p:.03,i:"glove"}],["g12","Erreiche 1.000 Kraft",function(){return S.k>=1000},{m:20000,x:800,p:.05}]];
+/* ===== Zustand ===== */
+var S,D,ses=null,tab="train",M=[],raf=0,tt,lastT=Date.now(),sv=0,pose="stand";
+var $=function(s){return document.querySelector(s)};
+function fresh(){return{t:Date.now(),m:0,k:0,a:0,te:0,xp:0,lv:1,money:40,en:100,ar:{},eq:{},tr:{},inv:{},cos:{},ct:0,titles:[],won:0,done:{},eb:0,ese:0,ses:0,perf:0,perm:0,br:0,aid:{n:0,f:1},set:{rm:!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion:reduce)").matches),skin:0,col:0},best:{k:0,m:0}}}
+function sane(o){var f=fresh(),k;for(k in f)if(o[k]===undefined||typeof o[k]!==typeof f[k])o[k]=f[k];["m","k","a","te","xp","money","en","lv","perm","br","ct"].forEach(function(n){if(!isFinite(o[n])||o[n]<0)o[n]=f[n]});o.lv=Math.max(1,Math.floor(o.lv));o.set=Object.assign(f.set,o.set);o.aid=Object.assign(f.aid,o.aid);return o}
+function load(){var r=null,bad=false;try{r=localStorage.getItem(KEY)}catch(e){}
+ if(r){try{S=sane(JSON.parse(r))}catch(e){bad=true}}if(!S||bad)S=fresh();
+ if(bad)setTimeout(function(){ask("Spielstand beschädigt","Dein alter Spielstand konnte nicht gelesen werden. Du startest mit einem neuen Studio.",[{l:"Los geht's"}])},50)}
+function save(){S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+/* ===== Hilfsfunktionen ===== */
+function f(n,d){n=+n||0;if(n<1e3)return(d!==undefined?n.toFixed(d):n<100?n.toFixed(1):""+Math.floor(n)).replace(".",",");var u=["K","M","B","T"],e=Math.min(4,Math.floor(Math.log10(n)/3));return(n/Math.pow(1e3,e)).toFixed(2).replace(".",",")+u[e-1]}
+function I(n,c){return'<svg class="ic" '+(c?'style="color:'+c+'"':"")+'><use href="#'+n+'"/></svg>'}
+function toast(m){var t=$("#toast");t.textContent=m;t.className="v";clearTimeout(tt);tt=setTimeout(function(){t.className=""},2600)}
+function ask(t,x,o){M=o;$("#mt").textContent=t;$("#mx").textContent=x;$("#mb").innerHTML=o.map(function(b,i){return"<button class='"+(b.c||"")+"' data-a='m:"+i+"'>"+b.l+"</button>"}).join("");$("#md").className="v"}
+function stage(){return S.lv>=18?3:S.lv>=10?2:S.lv>=5?1:0}
+function need(l){return Math.floor(40*Math.pow(1.5,l-1))}
+function eqL(i){return S.eq[i]||0}
+function item(id){return IT.filter(function(x){return x[0]===id})[0]}
+function slots(){return Object.keys(S.inv).filter(function(k){return S.inv[k]>0}).length}
+function calc(){var d={gm:(1+.15*S.br)*(1+S.perm)*(1+.08*eqL("pro")),maxE:100+4*S.a};d.regen=.5*(1+.25*eqL("rest"));
+ d.inc=(.1*S.lv+.01*S.m)*(1+.25*S.br);d.rate=[0,0,0,0,0,d.inc];d.tr={};
+ TR.forEach(function(t){var n=S.tr[t[0]]||0;if(!n)return;var al=EQ.filter(function(e){return e[2]===t[2]}).reduce(function(s,e){return s+eqL(e[0])},0),fc=n*(1+.1*al)*d.gm;d.tr[t[0]]=t[4].map(function(x){return x*fc});for(var i=0;i<6;i++)d.rate[i]+=t[4][i]*fc});return d}
+function addXp(x){S.xp+=x;var up=false;while(S.xp>=need(S.lv)){S.xp-=need(S.lv);S.lv++;up=true;toast("Level "+S.lv+"! "+(S.lv===5||S.lv===10||S.lv===18?"Dein Avatar entwickelt sich weiter: "+STG[stage()]:"Neue Möglichkeiten warten."));S.en=Math.min(D?D.maxE:100,S.en+20)}return up}
+function exWhy(e){if(S.lv<e[3])return"Ab Studiolevel "+e[3];if(e[2]&&!S.eq[e[2]]){var q=EQ.filter(function(x){return x[0]===e[2]})[0];return"Dir fehlt: "+q[1]}return""}
+function gain(e,hit){var g=e[6],fc=(1+.02*S.te)*(e[2]?1+.15*eqL(e[2]):1)*D.gm*(hit?1.5:1)*(S.aid.n>0?S.aid.f:1);return g.map(function(x){return x*fc})}
+function fxt(t){var n=document.createElement("div");n.className="fl";n.textContent=t;n.style.left=(35+Math.random()*30)+"%";$("#fx").appendChild(n);setTimeout(function(){n.remove()},1250)}
+/* ===== Avatar & Studioansicht ===== */
+var POSE={stand:{u:0,l:[4,50,5,98],a:[8,34,8,68]},press:{u:0,l:[4,50,5,98],a:[26,-20,14,-62],bar:1},squat:{u:22,l:[30,36,12,78],a:[26,14,20,-2],bar:1},curl:{u:0,l:[4,50,5,98],a:[8,34,18,6],db:1},run:{u:0,l:[4,50,5,98],a:[18,24,8,48],run:1}};
+function avatar(pn,an){var P=POSE[pn],st=stage(),sw=26+st*7,wa=17+st*2.5,aw=9+st*3.5,lw=12+st*3,sk=SKIN[S.set.skin%4],oc=st<3?OUTS[st]:CHAMP[S.set.col%6],cx=100,hy=150+P.u,sy=92+P.u,calm=S.set.rm||!an,o="",ag="";
+ if(st===3)o+='<circle cx="100" cy="150" r="100" fill="url(#aura)"/>';
+ [-1,1].forEach(function(s){var hx=cx+s*wa*.55,kx=hx+s*P.l[0],ky=hy+P.l[1],fx=hx+s*P.l[2],fy=hy+P.l[3];
+  var g='<path d="M'+hx+' '+hy+'L'+kx+' '+ky+'L'+fx+' '+fy+'" stroke="'+sk+'" stroke-width="'+lw+'" stroke-linecap="round" stroke-linejoin="round" fill="none"/><ellipse cx="'+(fx+s*3)+'" cy="'+(fy+3)+'" rx="'+lw*.8+'" ry="5.500" fill="#f4f6fb"/>';
+  if(P.run&&!calm)g='<g>'+g+'<animateTransform attributeName="transform" type="rotate" values="'+(-26*s)+' '+hx+' '+hy+';'+26*s+' '+hx+' '+hy+';'+(-26*s)+' '+hx+' '+hy+'" dur=".7s" repeatCount="indefinite"/></g>';o+=g});
+ o+='<path d="M'+(cx-sw)+' '+(sy+2)+'Q'+cx+' '+(sy-8)+' '+(cx+sw)+' '+(sy+2)+'L'+(cx+wa)+' '+(hy+2)+'L'+(cx-wa)+' '+(hy+2)+'Z" fill="'+oc+'"/>';
+ if(st>=1)o+='<path d="M'+(cx-sw*.6)+' '+(sy+8)+'Q'+cx+' '+(sy+22)+' '+(cx+sw*.6)+' '+(sy+8)+'" stroke="#0004" stroke-width="2" fill="none"/>';
+ if(st>=2)o+='<rect x="'+(cx-3)+'" y="'+(sy+8)+'" width="6" height="'+(hy-sy-10)+'" fill="#ffffff55"/>';
+ if(st===3)o+='<path transform="translate('+cx+' '+(sy+30)+') scale(.9)" d="M0-9l2.700 5.500 6 .9-4.400 4.200 1 6L0 4.500-5.300 7.600l1-6L-8.700-2.600l6-.9z" fill="#fff"/>';
+ o+='<rect x="'+(cx-wa-1)+'" y="'+(hy-6)+'" width="'+(2*wa+2)+'" height="30" rx="9" fill="#151a28" stroke="'+(st===3?oc:"#2c3550")+'" stroke-width="2"/>';
+ o+='<rect x="'+(cx-6)+'" y="'+(sy-16)+'" width="12" height="16" fill="'+sk+'"/><circle cx="'+cx+'" cy="'+(sy-36)+'" r="17" fill="'+sk+'"/>';
+ o+='<path d="M'+(cx-17.5)+' '+(sy-40)+'Q'+cx+' '+(sy-68)+' '+(cx+17.5)+' '+(sy-40)+'Q'+cx+' '+(sy-52)+' '+(cx-17.5)+' '+(sy-40)+'" fill="#2a1c12"/><circle cx="'+(cx-6)+'" cy="'+(sy-36)+'" r="1.900" fill="#151a28"/><circle cx="'+(cx+6)+'" cy="'+(sy-36)+'" r="1.900" fill="#151a28"/><path d="M'+(cx-5)+' '+(sy-28)+'Q'+cx+' '+(sy-23)+' '+(cx+5)+' '+(sy-28)+'" stroke="#151a28" stroke-width="2" fill="none" stroke-linecap="round"/>';
+ if(S.cos.band)o+='<rect x="'+(cx-17.5)+'" y="'+(sy-47)+'" width="35" height="6.500" rx="3" fill="#ff3b5c"/>';
+ if(S.cos.shade)o+='<rect x="'+(cx-15)+'" y="'+(sy-41)+'" width="30" height="8" rx="3.500" fill="#07080d"/>';
+ if(S.cos.chain)o+='<path d="M'+(cx-12)+' '+(sy-8)+'Q'+cx+' '+(sy+14)+' '+(cx+12)+' '+(sy-8)+'" stroke="#ffcf3d" stroke-width="3.500" fill="none" stroke-linecap="round"/>';
+ [-1,1].forEach(function(s){var sx=cx+s*sw,ex=sx+s*P.a[0],ey=sy+P.a[1],hx=sx+s*P.a[2],hv=sy+P.a[3];
+  ag+='<path d="M'+sx+' '+(sy+4)+'L'+ex+' '+ey+'L'+hx+' '+hv+'" stroke="'+sk+'" stroke-width="'+aw+'" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="'+hx+'" cy="'+hv+'" r="'+aw*.62+'" fill="'+(S.cos.glove?"#2a2f3c":sk)+'"/>';
+  if(P.db)ag+='<rect x="'+(hx-10)+'" y="'+(hv-3)+'" width="20" height="6" rx="2" fill="#aab2c4"/><rect x="'+(hx-13)+'" y="'+(hv-8)+'" width="6" height="16" rx="2" fill="#20242f" stroke="#b6ff3b"/><rect x="'+(hx+7)+'" y="'+(hv-8)+'" width="6" height="16" rx="2" fill="#20242f" stroke="#b6ff3b"/>'});
+ if(P.bar){var by=sy+P.a[3],bx=sw+P.a[2]+30;ag+='<rect x="'+(cx-bx)+'" y="'+(by-2.5)+'" width="'+2*bx+'" height="5" rx="2.500" fill="#c9d0de"/>';[-1,1].forEach(function(s){ag+='<rect x="'+(cx+s*(bx-14)-5)+'" y="'+(by-18)+'" width="10" height="36" rx="3" fill="#20242f" stroke="#b6ff3b" stroke-width="1.500"/>'})}
+ if(!calm&&(P.bar||P.db))ag='<g>'+ag+'<animateTransform attributeName="transform" type="translate" values="0 0;0 '+(pn==="squat"?-6:-10)+';0 0" dur="1.3s" repeatCount="indefinite"/></g>';
+ return'<g>'+o+ag+'</g>'}
+function equipArt(){var e=S.eq,o="",L='stroke="#b6ff3b" stroke-width="1.500"';
+ if(e.rack)o+='<g fill="#2b3350" '+L+'><rect x="22" y="120" width="7" height="118"/><rect x="72" y="120" width="7" height="118"/><rect x="18" y="140" width="66" height="5" fill="#8d97b5"/></g>';
+ if(e.tread)o+='<g '+L+'><path d="M12 222l70-6 8 22H8z" fill="#222a42"/><rect x="74" y="168" width="6" height="52" fill="#2b3350"/><rect x="62" y="164" width="24" height="10" rx="3" fill="#39a8ff"/></g>';
+ if(e.cable)o+='<g fill="#2b3350" '+L+'><rect x="368" y="92" width="10" height="146"/><rect x="340" y="92" width="38" height="8"/><circle cx="346" cy="104" r="6" fill="#b6ff3b"/><rect x="352" y="208" width="26" height="30" fill="#39455f"/></g>';
+ if(e.bench)o+='<g fill="#2b3350" '+L+'><rect x="296" y="214" width="84" height="12" rx="5" fill="#ff4d6d"/><rect x="306" y="226" width="6" height="12"/><rect x="364" y="226" width="6" height="12"/></g>';
+ if(e.db)o+='<g fill="#2b3350" '+L+'><rect x="300" y="196" width="80" height="5"/><rect x="304" y="184" width="14" height="12" rx="3"/><rect x="322" y="184" width="14" height="12" rx="3"/><rect x="340" y="184" width="14" height="12" rx="3"/></g>';
+ if(e.rest)o+='<g '+L+'><path d="M236 232h46l8-14h-30z" fill="#39a8ff" fill-opacity=".7"/></g>';
+ if(e.pro)o+='<ellipse cx="200" cy="238" rx="86" ry="9" fill="#ffcf3d" fill-opacity=".35" stroke="#ffcf3d" stroke-width="2"/>';
+ return o}
+function rScene(an){var s='<svg viewBox="0 0 400 270" role="img" aria-label="Dein Studio mit Avatar"><defs><linearGradient id="wl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c2340"/><stop offset="1" stop-color="#10131f"/></linearGradient><radialGradient id="aura"><stop offset="0" stop-color="#ffcf3d" stop-opacity=".5"/><stop offset="1" stop-color="#ffcf3d" stop-opacity="0"/></radialGradient></defs><rect width="400" height="270" fill="url(#wl)"/>'+
+ '<g fill="#ffffff0d" stroke="#ffffff22"><rect x="100" y="24" width="60" height="150" rx="6"/><rect x="170" y="24" width="60" height="150" rx="6"/><rect x="240" y="24" width="60" height="150" rx="6"/></g><rect x="0" y="12" width="400" height="3" fill="#b6ff3b"/><rect x="0" y="12" width="400" height="10" fill="#b6ff3b" opacity=".15"/><rect x="0" y="238" width="400" height="32" fill="#0e111c"/><path d="M0 238h400" stroke="#b6ff3b" stroke-width="2" opacity=".7"/><path d="M60 270l30-32M160 270l12-32M240 270l-12-32M340 270l-30-32" stroke="#ffffff14"/>'+
+ equipArt()+'<ellipse cx="200" cy="240" rx="42" ry="6" fill="#000" opacity=".5"/><g transform="translate(200 8) scale(.9) translate(-100 0)">'+avatar(pose,an)+'</g></svg>';$("#sc").innerHTML=s;$("#bdg").textContent=STG[stage()]}
+/* ===== Training ===== */
+function startS(id){if(ses)return toast("Es läuft bereits eine Einheit.");var e=EX.filter(function(x){return x[0]===id})[0],w=e&&exWhy(e);if(!e)return;if(w)return toast(w);
+ if(S.en<e[5])return toast("Zu wenig Energie: "+e[5]+" nötig, du hast "+Math.floor(S.en)+". Iss etwas oder ruhe dich kurz aus.");
+ ses={e:e,t0:performance.now(),dur:e[4]*1000,zc:.2+Math.random()*.6,zw:.2,hit:null,pos:0};pose=e[7];rScene(true);rTrain();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame)}
+function frame(){if(!ses)return;var el=performance.now()-ses.t0;ses.pos=.5-.5*Math.cos(el/1700*Math.PI*2);var m=$("#mk"),b=$("#bs");if(m)m.style.left=ses.pos*100+"%";if(b)b.style.width=Math.min(100,el/ses.dur*100)+"%";
+ if(el>=ses.dur)endS();else raf=requestAnimationFrame(frame)}
+function hit(){if(!ses||ses.hit!==null)return;ses.hit=Math.abs(ses.pos-ses.zc)<=ses.zw/2;fxt(ses.hit?"PERFEKT! +50 %":"Daneben");var b=$("#hb");if(b){b.classList.add("no");b.textContent=ses.hit?"Perfekt!":"Verpasst"}}
+function endS(){var e=ses.e,h=!!ses.hit,g=gain(e,h);ses=null;if(S.aid.n>0)S.aid.n--;
+ S.en=Math.max(0,S.en-e[5]);S.k+=g[0];S.m+=g[1];S.a+=g[2];S.te+=g[3];S.money+=g[5];S.ses++;if(h)S.perf++;S.best.k=Math.max(S.best.k,S.k);addXp(g[4]);
+ fxt("+"+f(g[0],1)+" Kraft  +"+f(g[1],1)+" Muskel");pose="stand";rScene(false);rAll();chk();save()}
+function rTrain(){var h="";if(!ses){h="<h3>"+I("dumb","var(--ac)")+"Bereit zum Training</h3><p class='mut' style='margin:0'>Wähle rechts im Reiter „Training“ eine Übung. Mit dem Timing-Bonus bekommst du +50 %, ohne ihn trainierst du trotzdem normal.</p>"}
+ else{h="<h3>"+I("dumb","var(--ac)")+ses.e[1]+"</h3><div class='bar'><i id='bs'></i></div><div class='track'><div class='zone' style='left:"+(ses.zc-ses.zw/2)*100+"%;width:"+ses.zw*100+"%'></div><div class='mk' id='mk'></div></div><button id='hb' data-a='hit' style='width:100%'>"+I("target")+"JETZT! (Leertaste)</button>"}
+ $("#train").innerHTML=h}
+function rStats(){var rows=[["flex","Muskelpunkte",S.m,"Treiben Studioeinnahmen und die Körperform","#ff8a5c"],["dumb","Kraft",S.k,"Zählt in Kraft-Wettkämpfen","var(--ac)"],["heart","Ausdauer",S.a,"+4 max. Energie je Punkt","var(--bl)"],["target","Technik",S.te,"+2 % Wirkung des Trainings je Punkt","#ffd23d"]];
+ $("#stats").innerHTML=rows.map(function(r){var ms=50;while(ms<=r[2])ms*=2;return"<div class='st'>"+I(r[0],r[4])+"<span>"+r[1]+"</span><b>"+f(r[2],1)+"</b><div class='bar'><i style='width:"+Math.min(100,r[2]/ms*100)+"%'></i></div><small>"+r[3]+" · nächstes Ziel "+ms+"</small></div>"}).join("")}
+/* ===== Aktionen ===== */
+function buyAr(id){var a=AR.filter(function(x){return x[0]===id})[0];if(S.ar[id])return;if(S.lv<a[3])return toast("Ab Studiolevel "+a[3]);if(S.money<a[2])return toast("Es fehlen noch "+f(a[2]-S.money)+" Studiogeld.");S.money-=a[2];S.ar[id]=1;toast(a[1]+" eröffnet!")}
+function buyEq(id){var e=EQ.filter(function(x){return x[0]===id})[0],l=eqL(id);if(!S.ar[e[2]])return toast("Eröffne zuerst den passenden Bereich.");if(l>=10)return toast("Maximale Stufe.");var c=Math.floor(e[3]*Math.pow(1.8,l));if(S.money<c)return toast("Es fehlen noch "+f(c-S.money)+" Studiogeld.");S.money-=c;S.eq[id]=l+1;toast(e[1]+" Stufe "+(l+1)+(l?" – besser!":" gekauft!"))}
+function hire(id){var t=TR.filter(function(x){return x[0]===id})[0],n=S.tr[id]||0;if(!S.ar[t[2]])return toast("Eröffne zuerst den passenden Bereich.");if(n>=10)return toast("Maximal 10 pro Trainerart.");var c=Math.floor(t[3]*Math.pow(1.35,n));if(S.money<c)return toast("Es fehlen noch "+f(c-S.money)+" Studiogeld.");S.money-=c;S.tr[id]=n+1;toast(t[1]+" eingestellt ("+(n+1)+")")}
+function buyIt(id){var it=item(id),n=S.inv[id]||0;if(S.lv<it[4])return toast("Ab Studiolevel "+it[4]);
+ if(it[2]==="Kosmetik"&&n>0)return toast("Du besitzt diesen Gegenstand schon.");if(n>=99)return toast("Stapel voll (99).");if(!n&&slots()>=12)return toast("Inventar voll (12/12). Verkaufe oder benutze etwas.");
+ if(S.money<it[3])return toast("Es fehlen noch "+f(it[3]-S.money)+" Studiogeld.");S.money-=it[3];S.inv[id]=n+1;toast(it[1]+" gekauft")}
+function useIt(id,ok){var it=item(id),n=S.inv[id]||0;if(n<1)return toast("Nicht vorhanden.");
+ if(it[5]>=2&&!ok)return ask("Seltenen Gegenstand benutzen?",it[1]+" ist selten ("+it[6]+"). Wirklich jetzt benutzen?",[{l:"Benutzen",f:function(){useIt(id,true)}},{l:"Abbrechen",c:"s"}]);
+ if(it[2]==="Nahrung"){if(S.en>=D.maxE-.5)return toast("Deine Energie ist schon voll.");S.en=Math.min(D.maxE,S.en+({water:15,bar:35,shake:70,meal:999})[id]);S.inv[id]--;toast(it[1]+" benutzt: Energie wiederhergestellt")}
+ else if(it[2]==="Trainingshilfe"){if(S.aid.n>0)return toast("Eine Trainingshilfe wirkt noch ("+S.aid.n+" Einheiten).");S.aid={n:id==="mag"?3:5,f:id==="mag"?1.25:1.4};S.inv[id]--;toast(it[1]+" wirkt für "+S.aid.n+" Einheiten")}
+ else{S.cos[id==="band"?"band":id==="glove"?"glove":id==="shade"?"shade":"chain"]=!S.cos[id==="band"?"band":id==="glove"?"glove":id==="shade"?"shade":"chain"];rScene(false)}}
+function sellIt(id,ok){var it=item(id),n=S.inv[id]||0;if(n<1)return;if(it[5]>=1&&!ok)return ask("Verkaufen?",it[1]+" für "+Math.floor(it[3]/2)+" Studiogeld verkaufen?",[{l:"Verkaufen",c:"r",f:function(){sellIt(id,true);rAll()}},{l:"Abbrechen",c:"s"}]);
+ S.inv[id]--;S.money+=Math.floor(it[3]/2);if(it[2]==="Kosmetik"){var k=id==="band"?"band":id==="glove"?"glove":id==="shade"?"shade":"chain";S.cos[k]=false;rScene(false)}toast(it[1]+" verkauft")}
+function compOf(i){var d=i%4,req=8*Math.pow(1.6,i)*DSC[d],nm=i<6?CN[i]:"Weltliga Saison "+(i-5);return{d:d,req:req,name:nm,fee:Math.floor(10*Math.pow(1.5,i)),m:Math.floor(50*Math.pow(1.6,i)),x:Math.floor(40*Math.pow(1.45,i))}}
+function myStat(d){return[S.k,S.m,S.te,S.a][d]}
+function chance(c){var r=myStat(c.d)*(S.aid.n>0?S.aid.f:1)/c.req;return Math.max(.03,Math.min(.97,.5+(r-1)*.9))}
+function compete(){var c=compOf(S.ct);if(ses)return toast("Beende erst deine Trainingseinheit.");if(S.lv<3)return toast("Wettkämpfe ab Level 3");if(S.en<25)return toast("Zu wenig Energie: 25 nötig.");if(S.money<c.fee)return toast("Startgebühr: es fehlen "+f(c.fee-S.money)+" Studiogeld.");
+ S.money-=c.fee;S.en-=25;var ch=chance(c);if(S.aid.n>0)S.aid.n--;
+ if(Math.random()<ch){S.money+=c.m;addXp(c.x);S.ct++;S.won++;S.titles.unshift(c.name+" · "+DISC[c.d]);S.titles=S.titles.slice(0,30);ask("Sieg!","Du gewinnst "+c.name+" ("+DISC[c.d]+")! +"+f(c.m)+" Studiogeld, +"+c.x+" Erfahrung. Der nächste Wettkampf wartet.",[{l:"Weiter"}])}
+ else{addXp(Math.ceil(c.x*.25));ask("Knapp verloren","Diesmal hat es nicht gereicht ("+Math.round(ch*100)+" % Chance). Trainiere weiter und versuche es erneut. +"+Math.ceil(c.x*.25)+" Erfahrung für den Mut.",[{l:"Nochmal trainieren"}])}}
+function branch(){var l=15+8*S.br,c=20000*Math.pow(6,S.br);if(S.lv<l)return toast("Filiale ab Studiolevel "+l);if(S.money<c)return toast("Es fehlen noch "+f(c-S.money)+" Studiogeld.");
+ ask("Filiale eröffnen?","Kostet "+f(c)+" Studiogeld. Dauerhaft: +15 % Trainingserfolge und +25 % Einnahmen. Nichts wird zurückgesetzt.",[{l:"Eröffnen",f:function(){if(S.money>=c){S.money-=c;S.br++;S.titles.unshift("Filialleiter Nr. "+S.br);rAll();save()}}},{l:"Abbrechen",c:"s"}])}
+function goals(){var a=[];GL.forEach(function(g){if(!S.done[g[0]]&&a.length<3)a.push(g)});return a}
+function endl(){var n=Math.round(20*Math.pow(1.4,S.ese)),b=S.eb;return{n:n,cur:Math.min(n,S.ses-b),m:Math.floor(60*Math.pow(1.5,S.ese)),x:Math.floor(30*Math.pow(1.4,S.ese))}}
+function chk(){goals().forEach(function(g){if(g[2]()){S.done[g[0]]=1;var r=g[3];S.money+=r.m;if(r.x)addXp(r.x);if(r.p)S.perm+=r.p;if(r.i&&slots()<12)S.inv[r.i]=(S.inv[r.i]||0)+1;toast("Ziel erreicht: "+g[1]+" (+"+r.m+" Studiogeld)");if(tab==="goals")rPanel()}});
+ var e=endl();if(S.ses-S.eb>=e.n){S.money+=e.m;addXp(e.x);if(S.ese%3===2)S.perm+=.01;S.ese++;S.eb=S.ses;toast("Langzeitziel geschafft! +"+f(e.m)+" Studiogeld")}}
+function act(a){var p=a.split(":"),k=p[0],v=p[1];
+ if(k==="m"){var o=M[+v];$("#md").className="";if(o&&o.f)o.f();return}
+ if($("#md").className==="v")return;
+ if(k==="tab"){tab=v;rTabs();rPanel();return}
+ if(k==="hit"){hit();return}
+ if(k==="ex")return startS(v);
+ if(k==="ar")buyAr(v);else if(k==="eq")buyEq(v);else if(k==="hire")hire(v);else if(k==="buy")buyIt(v);else if(k==="use")useIt(v);else if(k==="sell")sellIt(v);
+ else if(k==="comp")compete();else if(k==="br")branch();
+ else if(k==="rm"){S.set.rm=!S.set.rm;document.body.classList.toggle("rm",S.set.rm);rScene(!!ses)}
+ else if(k==="skin"){S.set.skin=+v;rScene(!!ses)}else if(k==="col"){if(stage()<3)return toast("Eigene Farben gibt es ab der Champion-Stufe (Level 18).");S.set.col=+v;rScene(!!ses)}
+ else if(k==="reset"){ask("Spiel zurücksetzen?","Dein gesamter Fortschritt, alle Titel und Rekorde werden unwiderruflich gelöscht.",[{l:"Alles löschen",c:"r",f:function(){try{localStorage.removeItem(KEY)}catch(e){}S=fresh();ses=null;pose="stand";document.body.classList.toggle("rm",S.set.rm);rScene(false);rTrain();rAll()}},{l:"Abbrechen",c:"s"}]);return}
+ chk();rAll();save()}
+/* ===== Panels ===== */
+function B(a,l,ic,c,w){return"<button class='"+(c||"")+(w?" no":"")+"' data-a='"+a+"' title='"+(w||"")+"'>"+(ic?I(ic):"")+l+"</button>"}
+function pTrain(){return EX.map(function(e){var w=exWhy(e),g=gain(e,false),en=S.en<e[5];return"<div class='it"+(w?" lk":"")+"'>"+I(w?"lock":e[7]==="run"?"run":"dumb")+"<div><h4>"+e[1]+"</h4><p>"+(w?w:"Kraft +"+f(g[0],1)+" · Muskel +"+f(g[1],1)+(g[2]?" · Ausdauer +"+f(g[2],1):"")+" · Technik +"+f(g[3],1))+"</p><p>"+e[4]+" s · "+e[5]+" Energie · +"+f(g[4],0)+" Erfahrung</p></div><div class='ac'>"+B("ex:"+e[0],w?w:en?"Zu wenig Energie":"Training starten","dumb","",w||(en?"Du brauchst "+e[5]+" Energie":""))+"</div></div>"}).join("")}
+function pStudio(){var h="";AR.forEach(function(a){var own=S.ar[a[0]];h+="<div class='it"+(own?" dn":S.lv<a[3]?" lk":"")+"'>"+I(own?"check":S.lv<a[3]?"lock":"home")+"<div><h4>"+a[1]+"</h4><p>"+a[4]+"</p></div>";
+  if(!own)h+="<div class='ac'>"+B("ar:"+a[0],S.lv<a[3]?"Ab Level "+a[3]:"Eröffnen · "+f(a[2]),"coin","",S.lv<a[3]?"Ab Studiolevel "+a[3]:S.money<a[2]?"Es fehlen "+f(a[2]-S.money):"")+"</div>";h+="</div>";
+  if(own)EQ.filter(function(e){return e[2]===a[0]}).forEach(function(e){var l=eqL(e[0]),c=Math.floor(e[3]*Math.pow(1.8,l));h+="<div class='it' style='margin-left:14px'>"+I("dumb")+"<div><h4>"+e[1]+" · Stufe "+l+"/10</h4><p>"+e[4]+"</p><p>"+(l?"Nächste Stufe: +15 % für passende Übungen und Trainer +10 %":"Noch nicht gekauft")+"</p></div><div class='ac'>"+(l>=10?B("eq:"+e[0],"Maximal","check","s","Maximale Stufe"):B("eq:"+e[0],(l?"Verbessern":"Kaufen")+" · "+f(c),"up","",S.money<c?"Es fehlen "+f(c-S.money):""))+"</div></div>"})});
+ var l=15+8*S.br,c=20000*Math.pow(6,S.br);return h+"<h3>"+I("star","var(--or)")+"Filialen: "+S.br+"</h3><p class='mut'>Jede Filiale gibt dauerhaft +15 % Trainingserfolge und +25 % Einnahmen. Es gibt unendlich viele.</p>"+B("br","Filiale eröffnen · "+f(c)+" (ab Level "+l+")","plus","b",S.lv<l?"Ab Studiolevel "+l:S.money<c?"Es fehlen "+f(c-S.money):"")}
+function pCoach(){var h="<p class='mut' style='margin-top:0'>Trainer erzeugen langsam Fortschritt, auch ohne Training. Passende Geräte verbessern sie (+10 % je Stufe). Offline zählt nur ein Drittel.</p>";
+ TR.forEach(function(t){var n=S.tr[t[0]]||0,c=Math.floor(t[3]*Math.pow(1.35,n)),r=D.tr[t[0]],lk=!S.ar[t[2]],base=t[4].map(function(x){return x*D.gm});r=r||base;var per=n?r.map(function(x){return x/n}):base;
+  h+="<div class='it"+(lk?" lk":"")+"'>"+I(lk?"lock":"user")+"<div><h4>"+t[1]+" ×"+n+"</h4><p>Pro Minute und Trainer: Kraft "+f(per[0]*60,1)+" · Muskel "+f(per[1]*60,1)+(per[2]?" · Ausd. "+f(per[2]*60,1):"")+" · Erf. "+f(per[4]*60,1)+" · Geld "+f(per[5]*60,1)+"</p><p>"+(lk?"Braucht: "+AR.filter(function(a){return a[0]===t[2]})[0][1]:"Bereich offen")+"</p></div><div class='ac'>"+B("hire:"+t[0],"Einstellen · "+f(c),"plus","",lk?"Bereich noch nicht eröffnet":S.money<c?"Es fehlen "+f(c-S.money):"")+"</div></div>"});
+ return h+"<p class='mut'>Gesamt pro Minute: Kraft "+f(D.rate[0]*60,1)+" · Muskel "+f(D.rate[1]*60,1)+" · Geld "+f(D.rate[5]*60,1)+"</p>"}
+function pComp(){var c=compOf(S.ct),ch=chance(c),h="<div class='it'>"+I("flag")+"<div><h4>"+c.name+" · "+DISC[c.d]+"</h4><p>Benötigt etwa "+f(c.req,1)+" "+DISC[c.d]+" (du: "+f(myStat(c.d),1)+")</p><p>Gebühr "+f(c.fee)+" · 25 Energie · Preis "+f(c.m)+" Geld, "+c.x+" Erfahrung</p></div><div class='bar' style='grid-column:1/-1'><i style='width:"+ch*100+"%'></i></div><p style='grid-column:1/-1;margin:0'>Siegchance: <b>"+Math.round(ch*100)+" %</b>. Training und Trainingshilfen erhöhen sie.</p><div class='ac'>"+B("comp","Antreten","flag","r",S.lv<3?"Ab Studiolevel 3":"")+"</div></div>";
+ return h+"<h3>"+I("trophy","#ffd23d")+"Titel ("+S.won+" Siege)</h3>"+(S.titles.length?S.titles.slice(0,8).map(function(t){return"<p class='mut' style='margin:2px 0'>"+I("trophy","#ffd23d")+" "+t+"</p>"}).join(""):"<p class='mut'>Noch keine Titel. Gewinne deinen ersten Wettkampf!</p>")}
+function pInv(){var h="<p class='mut' style='margin-top:0'>Inventar: "+slots()+"/12 Plätze</p>",any=false;
+ IT.forEach(function(it){var n=S.inv[it[0]]||0;if(!n)return;any=true;var cos=it[2]==="Kosmetik",on=cos&&S.cos[it[0]==="band"?"band":it[0]==="glove"?"glove":it[0]==="shade"?"shade":"chain"];
+  h+="<div class='it dn'>"+I(cos?"shirt":it[2]==="Nahrung"?"apple":"bottle")+"<div><h4>"+it[1]+(cos?"":" ×"+n)+(it[5]>=2?" (selten)":"")+"</h4><p>"+it[6]+"</p></div><div class='ac'>"+B("use:"+it[0],cos?(on?"Ablegen":"Anlegen"):"Benutzen","check")+B("sell:"+it[0],"Verkaufen · "+f(Math.floor(it[3]/2)),"coin","s")+"</div></div>"});
+ if(!any)h+="<p class='mut'>Dein Inventar ist leer. Kaufe unten etwas.</p>";
+ h+="<h3>"+I("bag","var(--ac)")+"Studio-Shop</h3>";
+ IT.forEach(function(it){var lk=S.lv<it[4],own=it[2]==="Kosmetik"&&S.inv[it[0]]>0;h+="<div class='it"+(lk?" lk":"")+"'>"+I(lk?"lock":it[2]==="Kosmetik"?"shirt":it[2]==="Nahrung"?"apple":"bottle")+"<div><h4>"+it[1]+"</h4><p>"+it[6]+" · "+it[2]+"</p></div><div class='ac'>"+B("buy:"+it[0],lk?"Ab Level "+it[4]:own?"Im Besitz":"Kaufen · "+f(it[3]),"coin","",lk?"Ab Studiolevel "+it[4]:own?"Schon gekauft":S.money<it[3]?"Es fehlen "+f(it[3]-S.money):"")+"</div></div>"});return h}
+function pGoals(){var h="";goals().forEach(function(g,i){h+="<div class='it'>"+I("target")+"<div><h4>"+(i?"Nächstes Ziel":"Aktuelles Ziel")+"</h4><p>"+g[1]+"</p><p>Belohnung: "+g[3].m+" Geld"+(g[3].x?", "+g[3].x+" Erfahrung":"")+(g[3].p?", dauerhaft +"+Math.round(g[3].p*100)+" % Erfolge":"")+(g[3].i?", Gegenstand":"")+"</p></div></div>"});
+ var e=endl();h+="<h3>"+I("star","var(--or)")+"Langzeitziel (unendlich)</h3><div class='it'>"+I("flag")+"<div><h4>Absolviere "+e.n+" Einheiten</h4><p>"+e.cur+" / "+e.n+" · Belohnung "+f(e.m)+" Geld, "+e.x+" Erfahrung</p></div><div class='bar' style='grid-column:1/-1'><i style='width:"+e.cur/e.n*100+"%'></i></div></div>";
+ return h+"<p class='mut'>Erledigte Ziele: "+Object.keys(S.done).length+" / "+GL.length+". Danach gibt es immer neue Langzeitziele.</p>"}
+function pSet(){var h="<div class='it'>"+I("gear")+"<div><h4>Reduzierte Animationen</h4><p>Schaltet Bewegung im Avatar und in der Oberfläche ab.</p></div><div class='ac'>"+B("rm",S.set.rm?"An (ausschalten)":"Aus (einschalten)","check","s")+"</div></div><h3>Avatar: Hautton</h3><div class='sw'>"+SKIN.map(function(c,i){return"<button class='s"+(S.set.skin===i?" on":"")+"' style='background:"+c+"' data-a='skin:"+i+"' aria-label='Hautton "+(i+1)+"'></button>"}).join("")+"</div><h3>Champion-Farben"+(stage()<3?" (ab Level 18)":"")+"</h3><div class='sw'>"+CHAMP.map(function(c,i){return"<button class='s"+(S.set.col===i&&stage()>=3?" on":"")+(stage()<3?" no":"")+"' style='background:"+c+"' data-a='col:"+i+"' aria-label='Farbe "+(i+1)+"'></button>"}).join("")+"</div>";
+ h+="<h3>Rekorde</h3><p class='mut'>Einheiten: "+S.ses+" · Perfekte Timings: "+S.perf+" · Siege: "+S.won+" · Höchste Kraft: "+f(S.best.k,1)+" · Filialen: "+S.br+"</p>";return h+"<div class='row'>"+B("reset","Spiel zurücksetzen","lock","r")+"</div>"}
+function rTabs(){var t=[["train","Training","dumb",1],["studio","Studio","home",1],["coach","Trainer","user",2],["comp","Wettkampf","flag",3],["inv","Inventar","bag",1],["goals","Ziele","target",1],["set","Optionen","gear",1]];
+ $("#tabs").innerHTML=t.map(function(x){var lk=S.lv<x[3];return"<button class='s"+(tab===x[0]?" act":"")+(lk?" no":"")+"' data-a='"+(lk?"x":"tab:"+x[0])+"' title='"+(lk?"Ab Studiolevel "+x[3]:"")+"'>"+I(lk?"lock":x[2])+x[1]+"</button>"}).join("")}
+function rPanel(){var fn={train:pTrain,studio:pStudio,coach:pCoach,comp:pComp,inv:pInv,goals:pGoals,set:pSet}[tab];var pn=$("#pn"),y=pn.scrollTop;pn.innerHTML=fn()}
+function rTop(){$("#tm").textContent=f(S.money);$("#te").textContent=Math.floor(S.en)+" / "+D.maxE;$("#be").style.width=S.en/D.maxE*100+"%";$("#tl").textContent=S.lv;$("#tx").textContent=Math.floor(S.xp)+" / "+need(S.lv)+" EP";$("#bx").style.width=S.xp/need(S.lv)*100+"%"}
+function rAll(){D=calc();rTabs();rPanel();rStats();rTop();var s=stage();if(rAll.st!==s){rAll.st=s;rScene(!!ses)}}
+/* ===== Spielschleife & Offline ===== */
+function tick(){var n=Date.now(),dt=Math.max(0,Math.min((n-lastT)/1000,28800));lastT=n;D=calc();S.en=Math.min(D.maxE,S.en+D.regen*dt);
+ var r=D.rate;S.k+=r[0]*dt;S.m+=r[1]*dt;S.a+=r[2]*dt;S.te+=r[3]*dt;S.money+=r[5]*dt;addXp(r[4]*dt);rTop();
+ if(n-sv>5000){sv=n;chk();save();if(tab==="coach"||tab==="comp"||tab==="goals")rPanel();rStats()}}
+function offline(){var n=Date.now(),off=(n-S.t)/1000;if(!isFinite(off)||off<=60)return;off=Math.min(off,28800);D=calc();var r=D.rate.map(function(x){return x*off/3});if(!r.some(function(x){return x>0}))return;
+ S.k+=r[0];S.m+=r[1];S.a+=r[2];S.te+=r[3];S.money+=r[5];addXp(r[4]);S.en=Math.min(D.maxE,S.en+D.regen*off);S.t=n;save();
+ ask("Willkommen zurück!","Du warst "+Math.floor(off/3600)+" Std. "+Math.floor(off%3600/60)+" Min. weg (max. 8 Std., ein Drittel Tempo). Deine Trainer haben erzielt: Kraft +"+f(r[0],1)+", Muskel +"+f(r[1],1)+", Erfahrung +"+f(r[4],0)+", Studiogeld +"+f(r[5],0)+".",[{l:"Weiter trainieren"}])}
+document.addEventListener("click",function(e){var b=e.target.closest("[data-a]");if(!b||b.disabled)return;if(b.dataset.a==="x")return toast(b.title||"Noch gesperrt");act(b.dataset.a)});
+document.addEventListener("keydown",function(e){if((e.code==="Space"||e.code==="Enter")&&ses&&ses.hit===null&&$("#md").className!=="v"){e.preventDefault();hit()}});
+window.addEventListener("pagehide",save);document.addEventListener("visibilitychange",function(){if(document.hidden)save()});
+load();document.body.classList.toggle("rm",S.set.rm);D=calc();offline();chk();rScene(false);rTrain();rAll();lastT=Date.now();setInterval(tick,250);
+</script>
+</body>
+</html>
