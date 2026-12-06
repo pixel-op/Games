@@ -98,6 +98,13 @@ var games = [
     text: "Stapele Blöcke so genau wie möglich zu einem hohen Turm.",
     href: "Wackelturm.html",
     hues: [200, 213, 226, 239, 252]
+  },
+  {
+    title: "Blackjack",
+    text: "Schlage den Dealer mit 21. Du startest mit 10 Pixelcoins.",
+    href: "Blackjack.html",
+    hues: [350, 40, 150, 210, 280],
+    cards: true
   }
 ];
 
@@ -110,7 +117,15 @@ games.forEach(function (g) {
 
   var thumb = document.createElement("div");
   thumb.className = "thumb";
-  g.hues.forEach(function (h, i) {
+  if (g.cards) {
+    thumb.style.flexDirection = "row"; thumb.style.alignItems = "center"; thumb.style.justifyContent = "center"; thumb.style.padding = "0"; thumb.style.gap = "0";
+    [["A♠", "#111a30"], ["K♥", "#d6314a"]].forEach(function (c, i) {
+      var k = document.createElement("div");
+      k.textContent = c[0];
+      k.style.cssText = "width:56px;height:80px;border-radius:8px;background:#f6f8ff;color:" + c[1] + ";display:grid;place-items:center;font:800 22px var(--font-display);box-shadow:0 3px 8px rgba(0,0,0,.4);transform:rotate(" + (i ? 8 : -8) + "deg);margin:0 -6px";
+      thumb.appendChild(k);
+    });
+  } else g.hues.forEach(function (h, i) {
     var b = document.createElement("i");
     b.style.width = (150 - i * 14) + "px";
     b.style.marginLeft = ((i % 2 ? 1 : -1) * 6) + "px";
