@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wortraten</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap">
+<style>
+:root { --ink:#0b1322; --deep:#16284a; --card:#101d38; --paper:#eef3ff; --muted:#9db0d4; --accent:#ffcf5c; --accent-ink:#1a1405; --line:rgba(255,255,255,.14); --green:#3ddc97; --red:#ff6b6b;
+  --font-display:"Bricolage Grotesque",ui-rounded,system-ui,sans-serif; --font-body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color-scheme:dark; }
+* { box-sizing:border-box; }
+html,body { height:100%; }
+body { margin:0; background:var(--ink); color:var(--paper); font-family:var(--font-body);
+  padding:max(10px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(10px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));
+  display:flex; justify-content:center; }
+.stage { width:100%; max-width:460px; height:100%; background:var(--deep); border-radius:20px; padding:14px; display:flex; flex-direction:column; gap:10px; overflow-y:auto;
+  user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
+.top { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.back { color:var(--muted); text-decoration:none; font-size:13px; border:1px solid var(--line); border-radius:999px; padding:6px 12px; }
+h1 { margin:0; font-family:var(--font-display); font-weight:800; font-size:26px; letter-spacing:-.02em; }
+.sb { background:rgba(0,0,0,.25); border-radius:10px; padding:6px 12px; text-align:center; font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); min-width:64px; }
+.sb b { display:block; font-family:var(--font-display); font-size:20px; color:var(--paper); letter-spacing:0; font-variant-numeric:tabular-nums; }
+.scores { display:flex; gap:8px; }
+.btn { border:0; border-radius:12px; padding:14px 18px; font-family:var(--font-display); font-weight:800; font-size:18px; cursor:pointer; background:var(--accent); color:var(--accent-ink); width:100%; }
+.btn.ghost { background:transparent; color:var(--paper); border:1px solid var(--line); font-weight:600; font-size:15px; }
+button:focus-visible,a:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+.hint { font-size:12px; color:var(--muted); text-align:center; line-height:1.4; }
+[hidden] { display:none !important; }
+.overlay { position:absolute; inset:0; border-radius:14px; background:rgba(8,14,28,.82); display:grid; place-content:center; justify-items:center; gap:12px; text-align:center; padding:20px; }
+.overlay h2 { margin:0; font-family:var(--font-display); font-size:34px; line-height:1; }
+.overlay p { margin:0; color:var(--muted); line-height:1.45; }
+.overlay .btn { width:auto; min-width:180px; }
+.board { display:grid; grid-template-rows:repeat(6,1fr); gap:6px; flex:1; min-height:0; max-height:380px; align-self:center; aspect-ratio:5/6; width:min(100%,320px); }
+.rw { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; }
+.t { border:2px solid rgba(255,255,255,.2); border-radius:8px; display:grid; place-items:center; font-family:var(--font-display); font-weight:800; font-size:clamp(20px,6vw,30px); text-transform:uppercase; }
+.t.f { border-color:rgba(255,255,255,.55); animation:pop .1s; }
+.t.ok { background:#2fa36e; border-color:#2fa36e; } .t.mid { background:#c79a1a; border-color:#c79a1a; color:#fff; } .t.no { background:#2a3550; border-color:#2a3550; color:#aab6d3; }
+.t.rev { animation:flip .5s both; }
+@keyframes flip { 0%{transform:rotateX(0)} 50%{transform:rotateX(90deg)} 100%{transform:rotateX(0)} }
+@keyframes pop { from{transform:scale(1.12)} to{transform:scale(1)} }
+.rw.shake { animation:sh .35s; }
+@keyframes sh { 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+.msg { text-align:center; min-height:24px; font-weight:600; color:var(--accent); }
+.kb { display:grid; gap:6px; }
+.kr { display:flex; gap:4px; justify-content:center; }
+.k { flex:1; max-width:40px; height:48px; border:0; border-radius:7px; background:rgba(255,255,255,.14); color:var(--paper); font-weight:700; font-size:14px; cursor:pointer; padding:0; }
+.k.w { max-width:58px; font-size:11px; }
+.k.ok { background:#2fa36e; } .k.mid { background:#c79a1a; } .k.no { background:#1b2438; color:#7d8bab; }
+</style></head><body>
+<main class="stage">
+  <div class="top"><a class="back" href="index.html">← Spiele</a><h1>Wortraten</h1>
+    <div class="scores"><div class="sb">Serie<b id="streak">0</b></div><div class="sb">Siege<b id="wins">0</b></div></div></div>
+  <div class="hint">Errate das Wort mit 5 Buchstaben in 6 Versuchen. Grün: richtig. Gelb: falscher Platz. Grau: kommt nicht vor.</div>
+  <div class="board" id="board"></div>
+  <div class="msg" id="msg" aria-live="polite"></div>
+  <button class="btn" id="again" type="button" hidden>Neues Wort</button>
+  <div class="kb" id="kb"></div>
+</main>
+<script>
+(function () {
+  var WORDS = "ABEND ALTER AMPEL ANGST APFEL ARENA ATLAS AUGEN BADEN BAUCH BAUEN BEERE BEINE BERGE BIRNE BLATT BLITZ BLOCK BLUME BLUSE BODEN BOGEN BRAUN BRIEF BRUCH BRUST BUCHT BUNTE CHEFS CLOWN DACHS DAMPF DANKE DECKE DEICH DENKE DICHT DOLCH DRAHT DRECK DRUCK DUSCH EBENE EICHE EILIG EISEN ENTEN ERBSE ERDEN ESSEN FABEL FADEN FAHNE FAHRT FALLE FARBE FASER FEDER FEIER FEIND FELSE FERNE FETTE FEUER FILME FIRMA FISCH FLACH FLECK FLOSS FLUSS FOLGE FRAGE FREUD FUCHS FUNKE GABEL GEIST GELBE GLANZ GLEIS GRAUE GRIFF GRUND GURKE HAFEN HAGEL HALLE HANDY HARTE HASEN HEBEL HEISS HELLE HERDE HIRSE HOLZE HONIG HORDE HOSEN HUNDE HUPEN INSEL JAGEN JAHRE JEANS JUNGE KABEL KAKAO KALTE KAMEL KANAL KARTE KATZE KEGEL KELLE KERZE KETTE KISTE KLANG KLARE KLAUE KLEID KLEIN KNIFF KOHLE KRAFT KRAUT KREIS KREUZ KRIEG KRONE KUGEL KUNST KURVE LACHS LADEN LAMPE LAUNE LEBEN LEDER LEERE LEHRE LEINE LEISE LESEN LICHT LIEBE LINIE LIPPE LISTE LOCKE LUNGE MACHT MAGEN MAUER MEERE MELDE MENGE MILCH MINZE MONAT MONDE MUSIK NACHT NADEL NAGEL NEBEL NUDEL OFFEN OHREN OLIVE OPERN ORGAN PAARE PARKE PAUSE PERLE PFAHL PFEIL PFLUG PLATZ PLUME POLAR PUNKT PUPPE QUARK RADIO RAUCH RAUPE REGAL REGEN REIHE REISE RINDE RINGE RISSE ROBBE RUDER RUHIG RUNDE SAGEN SAUER SCHAF SCHAL SCHUH SEGEL SEIDE SEITE SIEBE SILBE SKATE SOCKE SOFAS SOLAR SONNE SORGE SPASS SPECK SPIEL SPORT STAUB STEIN STERN STIFT STIRN STOFF STUHL SUPPE TAFEL TAGEN TANNE TASSE TASTE TEICH TIERE TINTE TISCH TOAST TRAUM TRINK UMBAU UNTEN VASEN VATER VIELE VOGEL WAAGE WACHE WAGEN WELLE WERTE WESTE WIESE WINDE WOLKE WUNDE WURST ZANGE ZELLE ZIEGE ZIELE ZUNGE".split(" ");
+  var $ = function (i) { return document.getElementById(i); };
+  var target, r, c, rows, over, lock, keys = {}, stats;
+  function loadS() { try { return JSON.parse(localStorage.getItem("wr_stats")) || {}; } catch (e) { return {}; } }
+  function saveS() { try { localStorage.setItem("wr_stats", JSON.stringify(stats)); } catch (e) {} }
+  stats = loadS(); stats.streak = stats.streak || 0; stats.wins = stats.wins || 0;
+  function showS() { $("streak").textContent = stats.streak; $("wins").textContent = stats.wins; }
+  var board = $("board"), tiles = [];
+  for (var i = 0; i < 6; i++) { var rw = document.createElement("div"); rw.className = "rw"; tiles.push([]); for (var j = 0; j < 5; j++) { var t = document.createElement("div"); t.className = "t"; rw.appendChild(t); tiles[i].push(t); } board.appendChild(rw); }
+  var layout = ["QWERTZUIOP", "ASDFGHJKL", "#YXCVBNM<"], keyEls = {};
+  layout.forEach(function (row) {
+    var d = document.createElement("div"); d.className = "kr";
+    row.split("").forEach(function (ch) {
+      var b = document.createElement("button"); b.type = "button"; b.className = "k";
+      if (ch === "#") { b.textContent = "ENTER"; b.className += " w"; b.addEventListener("click", function () { press("ENTER"); }); }
+      else if (ch === "<") { b.textContent = "⌫"; b.className += " w"; b.setAttribute("aria-label", "Löschen"); b.addEventListener("click", function () { press("BACK"); }); }
+      else { b.textContent = ch; keyEls[ch] = b; b.addEventListener("click", function () { press(ch); }); }
+      d.appendChild(b);
+    });
+    $("kb").appendChild(d);
+  });
+  function newGame() {
+    target = WORDS[Math.floor(Math.random() * WORDS.length)];
+    r = 0; c = 0; rows = ["", "", "", "", "", ""]; over = false; lock = false; keys = {};
+    tiles.forEach(function (row) { row.forEach(function (t) { t.textContent = ""; t.className = "t"; t.style.animationDelay = ""; }); });
+    Object.keys(keyEls).forEach(function (k) { keyEls[k].className = "k"; });
+    $("msg").textContent = ""; $("again").hidden = true; showS();
+  }
+  function say(t) { $("msg").textContent = t; }
+  function press(k) {
+    if (over || lock) return;
+    if (k === "BACK") { if (c > 0) { c--; rows[r] = rows[r].slice(0, -1); tiles[r][c].textContent = ""; tiles[r][c].classList.remove("f"); } return; }
+    if (k === "ENTER") { submit(); return; }
+    if (c < 5) { tiles[r][c].textContent = k; tiles[r][c].classList.add("f"); rows[r] += k; c++; say(""); }
+  }
+  function submit() {
+    if (c < 5) { var el = tiles[r][0].parentNode; el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); say("Zu wenige Buchstaben"); return; }
+    var g = rows[r], res = ["no", "no", "no", "no", "no"], left = {};
+    for (var i = 0; i < 5; i++) { if (g[i] === target[i]) res[i] = "ok"; else left[target[i]] = (left[target[i]] || 0) + 1; }
+    for (i = 0; i < 5; i++) { if (res[i] !== "ok" && left[g[i]]) { res[i] = "mid"; left[g[i]]--; } }
+    lock = true; var row = r;
+    res.forEach(function (s, i) { var t = tiles[row][i]; t.style.animationDelay = (i * 0.25) + "s"; t.classList.add("rev"); setTimeout(function () { t.classList.add(s); }, i * 250 + 250); });
+    setTimeout(function () {
+      var rank = { no: 1, mid: 2, ok: 3 };
+      res.forEach(function (s, i) { if (!keys[g[i]] || rank[s] > rank[keys[g[i]]]) { keys[g[i]] = s; keyEls[g[i]].className = "k " + s; } });
+      lock = false;
+      if (g === target) { over = true; stats.streak++; stats.wins++; saveS(); showS(); say(["Genial!", "Stark!", "Sehr gut!", "Gut!", "Puh, knapp!", "Gerade noch!"][row]); $("again").hidden = false; }
+      else if (row === 5) { over = true; stats.streak = 0; saveS(); showS(); say("Verloren! Das Wort war " + target); $("again").hidden = false; }
+    }, 1500);
+    r++; c = 0;
+  }
+  $("again").addEventListener("click", newGame);
+  document.addEventListener("keydown", function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    var k = e.key.toUpperCase();
+    if (k === "ENTER") { if (!$("again").hidden) { newGame(); } else press("ENTER"); e.preventDefault(); }
+    else if (k === "BACKSPACE") press("BACK");
+    else if (/^[A-Z]$/.test(k)) press(k);
+  });
+  newGame();
+})();
+</script></body></html>

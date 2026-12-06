@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Reaktionstest</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap">
+<style>
+:root { --ink:#0b1322; --deep:#16284a; --card:#101d38; --paper:#eef3ff; --muted:#9db0d4; --accent:#ffcf5c; --accent-ink:#1a1405; --line:rgba(255,255,255,.14); --green:#3ddc97; --red:#ff6b6b;
+  --font-display:"Bricolage Grotesque",ui-rounded,system-ui,sans-serif; --font-body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color-scheme:dark; }
+* { box-sizing:border-box; }
+html,body { height:100%; }
+body { margin:0; background:var(--ink); color:var(--paper); font-family:var(--font-body);
+  padding:max(10px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(10px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));
+  display:flex; justify-content:center; }
+.stage { width:100%; max-width:460px; height:100%; background:var(--deep); border-radius:20px; padding:14px; display:flex; flex-direction:column; gap:10px; overflow-y:auto;
+  user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
+.top { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.back { color:var(--muted); text-decoration:none; font-size:13px; border:1px solid var(--line); border-radius:999px; padding:6px 12px; }
+h1 { margin:0; font-family:var(--font-display); font-weight:800; font-size:26px; letter-spacing:-.02em; }
+.sb { background:rgba(0,0,0,.25); border-radius:10px; padding:6px 12px; text-align:center; font-size:10px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); min-width:64px; }
+.sb b { display:block; font-family:var(--font-display); font-size:20px; color:var(--paper); letter-spacing:0; font-variant-numeric:tabular-nums; }
+.scores { display:flex; gap:8px; }
+.btn { border:0; border-radius:12px; padding:14px 18px; font-family:var(--font-display); font-weight:800; font-size:18px; cursor:pointer; background:var(--accent); color:var(--accent-ink); width:100%; }
+.btn.ghost { background:transparent; color:var(--paper); border:1px solid var(--line); font-weight:600; font-size:15px; }
+button:focus-visible,a:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+.hint { font-size:12px; color:var(--muted); text-align:center; line-height:1.4; }
+[hidden] { display:none !important; }
+.overlay { position:absolute; inset:0; border-radius:14px; background:rgba(8,14,28,.82); display:grid; place-content:center; justify-items:center; gap:12px; text-align:center; padding:20px; }
+.overlay h2 { margin:0; font-family:var(--font-display); font-size:34px; line-height:1; }
+.overlay p { margin:0; color:var(--muted); line-height:1.45; }
+.overlay .btn { width:auto; min-width:180px; }
+.pad { flex:1; min-height:220px; border-radius:16px; display:grid; place-content:center; text-align:center; gap:8px; padding:20px; cursor:pointer; border:0; color:#fff; width:100%; font:inherit; }
+.pad.wait { background:#a83232; } .pad.go { background:#1f9d62; } .pad.idle { background:#27406e; } .pad.res { background:#27406e; } .pad.early { background:#8a5a14; }
+.pad b { font-family:var(--font-display); font-size:clamp(34px,11vw,54px); line-height:1.05; }
+.pad span { font-size:15px; opacity:.9; }
+.rounds { display:flex; gap:8px; justify-content:center; }
+.rd { min-width:56px; padding:6px 8px; border-radius:10px; background:rgba(0,0,0,.25); text-align:center; font-size:12px; color:var(--muted); }
+.rd b { display:block; font-family:var(--font-display); font-size:16px; color:var(--paper); font-variant-numeric:tabular-nums; }
+</style></head><body>
+<main class="stage">
+  <div class="top"><a class="back" href="index.html">← Spiele</a><h1>Reaktionstest</h1>
+    <div class="scores"><div class="sb">Bester Ø<b id="bavg">–</b></div></div></div>
+  <div class="hint">Warte, bis das Feld <b style="color:#3ddc97">grün</b> wird, und tippe dann so schnell du kannst. 5 Runden, dann gibt es deinen Durchschnitt.</div>
+  <button class="pad idle" id="pad" type="button"><b>Tippen zum Starten</b><span>oder Leertaste</span></button>
+  <div class="rounds" id="rounds"></div>
+  <div class="hint" id="rate"></div>
+</main>
+<script>
+(function () {
+  var $ = function (i) { return document.getElementById(i); };
+  var pad = $("pad"), state = "idle", t0, timer, times = [], bestAvg = 0;
+  try { bestAvg = +localStorage.getItem("rt_best") || 0; } catch (e) {}
+  if (bestAvg) $("bavg").textContent = bestAvg + " ms";
+  function setPad(cls, big, small) { pad.className = "pad " + cls; pad.innerHTML = "<b></b><span></span>"; pad.firstChild.textContent = big; pad.lastChild.textContent = small || ""; }
+  function renderRounds() {
+    var r = $("rounds"); r.innerHTML = "";
+    for (var i = 0; i < 5; i++) { var d = document.createElement("div"); d.className = "rd"; d.innerHTML = "<span>Runde " + (i + 1) + "</span><b></b>"; d.querySelector("b").textContent = times[i] ? times[i] : "–"; r.appendChild(d); }
+  }
+  function rating(ms) {
+    if (ms < 180) return "Unglaublich schnell! Fast schon Profi-Niveau.";
+    if (ms < 230) return "Sehr schnell, besser als die meisten.";
+    if (ms < 290) return "Guter Durchschnitt. Normal liegt man bei etwa 250 ms.";
+    if (ms < 380) return "Noch ein bisschen müde? Versuch es nochmal.";
+    return "Wach auf! Das geht schneller.";
+  }
+  function next() {
+    state = "wait"; setPad("wait", "Warte …", "Nicht zu früh tippen!");
+    timer = setTimeout(function () { state = "go"; t0 = performance.now(); setPad("go", "JETZT!", ""); }, 1200 + Math.random() * 3300);
+  }
+  function hit() {
+    if (state === "idle") { times = []; renderRounds(); $("rate").textContent = ""; next(); }
+    else if (state === "wait") { clearTimeout(timer); state = "early"; setPad("early", "Zu früh!", "Tippe, um es nochmal zu versuchen"); }
+    else if (state === "early") { next(); }
+    else if (state === "go") {
+      var ms = Math.round(performance.now() - t0); times.push(ms); renderRounds();
+      if (times.length < 5) { state = "between"; setPad("res", ms + " ms", "Tippe für die nächste Runde"); }
+      else {
+        var avg = Math.round(times.reduce(function (a, b) { return a + b; }, 0) / 5);
+        var nb = !bestAvg || avg < bestAvg;
+        if (nb) { bestAvg = avg; try { localStorage.setItem("rt_best", avg); } catch (e) {} $("bavg").textContent = avg + " ms"; }
+        state = "idle"; setPad("res", "Ø " + avg + " ms", (nb ? "Neuer Bestwert! " : "") + "Tippe für eine neue Serie");
+        $("rate").textContent = rating(avg);
+      }
+    }
+    else if (state === "between") { next(); }
+  }
+  pad.addEventListener("pointerdown", function (e) { e.preventDefault(); hit(); });
+  document.addEventListener("keydown", function (e) { if (e.code === "Space") { e.preventDefault(); if (!e.repeat) hit(); } });
+  renderRounds();
+})();
+</script></body></html>
