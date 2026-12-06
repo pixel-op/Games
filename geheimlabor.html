@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Geheimlabor-Tycoon</title>
+<style>
+:root{--bg:#07101f;--p:#0e1c36;--p2:#14284a;--tq:#19d3c5;--gl:#7cf5ea;--tx:#e6f0ff;--mu:#8ea6cc;--ln:rgba(120,200,255,.18);--bad:#ff6b7a;--ok:#4be39a;--warn:#ffcf5c;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:radial-gradient(900px 500px at 70% -10%,#12335a,var(--bg));color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--ln);background:var(--p2);border-radius:8px;padding:8px 10px;min-height:38px}
+button:hover{border-color:var(--tq)}
+button.no{opacity:.45}
+button.pri{background:var(--tq);color:#032;border-color:var(--tq);font-weight:700}
+.wrap{max-width:1100px;margin:0 auto;display:grid;gap:8px}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{background:var(--p);border:1px solid var(--ln);border-radius:10px;padding:6px 10px;white-space:nowrap}
+.chip b{color:var(--gl)}
+.chip.bad b{color:var(--bad)}
+.grow{flex:1;min-width:150px}
+.pb{height:8px;background:#0a1730;border-radius:5px;overflow:hidden;margin-top:4px}
+.pb i{display:block;height:100%;background:linear-gradient(90deg,var(--tq),var(--gl));box-shadow:0 0 10px var(--tq)}
+.goal{color:var(--mu);font-size:13px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:8px}
+@media(max-width:820px){.main{grid-template-columns:1fr}}
+.box{background:var(--p);border:1px solid var(--ln);border-radius:12px;padding:10px}
+.map{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;max-width:560px;margin:0 auto}
+.cell{aspect-ratio:1;padding:0;font-size:clamp(20px,6vw,34px);background:#0a1730;border-radius:6px;display:grid;place-items:center}
+.cell.on{background:#103a4a;border-color:var(--tq);box-shadow:inset 0 0 14px rgba(25,211,197,.35)}
+.cell.sel{outline:2px dashed var(--warn)}
+.tabs{display:flex;gap:4px;margin-bottom:8px}
+.tabs button{flex:1}
+.tabs .act{background:var(--tq);color:#032;font-weight:700}
+.it{border:1px solid var(--ln);border-radius:10px;padding:8px;margin-bottom:6px;background:var(--p2)}
+.it.sel{border-color:var(--warn)}
+.it h4{margin:0 0 2px;font-size:15px}
+.it p{margin:2px 0;color:var(--mu);font-size:13px}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.lock{opacity:.55}
+h3{margin:8px 0 6px;font-size:14px;color:var(--gl)}
+.log{max-height:150px;overflow:auto;font-size:13px;margin:0;padding:0;list-style:none}
+.log li{padding:2px 0;border-bottom:1px solid var(--ln)}
+.log .ok{color:var(--ok)}.log .bad{color:var(--bad)}.log .ev{color:var(--warn)}
+#toast{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);background:#000c;border:1px solid var(--tq);padding:8px 14px;border-radius:20px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center;z-index:9}
+#toast.v{opacity:1}
+#md{position:fixed;inset:0;background:#000a;display:none;place-items:center;padding:16px;z-index:10}
+#md.v{display:grid}
+#md .box{max-width:440px;width:100%;background:var(--p2)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <div id="top" class="bar grow"></div>
+    <button data-a="help">❓ Anleitung</button>
+    <button data-a="reset">♻️ Reset</button>
+  </div>
+  <div class="goal" id="goal"></div>
+  <div class="main">
+    <div class="box"><div class="map" id="map"></div><p class="goal" id="hint" style="text-align:center;margin:8px 0 0"></p></div>
+    <div class="box">
+      <div class="tabs" id="tabs"></div>
+      <div id="panel"></div>
+    </div>
+  </div>
+  <div class="box"><ul class="log" id="log"></ul></div>
+</div>
+<div id="toast"></div>
+<div id="md"><div class="box"><h3 id="mt"></h3><p id="mx"></p><div class="row" id="mb"></div></div></div>
+
+<script>
+var KEY="geheimlabor_v1";
+var R={
+ entrance:{n:"Eingang",i:"🚪",c:200,s:1,e:0,max:1,d:"Ermöglicht den Betrieb des Labors. Nur einmal baubar."},
+ office:{n:"Büro",i:"🏢",c:300,s:2,e:-1,d:"+3 Plätze für Mitarbeitende."},
+ lab:{n:"Forschungslabor",i:"🔬",c:500,s:2,e:-2,st:"Forschende",d:"Erzeugt Forschungspunkte. Jedes Labor braucht 1 Forschende."},
+ storage:{n:"Materiallager",i:"📦",c:250,s:1,e:0,d:"+100 Lagerplatz je Material."},
+ power:{n:"Kraftwerk",i:"⚡",c:400,s:2,e:6,d:"Produziert 6 Energie."},
+ workshop:{n:"Werkstatt",i:"🛠️",c:450,s:2,e:-2,st:"Produktion",d:"Stellt Metall und Elektronik her. Braucht Produktionspersonal."},
+ security:{n:"Sicherheitsraum",i:"🛡️",c:350,s:1,e:-1,d:"Senkt das Risiko von Fehlschlägen und Zwischenfällen um 5 %."},
+ cooler:{n:"Kühlkammer",i:"❄️",c:600,s:2,e:-2,lv:2,d:"Nötig für Fusionszelle und Biosynthese."},
+ test:{n:"Testkammer",i:"🧪",c:800,s:2,e:-3,lv:3,d:"Erlaubt riskante Experimente mit 2,5-facher Belohnung."}
+};
+var T={
+ e1:{b:"Energie",n:"Effiziente Spulen",rp:60,m:[10,10,0],req:[],d:"Kraftwerke +25 % Leistung."},
+ e2:{b:"Energie",n:"Fusionszelle",rp:150,m:[30,30,0],req:["e1"],room:"cooler",d:"Kraftwerke weitere +50 %."},
+ e3:{b:"Energie",n:"Nullpunktfeld",rp:320,m:[50,60,10],req:["e2"],lv:3,d:"Einnahmen +50 %."},
+ b1:{b:"Biologie",n:"Probenanalyse",rp:60,m:[0,10,10],req:[],d:"Werkstätten liefern auch Proben."},
+ b2:{b:"Biologie",n:"Gentechnik",rp:150,m:[0,20,30],req:["b1"],d:"Einnahmen +25 %."},
+ b3:{b:"Biologie",n:"Biosynthese",rp:320,m:[20,30,40],req:["b2"],room:"cooler",lv:3,d:"Forschungsbelohnungen +50 %."},
+ r1:{b:"Robotik",n:"Automatisierung",rp:60,m:[20,10,0],req:[],d:"Werkstätten +50 %."},
+ r2:{b:"Robotik",n:"Laborroboter",rp:150,m:[30,30,0],req:["r1"],d:"Forschung +25 %."},
+ r3:{b:"Robotik",n:"KI-Forschende",rp:320,m:[40,60,20],req:["r2"],lv:3,d:"Forschung weitere +50 %."}
+};
+var MN=["metal","elec","samples"],MI=["🔩","🔌","🧬"],MNAME=["Metall","Elektronik","Proben"];
+var ROLE={res:"Forschung",saf:"Sicherheit",prod:"Produktion"},RK=["res","saf","prod"];
+var LV=[0,10,30,70,130,220],UN={2:"Kühlkammer",3:"Testkammer und Stufe-3-Forschung",4:"mehr Platz",5:"mehr Platz",6:"mehr Platz"};
+var S,M=[],modalOpen=false,wasBlack=false,logs=[];
+
+function fresh(){return{money:3000,mat:{metal:60,elec:60,samples:20},grid:new Array(36).fill(0),done:{},cur:null,staff:[{r:"res",l:1},{r:"prod",l:1}],rep:0,lv:1,time:0,black:0,evt:40,tab:"build",sel:null,tut:0}}
+function load(){S=fresh();try{var j=JSON.parse(localStorage.getItem(KEY));if(j&&j.grid&&j.grid.length===36)for(var k in j)S[k]=j[k]}catch(e){}S.sel=null}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+var $=function(s){return document.querySelector(s)};
+var tt;
+function toast(m){var t=$("#toast");t.textContent=m;t.className="v";clearTimeout(tt);tt=setTimeout(function(){t.className=""},2200)}
+function L(m,c,quiet){logs.unshift({m:m,c:c||""});logs.length=Math.min(logs.length,40);if(!quiet)toast(m);$("#log").innerHTML=logs.map(function(l){return"<li class='"+l.c+"'>"+l.m+"</li>"}).join("")}
+function f0(x){return Math.floor(x)}
+
+function C(){
+ var n={},sp=0;S.grid.forEach(function(k){if(k){n[k]=(n[k]||0)+1;sp+=R[k].s}});
+ var u=function(r){return S.staff.filter(function(x){return x.r===r}).reduce(function(a,x){return a+1+.2*(x.l-1)},0)};
+ var d=function(k){return S.done[k]?1:0};
+ var sup=(n.power||0)*6*(1+.25*d("e1")+.5*d("e2")),dem=0;
+ for(var k in n)if(R[k].e<0)dem-=R[k].e*n[k];
+ var eff=!n.entrance?0:(dem>sup?sup/dem:1);
+ if(S.black>0)eff=Math.min(eff,.4);
+ return{n:n,sp:sp,max:6+4*S.lv,sup:sup,dem:dem,eff:eff,res:u("res"),saf:u("saf"),prod:u("prod"),
+  cap:100+100*(n.storage||0),scap:2+3*(n.office||0),
+  inc:1+.25*d("b2")+.5*d("e3"),rew:1+.5*d("b3"),ws:1+.5*d("r1"),rpm:1+.25*d("r2")+.5*d("r3")}
+}
+function odds(risky){var c=C(),red=Math.min(.3,.05*(c.n.security||0)+.02*c.saf);
+ var f=Math.max(.03,(risky?.35:.2)-red),i=Math.max(.02,(risky?.2:.1)-red/2);return{f:f,i:i,s:1-f-i}}
+function pct(x){return Math.round(x*100)+" %"}
+
+function addRep(n){S.rep+=n;while(S.lv<6&&S.rep>=LV[S.lv]){S.lv++;S.money+=600*S.lv;L("⭐ Laborstufe "+S.lv+"! Fördergeld +"+600*S.lv+" 💰, mehr Platz"+(UN[S.lv]?", frei: "+UN[S.lv]:"")+".","ok")}}
+
+function tick(){
+ S.time++;var c=C();
+ if(S.black>0){S.black--;if(S.black===0)L("Stromversorgung wiederhergestellt.","ok")}
+ var nd=Object.keys(S.done).length;
+ S.money=Math.max(0,S.money+(4+4*nd)*c.eff*c.inc-S.staff.length*1.2);
+ var wu=Math.min(c.n.workshop||0,c.prod)*c.eff*c.ws;
+ S.mat.metal=Math.min(c.cap,S.mat.metal+1.5*wu);
+ S.mat.elec=Math.min(c.cap,S.mat.elec+1*wu);
+ if(S.done.b1)S.mat.samples=Math.min(c.cap,S.mat.samples+.5*wu);
+ if(S.cur){S.cur.prog+=2*Math.min(c.n.lab||0,c.res)*c.eff*c.rpm;if(S.cur.prog>=T[S.cur.id].rp)finish()}
+ if(--S.evt<=0&&!modalOpen){S.evt=45+Math.floor(Math.random()*35);fireEvent()}
+ if(S.time%5===0)save();
+ renderTop();
+}
+function finish(){
+ var id=S.cur.id,t=T[id],rk=S.cur.risky,o=odds(rk),r=Math.random();
+ if(r<o.s){var g=f0(t.rp*6*(rk?2.5:1)*C().rew);S.money+=g;S.done[id]=1;S.cur=null;
+  L("✅ "+t.n+" erforscht! +"+g+" 💰","ok");addRep(Math.round((2+t.rp/60)*(rk?1.5:1)))}
+ else if(r<o.s+o.f){S.cur.prog=t.rp*.5;L("❌ Experiment "+t.n+" fehlgeschlagen. Hälfte des Fortschritts verloren.","bad")}
+ else{S.cur.prog=t.rp*.7;S.money=Math.max(0,S.money-250);S.black=25;S.mat.metal=Math.max(0,S.mat.metal-10);
+  L("⚠️ Zwischenfall bei "+t.n+": −250 💰, −10 Metall, Stromausfall 25 s.","bad")}
+ renderAll();
+}
+
+function fireEvent(){
+ var c=C(),sp=Math.min(.95,.35+.2*(c.n.security||0)+.05*c.saf);
+ var E=[
+ {t:"💶 Fördergeldangebot",x:"Ein Fonds bietet 900 💰. Mit 30 % Wahrscheinlichkeit folgt eine Auflage (−300 💰, −1 Ruf).",o:[
+  {l:"Annehmen",f:function(){S.money+=900;if(Math.random()<.3){S.money=Math.max(0,S.money-300);S.rep=Math.max(0,S.rep-1);L("Auflage erteilt: −300 💰, −1 Ruf.","bad")}else L("Fördergeld erhalten: +900 💰.","ok")}},
+  {l:"Ablehnen",f:function(){L("Angebot abgelehnt.","ev")}}]},
+ {t:"🌩️ Stromausfall droht",x:"Ein Notgenerator kostet 300 💰 und verhindert den Ausfall sicher. Ohne ihn laufen alle Räume 30 s mit nur 40 % Leistung.",o:[
+  {l:"Generator mieten (300 💰)",f:function(){if(S.money>=300){S.money-=300;L("Notgenerator läuft, kein Ausfall.","ok")}else{S.black=30;L("Zu wenig Geld: Stromausfall 30 s.","bad")}}},
+  {l:"Abwarten",f:function(){S.black=30;L("Stromausfall: Räume laufen langsamer.","bad")}}]},
+ {t:"💡 Überraschende Entdeckung",x:"Veröffentlichen bringt sicher +3 Ruf. Das Patent zu verkaufen bringt sicher +600 💰.",o:[
+  {l:"Veröffentlichen (+3 Ruf)",f:function(){addRep(3);L("Veröffentlicht: +3 Ruf.","ok")}},
+  {l:"Patent verkaufen (+600 💰)",f:function(){S.money+=600;L("Patent verkauft: +600 💰.","ok")}}]},
+ {t:"🕵️ Sicherheitsprüfung",x:"Bestehenschance: "+pct(sp)+" (höher mit Sicherheitsräumen und Sicherheitspersonal). Bestanden: +2 Ruf. Durchgefallen: −300 💰, −1 Ruf. Verschieben kostet 100 💰.",o:[
+  {l:"Prüfung zulassen",f:function(){if(Math.random()<sp){addRep(2);L("Prüfung bestanden: +2 Ruf.","ok")}else{S.money=Math.max(0,S.money-300);S.rep=Math.max(0,S.rep-1);L("Prüfung nicht bestanden: −300 💰, −1 Ruf.","bad")}}},
+  {l:"Verschieben (100 💰)",f:function(){if(S.money>=100){S.money-=100;L("Prüfung verschoben.","ev")}else{L("Zu wenig Geld, Prüfung läuft trotzdem.","bad");addRep(Math.random()<sp?2:0)}}}]}
+ ];
+ var e=E[Math.floor(Math.random()*E.length)];L("Ereignis: "+e.t,"ev",true);ask(e.t,e.x,e.o);
+}
+function ask(t,x,o){M=o;modalOpen=true;$("#mt").textContent=t;$("#mx").textContent=x;
+ $("#mb").innerHTML=o.map(function(b,i){return"<button class='pri' data-a='m:"+i+"'>"+b.l+"</button>"}).join("");$("#md").className="v"}
+function closeM(){modalOpen=false;$("#md").className="";renderAll()}
+
+var TUT=["Willkommen im Geheimlabor! Du leitest ein geheimes Forschungslabor. Schritt 1: Wähle rechts im Reiter „Bauen“ den Eingang und tippe auf ein freies Feld. Ohne Eingang läuft nichts.",
+ "Schritt 2: Baue ein Kraftwerk (Energie), ein Forschungslabor und eine Werkstatt. Räume brauchen Platz, Geld und meist Energie. Reicht die Energie nicht, arbeiten sie langsamer.",
+ "Schritt 3: Im Reiter „Personal“ weist du Mitarbeitende zu. Labore brauchen Forschende, Werkstätten Produktionspersonal. Sicherheitspersonal senkt Risiken.",
+ "Schritt 4: Starte im Reiter „Forschung“ eine Technologie. Du siehst vorher Erfolgs-, Fehlschlag- und Zwischenfallchance. Erfolge bringen Geld und Ruf, mit Ruf steigt die Laborstufe.",
+ "Ereignisse bringen Entscheidungen mit offen genannten Folgen. Dein Spielstand wird automatisch gespeichert. Viel Erfolg!"];
+function tut(i){if(i>=TUT.length){S.tut=1;save();closeM();return}
+ ask("Anleitung "+(i+1)+"/"+TUT.length,TUT[i],[{l:i<TUT.length-1?"Weiter":"Los geht's",f:function(){setTimeout(function(){tut(i+1)},0)},keep:1}])}
+
+function build(i){
+ var k=S.sel;if(!k)return toast("Wähle zuerst rechts einen Raum.");
+ var r=R[k],c=C();
+ if(S.grid[i])return toast("Das Feld ist schon belegt.");
+ if(r.lv&&S.lv<r.lv)return toast("Erst ab Laborstufe "+r.lv+".");
+ if(r.max&&(c.n[k]||0)>=r.max)return toast(r.n+" gibt es nur einmal.");
+ if(c.sp+r.s>c.max)return toast("Zu wenig Platz ("+c.sp+"/"+c.max+").");
+ if(S.money<r.c)return toast("Zu wenig Geld: "+r.c+" 💰 nötig.");
+ S.money-=r.c;S.grid[i]=k;L("Gebaut: "+r.i+" "+r.n,"ok");
+ var c2=C();if(r.e<0&&c2.dem>c2.sup)L("Achtung: Energie reicht nicht ("+f0(c2.sup)+"/"+c2.dem+"). Baue ein Kraftwerk.","bad",true);
+ save();renderAll();
+}
+function can(id){var t=T[id],c=C();
+ if(S.done[id])return"done";
+ for(var i=0;i<t.req.length;i++)if(!S.done[t.req[i]])return"Braucht "+T[t.req[i]].n;
+ if(t.lv&&S.lv<t.lv)return"Ab Laborstufe "+t.lv;
+ if(t.room&&!c.n[t.room])return"Braucht "+R[t.room].n;
+ return""}
+function startRes(id,risky){
+ var t=T[id],why=can(id),c=C();
+ if(S.cur)return toast("Es läuft bereits ein Projekt.");
+ if(why)return toast(why==="done"?"Schon erforscht.":why);
+ if(risky&&!c.n.test)return toast("Riskant braucht eine Testkammer.");
+ for(var i=0;i<3;i++)if(S.mat[MN[i]]<t.m[i])return toast("Zu wenig "+MNAME[i]+" ("+t.m[i]+" nötig).");
+ for(i=0;i<3;i++)S.mat[MN[i]]-=t.m[i];
+ S.cur={id:id,risky:!!risky,prog:0};L("Forschung gestartet: "+t.n+(risky?" (riskant)":""),"ev");save();renderAll();
+}
+function act(a){
+ var p=a.split(":"),k=p[0],v=p[1];
+ if(k==="m"){var o=M[+v];if(!o)return;modalOpen=false;$("#md").className="";o.f();if(!o.keep)closeM();else renderAll();save();return}
+ if(modalOpen)return;
+ if(k==="tab"){S.tab=v;S.sel=null}
+ else if(k==="sel"){S.sel=S.sel===v?null:v}
+ else if(k==="cell"){var i=+v;if(S.grid[i]&&!S.sel){var r=R[S.grid[i]];ask("Abreißen?",r.n+" abreißen? Du erhältst 50 % zurück ("+f0(r.c/2)+" 💰).",[{l:"Abreißen",f:function(){if(S.grid[i]){S.money+=f0(R[S.grid[i]].c/2);L("Abgerissen: "+R[S.grid[i]].n);S.grid[i]=0}}},{l:"Abbrechen",f:function(){}}]);return}build(i);return}
+ else if(k==="res")startRes(v.split(",")[0],v.split(",")[1]==="1");
+ else if(k==="hire"){var c=C();if(S.staff.length>=c.scap)toast("Kein Platz: baue ein Büro.");else if(S.money<250)toast("250 💰 nötig.");else{S.money-=250;S.staff.push({r:"res",l:1});L("Eingestellt (Forschung).","ok")}}
+ else if(k==="role"){var s=S.staff[+v];s.r=RK[(RK.indexOf(s.r)+1)%3];}
+ else if(k==="train"){var s2=S.staff[+v],cost=150*s2.l;if(s2.l>=3)toast("Schon voll ausgebildet.");else if(S.money<cost)toast(cost+" 💰 nötig.");else{S.money-=cost;s2.l++;L("Ausbildung abgeschlossen (Stufe "+s2.l+").","ok")}}
+ else if(k==="fire"){if(S.staff.length>1){S.staff.splice(+v,1);L("Mitarbeitende entlassen.")}else toast("Mindestens 1 Person bleibt.")}
+ else if(k==="buy"){var j=+v,pr=60+20*S.lv,amt=j===2?10:20,cc=C();if(S.money<pr)toast(pr+" 💰 nötig.");else if(S.mat[MN[j]]>=cc.cap)toast("Lager voll.");else{S.money-=pr;S.mat[MN[j]]=Math.min(cc.cap,S.mat[MN[j]]+amt);L("Lieferung: +"+amt+" "+MNAME[j],"ok")}}
+ else if(k==="help"){tut(0);return}
+ else if(k==="reset"){ask("Wirklich zurücksetzen?","Der gesamte Spielstand wird unwiderruflich gelöscht.",[{l:"Ja, alles löschen",f:function(){try{localStorage.removeItem(KEY)}catch(e){}S=fresh();logs=[];L("Neues Labor gestartet.");setTimeout(function(){tut(0)},0)},keep:1},{l:"Abbrechen",f:function(){}}]);return}
+ save();renderAll();
+}
+
+function renderTop(){
+ var c=C(),cur=S.cur,pr=cur?Math.min(100,100*cur.prog/T[cur.id].rp):0;
+ $("#top").innerHTML="<span class='chip'>💰 <b>"+f0(S.money)+"</b></span>"+
+ "<span class='chip"+(c.dem>c.sup||S.black>0?" bad":"")+"'>⚡ <b>"+f0(c.sup)+"/"+c.dem+"</b>"+(S.black>0?" Ausfall":"")+"</span>"+
+ "<span class='chip'>"+MI.map(function(m,i){return m+" <b>"+f0(S.mat[MN[i]])+"</b>"}).join(" ")+" <small>/"+c.cap+"</small></span>"+
+ "<span class='chip grow'>"+(cur?"🔬 "+T[cur.id].n+" <b>"+f0(pr)+" %</b>":"🔬 Kein Projekt")+"<div class='pb'><i style='width:"+pr+"%'></i></div></span>"+
+ "<span class='chip'>⭐ Stufe <b>"+S.lv+"</b> · Ruf "+S.rep+"</span>";
+ var g=S.lv<6?"Nächstes Ziel: Stufe "+(S.lv+1)+" bei Ruf "+LV[S.lv]+" (noch "+(LV[S.lv]-S.rep)+")"+(UN[S.lv+1]?" – schaltet "+UN[S.lv+1]+" frei":""):"Höchste Laborstufe erreicht.";
+ if(!c.n.entrance)g="⚠️ Ohne Eingang steht der Betrieb still. Baue zuerst einen Eingang.";
+ $("#goal").textContent=g+" · Platz "+c.sp+"/"+c.max;
+ var pb=document.querySelectorAll("[data-c]");for(var i=0;i<pb.length;i++)pb[i].classList.toggle("no",S.money<+pb[i].dataset.c);
+}
+function renderMap(){
+ $("#map").innerHTML=S.grid.map(function(k,i){return"<button class='cell"+(k?" on":"")+"' data-a='cell:"+i+"' aria-label='"+(k?R[k].n:"leer")+"'>"+(k?R[k].i:"")+"</button>"}).join("");
+ $("#hint").textContent=S.sel?"Tippe auf ein freies Feld, um "+R[S.sel].n+" zu bauen.":"Tippe auf einen Raum, um ihn abzureißen, oder wähle rechts einen Raum zum Bauen.";
+}
+function panelBuild(){
+ var c=C(),h="";
+ for(var k in R){var r=R[k],lk=r.lv&&S.lv<r.lv;
+  h+="<div class='it"+(S.sel===k?" sel":"")+(lk?" lock":"")+"'><h4>"+r.i+" "+r.n+"</h4><p>"+r.d+"</p>"+
+  "<p>💰 "+r.c+" · Platz "+r.s+" · Energie "+(r.e>0?"+":"")+r.e+(r.st?" · Personal: "+r.st:"")+"</p>"+
+  "<div class='row'><button data-c='"+r.c+"' data-a='sel:"+k+"'"+(lk?" disabled":"")+">"+(lk?"🔒 Stufe "+r.lv:S.sel===k?"Gewählt – Feld antippen":"Wählen")+"</button></div></div>"}
+ h+="<h3>Lieferungen (Preis "+(60+20*S.lv)+" 💰)</h3><div class='row'>";
+ for(var j=0;j<3;j++)h+="<button data-c='"+(60+20*S.lv)+"' data-a='buy:"+j+"'>"+MI[j]+" +"+(j===2?10:20)+"</button>";
+ return h+"</div><p class='goal'>Lieferungen sind teuer. Werkstätten stellen Metall und Elektronik günstiger her.</p>"
+}
+function panelRes(){
+ var c=C(),h="",bs=["Energie","Biologie","Robotik"];
+ bs.forEach(function(b){h+="<h3>"+b+"</h3>";
+  for(var id in T){var t=T[id];if(t.b!==b)continue;var w=can(id),run=S.cur&&S.cur.id===id;
+   h+="<div class='it"+(w&&w!=="done"?" lock":"")+"'><h4>"+t.n+(w==="done"?" ✅":"")+"</h4><p>"+t.d+"</p>"+
+   "<p>🔬 "+t.rp+" · "+t.m.map(function(m,i){return m?MI[i]+m:""}).join(" ")+(t.req.length?" · Voraus.: "+t.req.map(function(r){return T[r].n}).join(", "):"")+(t.room?" · "+R[t.room].n:"")+(t.lv?" · Stufe "+t.lv:"")+"</p>";
+   if(run)h+="<div class='pb'><i style='width:"+Math.min(100,100*S.cur.prog/t.rp)+"%'></i></div><p>Läuft"+(S.cur.risky?" (riskant)":"")+"</p>";
+   else if(w&&w!=="done")h+="<p>🔒 "+w+"</p>";
+   else if(!w){var o=odds(false),o2=odds(true);
+    h+="<p>Erfolg "+pct(o.s)+" · Fehlschlag "+pct(o.f)+" · Zwischenfall "+pct(o.i)+"</p><div class='row'><button class='pri' data-a='res:"+id+",0'>Starten</button>"+
+    (c.n.test?"<button data-a='res:"+id+",1'>Riskant ("+pct(o2.s)+", x2,5)</button>":"")+"</div>"}
+   h+="</div>"}});
+ return h
+}
+function panelStaff(){
+ var c=C(),h="<p>Personal "+S.staff.length+"/"+c.scap+" · Gehalt 1,2 💰/s je Person · Einstellen 250 💰</p><div class='row'><button class='pri' data-c='250' data-a='hire:0'>➕ Einstellen</button></div>";
+ S.staff.forEach(function(s,i){h+="<div class='it'><h4>👩‍🔬 Person "+(i+1)+" · Ausbildung "+s.l+"/3</h4><div class='row'><button data-a='role:"+i+"'>Aufgabe: "+ROLE[s.r]+"</button><button data-c='"+150*s.l+"' data-a='train:"+i+"'>Ausbilden ("+(s.l>=3?"max":150*s.l+" 💰")+")</button><button data-a='fire:"+i+"'>Entlassen</button></div></div>"});
+ return h+"<p class='goal'>Jede Ausbildungsstufe macht eine Person 20 % wirksamer. Forschende: "+c.res.toFixed(1)+" · Sicherheit: "+c.saf.toFixed(1)+" · Produktion: "+c.prod.toFixed(1)+"</p>"
+}
+function renderPanel(){
+ var tabs=[["build","🏗️ Bauen"],["res","🔬 Forschung"],["staff","👥 Personal"]];
+ $("#tabs").innerHTML=tabs.map(function(t){return"<button class='"+(S.tab===t[0]?"act":"")+"' data-a='tab:"+t[0]+"'>"+t[1]+"</button>"}).join("");
+ var sc=$("#panel").scrollTop;
+ $("#panel").innerHTML=S.tab==="build"?panelBuild():S.tab==="res"?panelRes():panelStaff();
+}
+function renderAll(){renderMap();renderPanel();renderTop()}
+
+document.addEventListener("click",function(e){var b=e.target.closest("[data-a]");if(b&&!b.disabled)act(b.dataset.a)});
+load();renderAll();L("Labor geladen. Viel Erfolg!","",true);
+if(!S.tut)tut(0);
+setInterval(tick,1000);
+window.addEventListener("pagehide",save);
+</script>
+</body>
+</html>
