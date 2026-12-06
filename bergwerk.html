@@ -5,55 +5,75 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bergwerk-Tycoon</title>
 <style>
-:root{--bg:#120d0a;--p:#1f1712;--p2:#2c2119;--ln:rgba(255,190,120,.2);--tx:#f4e8da;--mu:#b9a48f;--ac:#ffb347;--bad:#ff6b5a;--ok:#7be08a;color-scheme:dark}
-*{box-sizing:border-box}
-body{margin:0;background:radial-gradient(800px 500px at 50% -10%,#3a2616,var(--bg));color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));min-height:100vh}
-button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--ln);background:var(--p2);border-radius:8px;padding:7px 10px;min-height:36px}
-button:hover{border-color:var(--ac)}
-button.no{opacity:.45}
-button.pri{background:var(--ac);color:#2a1500;border-color:var(--ac);font-weight:700}
-.wrap{max-width:1150px;margin:0 auto;display:grid;gap:8px}
-.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.chip{background:var(--p);border:1px solid var(--ln);border-radius:10px;padding:5px 10px;white-space:nowrap}
-.chip b{color:var(--ac)}.chip.bad b{color:var(--bad)}
-.grow{flex:1;min-width:140px}
-.pb{height:7px;background:#0d0906;border-radius:4px;overflow:hidden;margin-top:3px}
-.pb i{display:block;height:100%;background:var(--ac)}.pb.r i{background:var(--bad)}
-.goal{color:var(--mu);font-size:13px}
-.main{display:grid;grid-template-columns:130px minmax(0,1fr) 340px;gap:8px}
-@media(max-width:860px){.main{grid-template-columns:1fr}.lv{display:flex;overflow-x:auto;gap:6px}.lv .it{min-width:120px}}
-.box{background:var(--p);border:1px solid var(--ln);border-radius:12px;padding:8px}
-.map{display:grid;grid-template-columns:repeat(8,1fr);gap:3px}
-.c{aspect-ratio:1;padding:0;font-size:clamp(16px,4.5vw,28px);border-radius:5px;display:grid;place-items:center;border:1px solid #0006;position:relative}
-.c.u{background:#0a0705}
-.c.d{background:#3a2a1e}.c.x{background:#4a1f18}
-.c.s{background:#5b6370}.c.k{background:#25252c}.c.e{background:#8a4c24}.c.g{background:#8c7014}.c.d4{background:#15606e}.c.o{background:#3b2f31}
-.c.sel{outline:2px solid #fff;z-index:1}.c.r{box-shadow:inset 0 0 0 2px #ffd36b}
-.c.job::after{content:"⏳";position:absolute;right:0;bottom:0;font-size:12px}
-.tabs{display:flex;gap:4px;margin-bottom:8px}.tabs button{flex:1;padding:6px 2px;font-size:13px}.tabs .act{background:var(--ac);color:#2a1500;font-weight:700}
-.it{border:1px solid var(--ln);border-radius:10px;padding:7px;margin-bottom:6px;background:var(--p2)}
-.it.sel{border-color:var(--ac)}.it.cur{border-color:#fff}
-.it h4{margin:0 0 2px;font-size:14px}.it p{margin:2px 0;color:var(--mu);font-size:12.5px}
-.row{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
-h3{margin:8px 0 5px;font-size:14px;color:var(--ac)}
-#panel{max-height:520px;overflow:auto}
-.log{max-height:110px;overflow:auto;font-size:13px;margin:0;padding:0;list-style:none}
-.log li{padding:2px 0;border-bottom:1px solid var(--ln)}.log .ok{color:var(--ok)}.log .bad{color:var(--bad)}.log .ev{color:var(--ac)}
-#toast{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);background:#000d;border:1px solid var(--ac);padding:8px 14px;border-radius:20px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center;z-index:9}
-#toast.v{opacity:1}
-#md{position:fixed;inset:0;background:#000b;display:none;place-items:center;padding:16px;z-index:10}#md.v{display:grid}
-#md .box{max-width:440px;width:100%;background:var(--p2)}
-.mk{display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap}
+:root{--bg:#0e0906;--p:#1f1610;--p2:#33241a;--ln:rgba(255,190,120,.28);--tx:#fbefe0;--mu:#cdb79e;--ac:#ffb347;--bad:#ff6b5a;--ok:#7be08a;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{background:radial-gradient(circle at 20% 30%,#ffffff08 0 2px,transparent 3px) 0 0/46px 46px,radial-gradient(900px 560px at 50% -10%,#4a2d18,var(--bg));background-attachment:fixed;color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));min-height:100vh}
+.ic{display:inline-flex;width:1.25em;height:1.25em;vertical-align:-.28em;flex:none;filter:drop-shadow(0 1px 2px #000a)}
+.ic svg{width:100%;height:100%}
+button{font:inherit;font-weight:700;color:var(--tx);cursor:pointer;border:2px solid #b07a45;background:linear-gradient(180deg,#8a5730,#53321a);border-radius:999px;padding:10px 16px;min-height:46px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center;box-shadow:0 4px 0 #2a170a,0 7px 14px #0008,inset 0 1px 0 #ffffff33;transition:transform .12s,box-shadow .12s,filter .12s}
+button:hover{border-color:var(--ac);filter:brightness(1.15)}
+button:active{transform:translateY(3px) scale(.98);box-shadow:0 1px 0 #2a170a,inset 0 2px 6px #0009}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button.pri{background:linear-gradient(180deg,#ffd36b,#e08a1e);color:#2a1500;border-color:#fff0b8;box-shadow:0 4px 0 #8a4d0a,0 7px 18px #ffb34755,inset 0 1px 0 #fffb}
+button.no{filter:grayscale(.85) brightness(.7);border-style:dashed;cursor:not-allowed}
+button:disabled{filter:grayscale(1) brightness(.6);border-style:dashed;cursor:not-allowed}
+.wrap{max-width:1150px;margin:0 auto;display:grid;gap:10px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:20px;padding:6px 16px 6px 10px;border-radius:999px;background:linear-gradient(90deg,#6b4122,#2a1a0e);border:2px solid var(--ac);box-shadow:0 0 18px #ffb34745}
+.brand .ic{width:1.6em;height:1.6em}
+.chip{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;background:linear-gradient(180deg,#3a281a,#21160e);border:2px solid var(--ln);border-radius:999px;padding:6px 14px;box-shadow:inset 0 1px 0 #fff2,0 3px 8px #0007}
+.chip b{color:var(--ac)}.chip.bad{border-color:var(--bad)}.chip.bad b{color:var(--bad)}
+.chip small{font-size:13px;color:var(--mu)}
+.grow{flex:1;min-width:160px}
+.pb{display:block;height:12px;background:#0d0906;border-radius:999px;overflow:hidden;margin-top:4px;border:1px solid var(--ln)}
+.pb i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#ffd36b,#ff8a3d)}.pb.r i{background:linear-gradient(90deg,#ff9a5a,#ff3b30)}
+.goal{color:var(--mu);font-size:14px}
+.tip{background:linear-gradient(180deg,#fff3d6,#f3d9a8);color:#3a2410;border-radius:20px 20px 20px 4px;padding:8px 14px;margin-bottom:10px;font-weight:700;box-shadow:0 4px 0 #8a5b2a,0 8px 14px #0006}
+.main{display:grid;grid-template-columns:160px minmax(0,1fr) 380px;gap:10px}
+@media(max-width:960px){.main{grid-template-columns:1fr}.lv{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.lv .it{margin:0}}
+.box{background:linear-gradient(180deg,#2b1d13,#1a110b);border:3px solid #5a3a22;border-radius:24px;padding:12px;box-shadow:0 10px 30px #000a,inset 0 0 0 2px #0006,inset 0 1px 0 #fff1;min-width:0}
+.map{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
+.c{aspect-ratio:1;padding:0;min-height:0;font-size:clamp(16px,4.5vw,30px);border-radius:12px;display:grid;place-items:center;border:1px solid #0008;position:relative;box-shadow:inset 0 -4px 0 #0004,inset 0 2px 0 #fff2}
+.c .ic{width:68%;height:68%}
+.c.u{background:#0a0705;box-shadow:inset 0 0 12px #000}
+.c.d{background:linear-gradient(180deg,#4a3526,#33241a)}.c.x{background:#5a2a1c}
+.c.s{background:linear-gradient(180deg,#7b8494,#585f6d)}.c.k{background:linear-gradient(180deg,#3a3a44,#202026)}.c.e{background:linear-gradient(180deg,#b3652e,#7c4220)}.c.g{background:linear-gradient(180deg,#c9a126,#8a6c10)}.c.d4{background:linear-gradient(180deg,#25869a,#12505e)}.c.o{background:linear-gradient(180deg,#4d3c3e,#2e2224)}
+.c.sel{outline:3px solid #fff;z-index:1}.c.r{box-shadow:inset 0 0 0 3px #ffd36b}
+.c.job::after{content:"";position:absolute;right:3px;bottom:3px;width:14px;height:14px;border:3px solid #ffd36b;border-top-color:transparent;border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.mn .ic{animation:bob 1.2s ease-in-out infinite}.mn.wk .ic{animation:sw .45s ease-in-out infinite alternate;transform-origin:50% 90%}
+@keyframes bob{50%{transform:translateY(-3px)}}@keyframes sw{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
+.tabs{display:flex;gap:6px;margin-bottom:10px;padding:5px;background:#0d0906;border-radius:999px;border:1px solid var(--ln)}
+.tabs button{flex:1;padding:6px 4px;font-size:14px;min-height:44px;box-shadow:none;background:transparent;border-color:transparent;gap:5px}
+.tabs .act{background:linear-gradient(180deg,#ffd36b,#e08a1e);color:#2a1500;box-shadow:0 0 14px #ffb34770}
+.it{border:2px solid var(--ln);border-radius:22px 6px 22px 6px;padding:10px 12px;margin-bottom:10px;background:linear-gradient(135deg,#43301f,#2a1c12);border-left:6px solid var(--ac);box-shadow:0 4px 10px #0007}
+.it.sel{border-color:#fff;border-left-color:#fff;box-shadow:0 0 16px #ffffff40}.it.cur{border-color:var(--ac);box-shadow:0 0 16px #ffb34755}
+.it h4{margin:0 0 3px;font-size:16px;display:flex;align-items:center;gap:7px}
+.it p{margin:3px 0;color:var(--mu);font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+h3{margin:12px 0 8px;font-size:16px;color:var(--ac)}
+#panel{max-height:640px;overflow:auto;padding:2px 4px 6px 2px}
+.log{max-height:130px;overflow:auto;font-size:14px;margin:0;padding:0;list-style:none}
+.log li{padding:4px 0;border-bottom:1px solid var(--ln)}.log .ok{color:var(--ok)}.log .bad{color:var(--bad)}.log .ev{color:var(--ac)}
+#toast{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translate(-50%,20px);background:linear-gradient(180deg,#4a3320,#21160e);border:2px solid var(--ac);padding:10px 18px;border-radius:999px;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;width:max-content;max-width:92vw;text-align:center;z-index:9;box-shadow:0 8px 24px #000a}
+#toast.v{opacity:1;transform:translate(-50%,0)}
+#md{position:fixed;inset:0;background:#080402cc;display:none;place-items:center;padding:16px;z-index:10}#md.v{display:grid}
+#md .box{max-width:460px;width:100%;border-radius:28px;border-color:var(--ac);animation:pop .25s ease-out}
+@keyframes pop{from{transform:scale(.9);opacity:0}}
+.mk{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
 .up{color:var(--ok)}.dn{color:var(--bad)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
- <div class="bar"><div id="top" class="bar grow"></div><button data-a="help">❓ Anleitung</button><button data-a="reset">♻️ Reset</button></div>
+ <div class="bar"><div class="brand">⛏️ Bergwerk</div>
+ <div id="top" class="bar grow"></div><button data-a="help">❓ Anleitung</button><button data-a="reset">♻️ Reset</button></div>
  <div class="goal" id="goal"></div>
  <div class="main">
   <div class="lv" id="lv"></div>
-  <div class="box"><div class="map" id="map"></div><p class="goal" id="hint" style="margin:6px 0 0;text-align:center"></p></div>
+  <div class="box"><div class="tip" id="tip"></div><div class="map" id="map"></div><p class="goal" id="hint" style="margin:6px 0 0;text-align:center"></p></div>
   <div class="box"><div class="tabs" id="tabs"></div><div id="panel"></div></div>
  </div>
  <div class="box"><div class="goal" id="goals"></div><ul class="log" id="log"></ul></div>
@@ -70,7 +90,7 @@ var TC=[0,[200,{ore:10}],[800,{gold:10}],[2500,{gold:20,gem:5}]];
 var B={
  conv:{n:"Förderband",i:"➡️",c:[40,{stone:5}],e:.5,lv:1,r:2,d:"Verbindet Bohrmaschinen in Reichweite 2 mit dem Lager."},
  lift:{n:"Aufzug",i:"🛗",c:[300,{ore:10}],e:2,lv:2,d:"Öffnet dasselbe Feld auf der Ebene darunter und verbindet sie mit dem Lager."},
- drill:{n:"Bohrmaschine",i:"⛏️",c:[250,{ore:8}],e:3,lv:2,r:1,d:"Gräbt alle 8 s ein Nachbarfeld (Reichweite 1). Braucht Förderband, Arbeiter, Energie."},
+ drill:{n:"Bohrmaschine",i:"⚙️",c:[250,{ore:8}],e:3,lv:2,r:1,d:"Gräbt alle 8 s ein Nachbarfeld (Reichweite 1). Braucht Förderband, Arbeiter, Energie."},
  smelt:{n:"Schmelzofen",i:"🔥",c:[400,{stone:20}],e:3,lv:3,d:"2 Erz + 1 Kohle → 1 Barren alle 4 s."},
  store:{n:"Lagerraum",i:"📦",c:[120,{stone:10}],e:0,lv:1,d:"+100 Lager je Rohstoff."},
  gen:{n:"Generator",i:"🔋",c:[150,{ore:5}],e:-8,lv:1,d:"+8 Energie. Verbrennt 1 Kohle pro 10 s."},
@@ -157,7 +177,7 @@ function ev(){var e=E(),l=Math.floor(Math.random()*S.lv),k=Math.floor(Math.rando
  {t:"🪵 Lockerer Balken auf Ebene "+(l+1),x:"Reparieren kostet 60 💰 und verhindert das Problem sicher. Ignorieren: 35 % Chance auf einen Einsturz.",o:[{l:"Reparieren (60 💰)",f:function(){if(S.money>=60){S.money-=60;Lg("Balken repariert.","ok")}else{Lg("Zu wenig Geld!","bad");if(Math.random()<.35)collapse(l)}}},{l:"Ignorieren",f:function(){if(Math.random()<.35)collapse(l);else Lg("Es ist nichts passiert.","ev")}}]},
  {t:"🔧 Maschinenproblem",x:"Wartung kostet 80 💰. Ohne Wartung fällt eine Maschine sicher aus und muss repariert werden.",o:[{l:"Wartung (80 💰)",f:function(){if(S.money>=80){S.money-=80;Lg("Wartung erledigt.","ok")}else{m[0].br=1;Lg("Zu wenig Geld: Maschine ausgefallen.","bad")}}},{l:"Ignorieren",f:function(){m[Math.floor(Math.random()*m.length)].br=1;Lg("Eine Maschine ist ausgefallen. Repariere sie im Feld-Menü.","bad")}}]}];
  var x=E3[k];Lg("Ereignis: "+x.t,"ev",true);ask(x.t,x.x,x.o)}
-function ask(t,x,o){M=o;modalOpen=true;$("#mt").textContent=t;$("#mx").textContent=x;$("#mb").innerHTML=o.map(function(b,i){return"<button class='pri' data-a='m:"+i+"'>"+b.l+"</button>"}).join("");$("#md").className="v"}
+function ask(t,x,o){M=o;modalOpen=true;$("#mt").textContent=t;$("#mx").textContent=x;$("#mb").innerHTML=o.map(function(b,i){return"<button class='pri' data-a='m:"+i+"'>✅ "+b.l+"</button>"}).join("");$("#md").className="v"}
 function closeM(){modalOpen=false;$("#md").className="";renderAll()}
 var TUT=["Willkommen im Bergwerk! Tippe auf ein dunkles, aber sichtbares Feld (Stein, Kohle…) und starte im Feld-Menü das Graben. Du siehst vorher Dauer, Energie und nötiges Werkzeug.",
  "Rohstoffe landen im Lager. Im Reiter „Markt“ verkaufst du sie. Das bringt Geld und Erfahrung. Mit Erfahrung steigt die Stufe und neue Ebenen und Maschinen werden frei.",
@@ -206,24 +226,24 @@ function act(a){var p=a.split(":"),k=p[0],v=p[1],w=p[2];
  save();renderAll()}
 
 function renderTop(){var e=E(),h="";
- h+="<span class='chip'>💰 <b>"+f0(S.money)+"</b></span><span class='chip'>🔶 <b>"+f0(S.res.ore)+"</b> ⚫ <b>"+f0(S.res.coal)+"</b> 💎 <b>"+f0(S.res.gem)+"</b> <small>/"+e.cap+"</small></span>";
- h+="<span class='chip"+(e.dem>e.sup?" bad":"")+"'>⚡ <b>"+f0(e.sup)+"/"+Math.ceil(e.dem)+"</b></span><span class='chip'>⭐ Stufe <b>"+S.lv+"</b></span>";
+ h+="<span class='chip'>💰 <small>Geld</small> <b>"+f0(S.money)+"</b></span><span class='chip'>🔶 <small>Erz</small> <b>"+f0(S.res.ore)+"</b> ⚫ <small>Kohle</small> <b>"+f0(S.res.coal)+"</b> 💎 <small>Edelsteine</small> <b>"+f0(S.res.gem)+"</b> <small>/"+e.cap+"</small></span>";
+ h+="<span class='chip"+(e.dem>e.sup?" bad":"")+"'>⚡ <small>Energie</small> <b>"+f0(e.sup)+"/"+Math.ceil(e.dem)+"</b></span><span class='chip'>⭐ <small>Stufe</small> <b>"+S.lv+"</b></span>";
  $("#top").innerHTML=h;
  var nx=S.lv<5?"Stufe "+(S.lv+1)+": "+f0(S.xp)+"/"+XP[S.lv]+" XP · schaltet frei: "+UNL[S.lv+1]:"Höchste Stufe erreicht.";
  $("#goal").textContent=nx;
  var gl=GO.map(function(g,i){return[g[0],i]}).filter(function(g){return S.gd.indexOf(g[1])<0}).slice(0,3).map(function(g){return"🎯 "+g[0]});
  $("#goals").textContent=gl.length?gl.join("   "):"Alle Ziele erreicht!";
  RS.forEach(function(r){var s=$("#stk_"+r);if(s)s.textContent=f0(S.res[r])});
- var b=document.querySelectorAll("[data-c]");for(var i=0;i<b.length;i++)b[i].classList.toggle("no",S.money<+b[i].dataset.c);
+ var b=document.querySelectorAll("[data-c]");for(var i=0;i<b.length;i++){var no=S.money<+b[i].dataset.c;b[i].classList.toggle("no",no);b[i].title=no?"Zu wenig Geld: "+b[i].dataset.c+" nötig":""}
  var lv=$("#lv");lv.querySelectorAll("[data-d]").forEach(function(x){var d=e.dng[+x.dataset.d];x.style.width=Math.min(100,d*100)+"%"});
 }
 function renderLv(){var e=E(),h="";
  for(var l=0;l<4;l++){var lk=l>=S.lv;
   h+="<div class='it"+(l===S.cl?" cur":"")+"'><button style='width:100%' data-a='lvl:"+l+"'>"+(lk?"🔒 Ebene "+(l+1):"Ebene "+(l+1))+"</button>";
-  if(!lk)h+="<p>Einsturzgefahr<span class='pb r'><i data-d='"+l+"'></i></span></p><div class='row' style='align-items:center'><button data-a='as:"+l+":-1'>−</button>👷 "+S.as[l]+"<button data-a='as:"+l+":1'>+</button></div>";
+  if(!lk)h+="<p>Einsturzgefahr<span class='pb r'><i data-d='"+l+"'></i></span></p><div class='row' style='align-items:center'><button data-a='as:"+l+":-1'>➖</button>👷 "+S.as[l]+"<button data-a='as:"+l+":1'>➕</button></div>";
   h+="</div>"}
  var free=S.w-S.as.reduce(function(x,y){return x+y},0);
- h+="<div class='it'><p>Freie Arbeiter: "+free+"/"+S.w+"</p><button data-c='"+(100+40*S.w)+"' data-a='hire'>Einstellen "+(100+40*S.w)+" 💰</button></div>";
+ h+="<div class='it'><p>Freie Arbeiter: "+free+"/"+S.w+"</p><button data-c='"+(100+40*S.w)+"' data-a='hire'>➕ Einstellen "+(100+40*S.w)+" 💰</button></div>";
  $("#lv").innerHTML=h}
 function cellView(c,i){var cl="c u",tx="";
  if(c.v&&!c.d){var t=TY[c.t];cl="c "+t.k;tx=t.i}
@@ -232,37 +252,105 @@ function cellView(c,i){var cl="c u",tx="";
  return[cl,tx]}
 function rangeSet(){var s={},c=S.cs===null?null:S.L[S.cl][S.cs];if(c&&c.b&&B[c.b].r)nb(S.cs,B[c.b].r).forEach(function(j){s[j]=1});return s}
 function paint(){var mp=$("#map");if(!btn.length){mp.innerHTML=S.L[0].map(function(c,i){return"<button class='c' data-a='cell:"+i+"'></button>"}).join("");btn=[].slice.call(mp.children)}
- var rs=rangeSet();S.L[S.cl].forEach(function(c,i){var v=cellView(c,i),cl=v[0]+(S.cs===i?" sel":"")+(rs[i]?" r":"");if(btn[i].className!==cl)btn[i].className=cl;if(btn[i].textContent!==v[1])btn[i].textContent=v[1]});
+ var rs=rangeSet();var mn=minerCells();S.L[S.cl].forEach(function(c,i){var v=cellView(c,i),m=mn[i],cl=v[0]+(S.cs===i?" sel":"")+(rs[i]?" r":"")+(m?(m===2?" mn wk":" mn"):"");if(btn[i].className!==cl)btn[i].className=cl;var k=m?"👷":v[1];if(btn[i]._k!==k){btn[i]._k=k;btn[i].textContent=k;skin(btn[i])}});
  $("#hint").textContent=S.sel?"Tippe auf ein freigegrabenes Feld, um "+B[S.sel].n+" zu bauen.":"Ebene "+(S.cl+1)+": Tippe auf ein Feld für Infos und Graben."}
 function pc(l){return l.toFixed(0)}
 function panelCell(){
  if(S.cs===null)return"<p class='goal'>Tippe auf ein Feld der Karte.</p>";
  var c=S.L[S.cl][S.cs],e=E(),h="";
  if(!c.v)return"<div class='it'><h4>❓ Unbekannt</h4><p>Grabe ein angrenzendes Feld frei, um es zu entdecken.</p></div>";
- if(c.x)return"<div class='it'><h4>🚧 Eingestürzt</h4><p>Das Feld ist blockiert. Räumen kostet 40 💰.</p><button data-c='40' data-a='clr'>Räumen (40 💰)</button></div>";
+ if(c.x)return"<div class='it'><h4>🚧 Eingestürzt</h4><p>Das Feld ist blockiert. Räumen kostet 40 💰.</p><button data-c='40' data-a='clr'>🧹 Räumen (40 💰)</button></div>";
  if(c.b){var b=B[c.b],st="Aktiv";
   if(c.br)st="⚠️ Defekt: reparieren";else if(c.b==="drill")st=dst(S.cl,S.cs,e).m||"Aktiv";else if(c.b==="smelt")st=!S.as[S.cl]?"Keine Arbeiter":S.res.ore<2||S.res.coal<1?"Wartet auf Erz/Kohle":"Aktiv";
   else if(c.b==="gen")st=S.res.coal>=1?"Aktiv":"Keine Kohle!";
   h="<div class='it'><h4>"+b.i+" "+b.n+"</h4><p>"+b.d+"</p><p>Energie "+(b.e>0?"−":"+")+Math.abs(b.e)+(b.r?" · Reichweite "+b.r:"")+"</p><p>Status: "+st+"</p><div class='row'>";
-  if(c.br)h+="<button class='pri' data-c='"+Math.round(b.c[0]*.4)+"' data-a='rep'>Reparieren ("+Math.round(b.c[0]*.4)+" 💰)</button>";
-  return h+"<button data-a='del'>Abreißen (+"+f0(b.c[0]/2)+" 💰)</button></div></div>"}
+  if(c.br)h+="<button class='pri' data-c='"+Math.round(b.c[0]*.4)+"' data-a='rep'>🔧 Reparieren ("+Math.round(b.c[0]*.4)+" 💰)</button>";
+  return h+"<button data-a='del'>🗑️ Abreißen (+"+f0(b.c[0]/2)+" 💰)</button></div></div>"}
  if(c.d)return"<div class='it'><h4>Freier Tunnel</h4><p>Wähle im Reiter „Bauen“ ein Gebäude und tippe dieses Feld an.</p></div>";
  var t=TY[c.t],ok=t.nd<=S.pick,tm=t.tm*(1-.12*S.up.speed)/(1+.15*S.as[S.cl])/Math.max(.1,e.eff);
  return"<div class='it'><h4>"+t.i+" "+t.n+"</h4><p>Dauer ca. "+Math.ceil(tm)+" s · Energie "+t.en+"</p><p>Werkzeug: "+TN[t.nd]+(ok?" ✅":" ❌ (du hast: "+TN[S.pick]+")")+"</p><p>Ertrag: "+(t.r?(c.t==="s"?2:1+(S.cl>>1))+"× "+RN[t.r]:"nichts")+"</p>"+
   (S.job&&S.job.l===S.cl&&S.job.i===S.cs?"<p>⏳ Wird gegraben…</p>":"<button class='pri' data-a='dig'>⛏️ Graben</button>")+"</div>"}
 function panelBuild(){var h="";for(var k in B){var b=B[k],lk=S.lv<b.lv;
- h+="<div class='it"+(S.sel===k?" sel":"")+"'><h4>"+b.i+" "+b.n+"</h4><p>"+b.d+"</p><p>"+costTxt(b.c)+" · Platz 1 Feld · Energie "+(b.e>0?"−":"+")+Math.abs(b.e)+(b.r?" · Reichweite "+b.r:"")+"</p><button data-c='"+b.c[0]+"' data-a='sel:"+k+"'"+(lk?" disabled":"")+">"+(lk?"🔒 Stufe "+b.lv:S.sel===k?"Gewählt: Feld antippen":"Wählen")+"</button></div>"}return h}
+ h+="<div class='it"+(S.sel===k?" sel":"")+"'><h4>"+b.i+" "+b.n+"</h4><p>"+b.d+"</p><p>"+costTxt(b.c)+" · Platz 1 Feld · Energie "+(b.e>0?"−":"+")+Math.abs(b.e)+(b.r?" · Reichweite "+b.r:"")+"</p><button data-c='"+b.c[0]+"' data-a='sel:"+k+"'"+(lk?" disabled":"")+">"+(lk?"🔒 Stufe "+b.lv:S.sel===k?"🎯 Gewählt: Feld antippen":"🎯 Wählen")+"</button></div>"}return h}
 function panelUp(){var h=hasB().work?"":"<p class='goal'>⚠️ Baue eine Werkstatt, um Verbesserungen zu kaufen.</p>";
  var pk=S.pick<4?TC[S.pick]:null;
- h+="<div class='it'><h4>⛏️ "+TN[S.pick]+"</h4><p>"+(pk?"Nächstes: "+TN[S.pick+1]+" ("+costTxt(pk)+")":"Bestes Werkzeug")+"</p>"+(pk?"<button class='pri' data-c='"+pk[0]+"' data-a='up:pick'>Werkzeug verbessern</button>":"")+"</div>";
- for(var k in UP){var u=UP[k],n=S.up[k],cc=u[2]*(n+1)*(n+1);h+="<div class='it'><h4>"+u[0]+" "+n+"/"+u[1]+"</h4><p>"+u[3]+"</p>"+(n<u[1]?"<button data-c='"+cc+"' data-a='up:"+k+"'>"+cc+" 💰</button>":"<p>Maximal</p>")+"</div>"}return h}
+ h+="<div class='it'><h4>⛏️ "+TN[S.pick]+"</h4><p>"+(pk?"Nächstes: "+TN[S.pick+1]+" ("+costTxt(pk)+")":"Bestes Werkzeug")+"</p>"+(pk?"<button class='pri' data-c='"+pk[0]+"' data-a='up:pick'>⬆️ Werkzeug verbessern</button>":"")+"</div>";
+ for(var k in UP){var u=UP[k],n=S.up[k],cc=u[2]*(n+1)*(n+1);h+="<div class='it'><h4>"+u[0]+" "+n+"/"+u[1]+"</h4><p>"+u[3]+"</p>"+(n<u[1]?"<button data-c='"+cc+"' data-a='up:"+k+"'>⬆️ "+cc+" 💰</button>":"<p>Maximal</p>")+"</div>"}return h}
 function panelMkt(){var h="<p class='goal'>Preise schwanken. Auto-Verkauf braucht eine Verkaufsstation.</p>";
  RS.forEach(function(r){var p=S.P[r],ch=Math.round(p.d*100);
-  h+="<div class='it'><div class='mk'><b>"+RI[r]+" "+RN[r]+" <span id='stk_"+r+"'>"+f0(S.res[r])+"</span></b><span>"+Math.round(BP[r]*p.f)+" 💰 <span class='"+(ch>=0?"up":"dn")+"'>"+(ch>=0?"▲ +":"▼ ")+ch+" %</span></span></div><div class='row'><button data-a='sell:"+r+":1'>Verkaufe 1</button><button data-a='sell:"+r+":a'>Alle</button><button class='"+(S.auto[r]?"pri":"")+"' data-a='auto:"+r+"'>Auto "+(S.auto[r]?"an":"aus")+"</button></div></div>"});return h}
+  h+="<div class='it'><div class='mk'><b>"+RI[r]+" "+RN[r]+" <span id='stk_"+r+"'>"+f0(S.res[r])+"</span></b><span>"+Math.round(BP[r]*p.f)+" 💰 <span class='"+(ch>=0?"up":"dn")+"'>"+(ch>=0?"▲ +":"▼ ")+ch+" %</span></span></div><div class='row'><button data-a='sell:"+r+":1'>💰 Verkaufe 1</button><button data-a='sell:"+r+":a'>💰 Alle</button><button class='"+(S.auto[r]?"pri":"")+"' data-a='auto:"+r+"'>♻️ Auto "+(S.auto[r]?"an":"aus")+"</button></div></div>"});return h}
 function renderPanel(){var t=[["cell","🔍 Feld"],["build","🏗️ Bauen"],["up","⬆️ Upgrades"],["mkt","💱 Markt"]];
  $("#tabs").innerHTML=t.map(function(x){return"<button class='"+(S.tab===x[0]?"act":"")+"' data-a='tab:"+x[0]+"'>"+x[1]+"</button>"}).join("");
  $("#panel").innerHTML=S.tab==="cell"?panelCell():S.tab==="build"?panelBuild():S.tab==="up"?panelUp():panelMkt()}
 function renderAll(){renderLv();renderPanel();renderTop();paint()}
+/* ===== SVG-Icons, Bergleute und Vorarbeiter-Tipps ===== */
+function V(x){return'<svg viewBox="0 0 24 24" aria-hidden="true">'+x+'</svg>'}
+var IC={
+ "🪨":V('<path d="M3 17l3-9 6-4 7 4 2 8-5 4H8z" fill="#9aa3b3" stroke="#5d6573" stroke-width="1.2"/><path d="M8 9l4-2 4 2" stroke="#fff6" stroke-width="1.4" fill="none"/>'),
+ "🧱":V('<path d="M3 17l3-9 6-4 7 4 2 8-5 4H8z" fill="#6b5558" stroke="#3a2a2c" stroke-width="1.2"/>'),
+ "⚫":V('<path d="M4 15l2-8 6-4 6 4 2 8-6 5z" fill="#2c2c36" stroke="#6b6b7a" stroke-width="1.2"/><path d="M9 8l3-2" stroke="#9a9ab0" stroke-width="1.6" stroke-linecap="round"/>'),
+ "🔶":V('<path d="M3 17l3-9 6-4 7 4 2 8-5 4H8z" fill="#8a6a55"/><path d="M12 6l4 5-4 7-4-7z" fill="#ff9d3d" stroke="#ffd9a0" stroke-width="1"/>'),
+ "🟡":V('<path d="M4 15l2-7 6-3 6 3 2 7-6 4z" fill="#ffcf3d" stroke="#b8860b" stroke-width="1.2"/><path d="M9 9l3-1.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>'),
+ "💎":V('<path d="M6 4h12l4 6-10 12L2 10z" fill="#4de0ff" stroke="#0c6f86" stroke-width="1.2" stroke-linejoin="round"/><path d="M2 10h20M9 4l-2 6 5 12 5-12-2-6" stroke="#d8fbff" stroke-width="1" fill="none"/>'),
+ "🔩":V('<path d="M3 17l3-8h12l3 8z" fill="#cfd6e4" stroke="#7d889c" stroke-width="1.2" stroke-linejoin="round"/><path d="M6 9h12l-1.5 3h-9z" fill="#fff"/>'),
+ "➡":V('<rect x="2" y="8" width="20" height="8" rx="4" fill="#555d6b"/><path d="M6 12h9m-3-3l3 3-3 3" stroke="#ffb347" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'),
+ "🛗":V('<rect x="4" y="2" width="16" height="20" rx="2.5" fill="#6b7482"/><rect x="7" y="5" width="10" height="14" rx="1.5" fill="#ffb347"/><path d="M12 8v8M9 11l3-3 3 3" stroke="#2a1500" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'),
+ "⛏":V('<path d="M5 21L15 8" stroke="#c98b4b" stroke-width="3.2" stroke-linecap="round"/><path d="M5 9c4-6 12-5 16 1-5-2-10-1-16-1z" fill="#cfd6e4" stroke="#7d889c" stroke-width="1"/>'),
+ "⚙":V('<g stroke="#aab8d0" stroke-width="3.4" stroke-linecap="round"><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/></g><circle cx="12" cy="12" r="6.2" fill="#aab8d0"/><circle cx="12" cy="12" r="2.6" fill="#21160e"/>'),
+ "🔥":V('<path d="M12 2c1 5 6 7 6 13a6 6 0 01-12 0c0-3 2-4 3-7 1 2 2 2 3 0z" fill="#ff7a2b"/><path d="M12 11c1 3 3 4 3 7a3 3 0 01-6 0c0-2 2-3 3-7z" fill="#ffd36b"/>'),
+ "📦":V('<path d="M3 8l9-5 9 5v10l-9 5-9-5z" fill="#d9a05b"/><path d="M3 8l9 5 9-5M12 13v10" stroke="#7a4a1c" stroke-width="1.6" fill="none"/>'),
+ "🔋":V('<rect x="3" y="7" width="16" height="11" rx="2.5" fill="#4be39a"/><rect x="19" y="10" width="3" height="5" rx="1" fill="#4be39a"/><path d="M12 8l-3 5h3l-1 4 4-6h-3z" fill="#06301c"/>'),
+ "🪵":V('<rect x="2" y="9" width="20" height="8" rx="3.5" fill="#a8693a"/><circle cx="5" cy="13" r="3.6" fill="#e0b27a"/><circle cx="5" cy="13" r="1.4" fill="#a8693a"/>'),
+ "💡":V('<path d="M12 2a6.5 6.5 0 00-3.5 12v3h7v-3A6.5 6.5 0 0012 2z" fill="#ffd36b"/><rect x="9" y="19" width="6" height="3" rx="1.5" fill="#aab8d0"/>'),
+ "🔧":V('<path d="M21 6.5a5.5 5.5 0 01-7.3 5.2L5.8 19.6a2 2 0 01-2.8-2.8l7.9-7.9A5.5 5.5 0 0117.5 3l-3 3 2 2z" fill="#aab8d0" stroke="#6b7482" stroke-width="1"/>'),
+ "💰":V('<circle cx="12" cy="12" r="10" fill="#ffcf5c" stroke="#b8860b" stroke-width="1.6"/><text x="12" y="17" text-anchor="middle" font-size="13" font-weight="800" fill="#7a5200">€</text>'),
+ "🪙":V('<circle cx="12" cy="12" r="10" fill="#ffcf5c" stroke="#b8860b" stroke-width="1.6"/><text x="12" y="17" text-anchor="middle" font-size="13" font-weight="800" fill="#7a5200">€</text>'),
+ "🚧":V('<path d="M3 20L12 4l9 16z" fill="#ffb347" stroke="#7a4a1c" stroke-width="1.4" stroke-linejoin="round"/><path d="M8 17l6-8M11 17l4-6" stroke="#2a1500" stroke-width="2"/>'),
+ "⚠":V('<path d="M12 3l10 18H2z" fill="#ffcf5c" stroke="#b8860b" stroke-width="1.4" stroke-linejoin="round"/><path d="M12 10v5" stroke="#4a3000" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="18" r="1.3" fill="#4a3000"/>'),
+ "👷":V('<circle cx="12" cy="10" r="4" fill="#ffd9b0"/><path d="M7 10a5 5 0 0110 0z" fill="#ffb347"/><rect x="6" y="9" width="12" height="2.2" rx="1.1" fill="#ff9d1c"/><circle cx="12" cy="5.2" r="1.5" fill="#fff6a0"/><path d="M5 22c0-6 3-8.5 7-8.5s7 2.5 7 8.5z" fill="#e0793a"/><path d="M17 12l5 8" stroke="#c98b4b" stroke-width="2" stroke-linecap="round"/><path d="M15 10c3-2 6 0 7 3" stroke="#cfd6e4" stroke-width="2" fill="none"/>'),
+ "⭐":V('<path d="M12 2l3 6.5 7 .8-5.2 4.7 1.5 7L12 17.5 5.7 21l1.5-7L2 9.3l7-.8z" fill="#ffcf5c" stroke="#b8860b" stroke-width="1" stroke-linejoin="round"/>'),
+ "⚡":V('<path d="M13 2L5 14h6l-1 8 9-13h-6z" fill="#ffcf5c" stroke="#b8860b" stroke-width="1" stroke-linejoin="round"/>'),
+ "❓":V('<circle cx="12" cy="12" r="10" fill="#33241a" stroke="#ffb347" stroke-width="1.6"/><text x="12" y="17" text-anchor="middle" font-size="14" font-weight="800" fill="#ffd36b">?</text>'),
+ "♻":V('<path d="M19 12a7 7 0 11-2.1-5" stroke="#ffd36b" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M20 3v6h-6z" fill="#ffd36b"/>'),
+ "🏗":V('<g fill="#ff9d4d"><rect x="2" y="5" width="9" height="5" rx="1.2"/><rect x="13" y="5" width="9" height="5" rx="1.2"/><rect x="7" y="12" width="9" height="5" rx="1.2"/></g>'),
+ "🔍":V('<circle cx="10" cy="10" r="6" fill="#bfe9ff44" stroke="#e6f0ff" stroke-width="2.4"/><path d="M15 15l6 6" stroke="#e6f0ff" stroke-width="3" stroke-linecap="round"/>'),
+ "⬆":V('<path d="M12 3l8 9h-5v9H9v-9H4z" fill="#7be08a" stroke="#1d6b2c" stroke-width="1" stroke-linejoin="round"/>'),
+ "💱":V('<circle cx="12" cy="12" r="10" fill="#ffcf5c" stroke="#b8860b" stroke-width="1.4"/><path d="M7 10h9l-2-2M17 14H8l2 2" stroke="#7a5200" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'),
+ "🎯":V('<circle cx="12" cy="12" r="10" fill="#ff7a5a"/><circle cx="12" cy="12" r="6" fill="#fff"/><circle cx="12" cy="12" r="2.5" fill="#ff7a5a"/>'),
+ "💥":V('<path d="M12 1l2.5 6 6-3-3 6 6 2.5-6 2.5 3 6-6-3L12 23l-2.5-6-6 3 3-6L0 12.5 6 10 3 4l6 3z" fill="#ff7a2b" transform="scale(.95) translate(.6 .4)"/><circle cx="12" cy="12" r="4" fill="#ffd36b"/>'),
+ "✅":V('<circle cx="12" cy="12" r="10" fill="#7be08a"/><path d="M7 12.5l3.5 3.5 6.5-7" stroke="#0d3a16" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'),
+ "🔒":V('<rect x="5" y="10" width="14" height="11" rx="3" fill="#ffcf5c"/><path d="M8 10V7a4 4 0 018 0v3" stroke="#ffcf5c" stroke-width="2.4" fill="none"/>'),
+ "➕":V('<circle cx="12" cy="12" r="10" fill="#ffd36b"/><path d="M12 7v10M7 12h10" stroke="#2a1500" stroke-width="2.8" stroke-linecap="round"/>'),
+ "➖":V('<circle cx="12" cy="12" r="10" fill="#ff9a8a"/><path d="M7 12h10" stroke="#3a0d06" stroke-width="2.8" stroke-linecap="round"/>'),
+ "🧹":V('<path d="M18 3L9 13" stroke="#c98b4b" stroke-width="3" stroke-linecap="round"/><path d="M5 13l6 6c-3 3-8 2-9 2 0-3 1-6 3-8z" fill="#ffd36b"/>'),
+ "🗑":V('<path d="M5 7h14l-1.5 14h-11z" fill="#aab8d0"/><rect x="3" y="4" width="18" height="3" rx="1.5" fill="#cfd6e4"/><path d="M10 10v8M14 10v8" stroke="#6b7482" stroke-width="1.6"/>'),
+ "⏳":V('<path d="M6 2h12M6 22h12M7 2c0 6 5 6 5 10s-5 4-5 10M17 2c0 6-5 6-5 10s5 4 5 10" stroke="#ffd36b" stroke-width="2" fill="none"/>')};
+var RX=new RegExp(Object.keys(IC).sort(function(a,b){return b.length-a.length}).map(function(k){return k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}).join("|"),"g");
+function skin(root){if(!root)return;var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),a=[],n;while(n=w.nextNode())a.push(n);
+ a.forEach(function(t){var x=t.nodeValue.replace(/\uFE0F/g,"");if(x.search(RX)<0)return;
+  var f=document.createDocumentFragment(),last=0,m;RX.lastIndex=0;
+  while(m=RX.exec(x)){if(m.index>last)f.appendChild(document.createTextNode(x.slice(last,m.index)));var sp=document.createElement("span");sp.className="ic";sp.innerHTML=IC[m[0]];f.appendChild(sp);last=m.index+m[0].length}
+  if(last<x.length)f.appendChild(document.createTextNode(x.slice(last)));t.parentNode.replaceChild(f,t)})}
+function minerCells(){var o={},n=S.as[S.cl]||0,fr=[];S.L[S.cl].forEach(function(c,i){if(c.d&&!c.x&&!c.b)fr.push(i)});
+ var used=0;if(S.job&&S.job.l===S.cl&&n){var q=nb(S.job.i,1,1).filter(function(j){return fr.indexOf(j)>=0});if(q.length){o[q[0]]=2;used=1}}
+ for(var k=used;k<n&&fr.length;k++){var j=fr[Math.floor(k*fr.length/n)];if(!o[j])o[j]=1}return o}
+function tipText(){var h=hasB(),e=E(),r=S.res,d=Math.max.apply(null,e.dng.slice(0,S.lv));
+ if(S.st.dug<3)return"Tippe auf ein Feld neben deinem Tunnel und drücke „Graben“.";
+ if(!S.st.sold&&(r.stone>=20||r.coal>=15||r.ore>=8))return"Du hast Rohstoffe! Verkaufe sie im Reiter „Markt“. Das bringt Geld und Erfahrung.";
+ if(d>=.6&&!h.supp)return"Der Berg wird instabil. Baue Stützbalken im Reiter „Bauen“.";
+ if(S.lv<2)return"Grabe weiter und verkaufe Rohstoffe, bis du Stufe 2 erreichst.";
+ if(!h.lift)return"Stufe 2! Baue einen Aufzug, um Ebene 2 zu öffnen.";
+ if(S.as.slice(1).every(function(x){return!x}))return"Schicke Arbeiter nach unten: Gib oben bei Ebene 1 mit ➖ einen frei und setze ihn bei Ebene 2 mit ➕ ein.";
+ if(!h.conv)return"Baue ein Förderband auf Ebene 2, damit Bohrmaschinen ihre Rohstoffe abliefern können.";
+ if(!h.drill)return"Baue eine Bohrmaschine neben das Förderband. Sie gräbt automatisch.";
+ var g=GO.filter(function(x,i){return S.gd.indexOf(i)<0})[0];return g?"Nächstes Ziel: "+g[0]:"Super! Baue dein Bergwerk weiter aus."}
+var _a=renderAll,_t=renderTop,_L=Lg,_k=ask,_q=toast,_p=renderPanel;
+renderAll=function(){_a();skin(document.body)};
+renderTop=function(){_t();$("#tip").textContent="👷 "+tipText();["#top","#goal","#goals","#tip"].forEach(function(q){skin($(q))})};
+renderPanel=function(){_p();skin($("#panel"));skin($("#tabs"))};
+Lg=function(m,c,q){_L(m,c,q);skin($("#log"))};
+ask=function(t,x,o){_k(t,x,o);skin($("#md"))};
+toast=function(m){_q(m);skin($("#toast"))};
 document.addEventListener("click",function(e){var b=e.target.closest("[data-a]");if(b&&!b.disabled)act(b.dataset.a)});
 load();renderAll();Lg("Bergwerk geladen. Viel Erfolg!","",true);
 if(!S.tut)tut(0);
