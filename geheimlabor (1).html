@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Geheimlabor-Tycoon</title>
+<style>
+:root{--bg:#050d1b;--p:#0c1a33;--p2:#12284a;--tq:#19d3c5;--gl:#7cf5ea;--tx:#e8f2ff;--mu:#9bb2d6;--ln:rgba(124,245,234,.24);--bad:#ff6b7a;--ok:#4be39a;--warn:#ffcf5c;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;overflow-x:hidden}
+body{background:linear-gradient(rgba(25,211,197,.06) 1px,transparent 1px) 0 0/34px 34px,linear-gradient(90deg,rgba(25,211,197,.06) 1px,transparent 1px) 0 0/34px 34px,radial-gradient(1000px 520px at 70% -10%,#14406e,var(--bg));background-attachment:fixed;color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));min-height:100vh}
+.ic{display:inline-flex;width:1.25em;height:1.25em;vertical-align:-.28em;flex:none;filter:drop-shadow(0 1px 2px #0009)}
+.ic svg{width:100%;height:100%}
+button{font:inherit;font-weight:600;color:var(--tx);cursor:pointer;border:1.5px solid var(--ln);background:linear-gradient(180deg,#1f4577,#112a4f);border-radius:999px;padding:10px 16px;min-height:46px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center;box-shadow:0 4px 0 #061226,0 7px 14px #0007,inset 0 1px 0 #ffffff2a;transition:transform .12s,box-shadow .12s,filter .12s}
+button:hover{border-color:var(--tq);filter:brightness(1.18)}
+button:active{transform:translateY(3px) scale(.98);box-shadow:0 1px 0 #061226,inset 0 2px 6px #0008}
+button:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+button.pri{background:linear-gradient(180deg,#46f2e2,#13a99f);color:#032a2a;border-color:#b5fff8;box-shadow:0 4px 0 #0a5e5a,0 7px 18px #19d3c555,inset 0 1px 0 #fffa}
+button.no{filter:grayscale(.85) brightness(.7);border-style:dashed;cursor:not-allowed}
+button:disabled{filter:grayscale(1) brightness(.6);border-style:dashed;cursor:not-allowed}
+.wrap{max-width:1120px;margin:0 auto;display:grid;gap:10px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:20px;letter-spacing:.3px;padding:6px 16px 6px 10px;border-radius:999px;background:linear-gradient(90deg,#0f3d63,#0c1a33);border:1.5px solid var(--tq);box-shadow:0 0 18px #19d3c540}
+.brand .ic{width:1.6em;height:1.6em}
+.chip{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;background:linear-gradient(180deg,#132b50,#0c1a33);border:1.5px solid var(--ln);border-radius:999px;padding:6px 14px;box-shadow:inset 0 1px 0 #fff2,0 3px 8px #0006}
+.chip b{color:var(--gl)}.chip.bad{border-color:var(--bad)}.chip.bad b{color:var(--bad)}
+.chip small{font-size:13px;color:var(--mu)}
+.grow{flex:1;min-width:160px}
+.pb{height:12px;background:#06101f;border-radius:999px;overflow:hidden;margin-top:4px;border:1px solid var(--ln);width:100%}
+.pb i{display:block;height:100%;border-radius:999px;background:repeating-linear-gradient(45deg,#19d3c5 0 10px,#43f0e0 10px 20px);background-size:28px 28px;animation:mv 1s linear infinite;box-shadow:0 0 12px var(--tq)}
+@keyframes mv{to{background-position:28px 0}}
+.goal{color:var(--mu);font-size:14px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:10px}
+@media(max-width:860px){.main{grid-template-columns:1fr}}
+.box{background:linear-gradient(180deg,#0f2142,#0a1630);border:1.5px solid var(--ln);border-radius:22px;padding:12px;box-shadow:0 10px 30px #0008,inset 0 1px 0 #fff1;min-width:0}
+.map{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;max-width:580px;margin:0 auto}
+.cell{aspect-ratio:1;padding:0;min-height:0;font-size:clamp(22px,6vw,36px);background:radial-gradient(circle at 30% 25%,#173056,#09152b);border-radius:16px;display:grid;place-items:center;box-shadow:0 3px 0 #04101f,inset 0 1px 0 #fff1}
+.cell .ic{width:62%;height:62%}
+.cell.on{background:radial-gradient(circle at 30% 25%,#1b6a78,#0b3a4d);border-color:var(--tq);animation:glow 3s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 3px 0 #04101f,0 0 16px #19d3c580}}
+.cell.sel{outline:3px dashed var(--warn)}
+.tabs{display:flex;gap:6px;margin-bottom:10px;padding:5px;background:#06101f;border-radius:999px;border:1px solid var(--ln)}
+.tabs button{flex:1;padding:6px 4px;font-size:14px;min-height:44px;box-shadow:none;background:transparent;border-color:transparent;gap:5px}
+.tabs .act{background:linear-gradient(180deg,#46f2e2,#13a99f);color:#032a2a;box-shadow:0 0 14px #19d3c570}
+.it{border:1.5px solid var(--ln);border-radius:22px 6px 22px 6px;padding:10px 12px;margin-bottom:10px;background:linear-gradient(135deg,#16305a,#0e2040);border-left:5px solid var(--tq);box-shadow:0 4px 10px #0006}
+.it.sel{border-color:var(--warn);border-left-color:var(--warn);box-shadow:0 0 16px #ffcf5c50}
+.it h4{margin:0 0 3px;font-size:16px;display:flex;align-items:center;gap:7px}
+.it p{margin:3px 0;color:var(--mu);font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.lock{opacity:.6;border-left-color:#5b6f94}
+h3{margin:12px 0 8px;font-size:16px;color:var(--gl);display:flex;align-items:center;gap:8px}
+#panel{max-height:640px;overflow:auto;padding:2px 4px 6px 2px}
+.log{max-height:150px;overflow:auto;font-size:14px;margin:0;padding:0;list-style:none}
+.log li{padding:4px 0;border-bottom:1px solid var(--ln)}
+.log .ok{color:var(--ok)}.log .bad{color:var(--bad)}.log .ev{color:var(--warn)}
+#toast{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translate(-50%,20px);background:linear-gradient(180deg,#14335e,#0a1a35);border:1.5px solid var(--tq);padding:10px 18px;border-radius:999px;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;width:max-content;max-width:92vw;text-align:center;z-index:9;box-shadow:0 8px 24px #000a}
+#toast.v{opacity:1;transform:translate(-50%,0)}
+#md{position:fixed;inset:0;background:#020817cc;display:none;place-items:center;padding:16px;z-index:10}
+#md.v{display:grid}
+#md .box{max-width:460px;width:100%;border-radius:28px;border-color:var(--tq);animation:pop .25s ease-out}
+@keyframes pop{from{transform:scale(.9);opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <div class="brand">🔬 Geheimlabor</div>
+    <div id="top" class="bar grow"></div>
+    <button data-a="help">❓ Anleitung</button>
+    <button data-a="reset">♻️ Reset</button>
+  </div>
+  <div class="goal" id="goal"></div>
+  <div class="main">
+    <div class="box"><div class="map" id="map"></div><p class="goal" id="hint" style="text-align:center;margin:8px 0 0"></p></div>
+    <div class="box">
+      <div class="tabs" id="tabs"></div>
+      <div id="panel"></div>
+    </div>
+  </div>
+  <div class="box"><ul class="log" id="log"></ul></div>
+</div>
+<div id="toast"></div>
+<div id="md"><div class="box"><h3 id="mt"></h3><p id="mx"></p><div class="row" id="mb"></div></div></div>
+
+<script>
+var KEY="geheimlabor_v1";
+var R={
+ entrance:{n:"Eingang",i:"🚪",c:200,s:1,e:0,max:1,d:"Ermöglicht den Betrieb des Labors. Nur einmal baubar."},
+ office:{n:"Büro",i:"🏢",c:300,s:2,e:-1,d:"+3 Plätze für Mitarbeitende."},
+ lab:{n:"Forschungslabor",i:"🔬",c:500,s:2,e:-2,st:"Forschende",d:"Erzeugt Forschungspunkte. Jedes Labor braucht 1 Forschende."},
+ storage:{n:"Materiallager",i:"📦",c:250,s:1,e:0,d:"+100 Lagerplatz je Material."},
+ power:{n:"Kraftwerk",i:"⚡",c:400,s:2,e:6,d:"Produziert 6 Energie."},
+ workshop:{n:"Werkstatt",i:"🛠️",c:450,s:2,e:-2,st:"Produktion",d:"Stellt Metall und Elektronik her. Braucht Produktionspersonal."},
+ security:{n:"Sicherheitsraum",i:"🛡️",c:350,s:1,e:-1,d:"Senkt das Risiko von Fehlschlägen und Zwischenfällen um 5 %."},
+ cooler:{n:"Kühlkammer",i:"❄️",c:600,s:2,e:-2,lv:2,d:"Nötig für Fusionszelle und Biosynthese."},
+ test:{n:"Testkammer",i:"🧪",c:800,s:2,e:-3,lv:3,d:"Erlaubt riskante Experimente mit 2,5-facher Belohnung."}
+};
+var T={
+ e1:{b:"Energie",n:"Effiziente Spulen",rp:60,m:[10,10,0],req:[],d:"Kraftwerke +25 % Leistung."},
+ e2:{b:"Energie",n:"Fusionszelle",rp:150,m:[30,30,0],req:["e1"],room:"cooler",d:"Kraftwerke weitere +50 %."},
+ e3:{b:"Energie",n:"Nullpunktfeld",rp:320,m:[50,60,10],req:["e2"],lv:3,d:"Einnahmen +50 %."},
+ b1:{b:"Biologie",n:"Probenanalyse",rp:60,m:[0,10,10],req:[],d:"Werkstätten liefern auch Proben."},
+ b2:{b:"Biologie",n:"Gentechnik",rp:150,m:[0,20,30],req:["b1"],d:"Einnahmen +25 %."},
+ b3:{b:"Biologie",n:"Biosynthese",rp:320,m:[20,30,40],req:["b2"],room:"cooler",lv:3,d:"Forschungsbelohnungen +50 %."},
+ r1:{b:"Robotik",n:"Automatisierung",rp:60,m:[20,10,0],req:[],d:"Werkstätten +50 %."},
+ r2:{b:"Robotik",n:"Laborroboter",rp:150,m:[30,30,0],req:["r1"],d:"Forschung +25 %."},
+ r3:{b:"Robotik",n:"KI-Forschende",rp:320,m:[40,60,20],req:["r2"],lv:3,d:"Forschung weitere +50 %."}
+};
+var MN=["metal","elec","samples"],MI=["🔩","🔌","🧬"],MNAME=["Metall","Elektronik","Proben"];
+var ROLE={res:"Forschung",saf:"Sicherheit",prod:"Produktion"},RK=["res","saf","prod"];
+var LV=[0,10,30,70,130,220],UN={2:"Kühlkammer",3:"Testkammer und Stufe-3-Forschung",4:"mehr Platz",5:"mehr Platz",6:"mehr Platz"};
+var S,M=[],modalOpen=false,wasBlack=false,logs=[];
+
+function fresh(){return{money:3000,mat:{metal:60,elec:60,samples:20},grid:new Array(36).fill(0),done:{},cur:null,staff:[{r:"res",l:1},{r:"prod",l:1}],rep:0,lv:1,time:0,black:0,evt:40,tab:"build",sel:null,tut:0}}
+function load(){S=fresh();try{var j=JSON.parse(localStorage.getItem(KEY));if(j&&j.grid&&j.grid.length===36)for(var k in j)S[k]=j[k]}catch(e){}S.sel=null}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+var $=function(s){return document.querySelector(s)};
+var tt;
+function toast(m){var t=$("#toast");t.textContent=m;t.className="v";clearTimeout(tt);tt=setTimeout(function(){t.className=""},2200)}
+function L(m,c,quiet){logs.unshift({m:m,c:c||""});logs.length=Math.min(logs.length,40);if(!quiet)toast(m);$("#log").innerHTML=logs.map(function(l){return"<li class='"+l.c+"'>"+l.m+"</li>"}).join("")}
+function f0(x){return Math.floor(x)}
+
+function C(){
+ var n={},sp=0;S.grid.forEach(function(k){if(k){n[k]=(n[k]||0)+1;sp+=R[k].s}});
+ var u=function(r){return S.staff.filter(function(x){return x.r===r}).reduce(function(a,x){return a+1+.2*(x.l-1)},0)};
+ var d=function(k){return S.done[k]?1:0};
+ var sup=(n.power||0)*6*(1+.25*d("e1")+.5*d("e2")),dem=0;
+ for(var k in n)if(R[k].e<0)dem-=R[k].e*n[k];
+ var eff=!n.entrance?0:(dem>sup?sup/dem:1);
+ if(S.black>0)eff=Math.min(eff,.4);
+ return{n:n,sp:sp,max:6+4*S.lv,sup:sup,dem:dem,eff:eff,res:u("res"),saf:u("saf"),prod:u("prod"),
+  cap:100+100*(n.storage||0),scap:2+3*(n.office||0),
+  inc:1+.25*d("b2")+.5*d("e3"),rew:1+.5*d("b3"),ws:1+.5*d("r1"),rpm:1+.25*d("r2")+.5*d("r3")}
+}
+function odds(risky){var c=C(),red=Math.min(.3,.05*(c.n.security||0)+.02*c.saf);
+ var f=Math.max(.03,(risky?.35:.2)-red),i=Math.max(.02,(risky?.2:.1)-red/2);return{f:f,i:i,s:1-f-i}}
+function pct(x){return Math.round(x*100)+" %"}
+
+function addRep(n){S.rep+=n;while(S.lv<6&&S.rep>=LV[S.lv]){S.lv++;S.money+=600*S.lv;L("⭐ Laborstufe "+S.lv+"! Fördergeld +"+600*S.lv+" 💰, mehr Platz"+(UN[S.lv]?", frei: "+UN[S.lv]:"")+".","ok")}}
+
+function tick(){
+ S.time++;var c=C();
+ if(S.black>0){S.black--;if(S.black===0)L("Stromversorgung wiederhergestellt.","ok")}
+ var nd=Object.keys(S.done).length;
+ S.money=Math.max(0,S.money+(4+4*nd)*c.eff*c.inc-S.staff.length*1.2);
+ var wu=Math.min(c.n.workshop||0,c.prod)*c.eff*c.ws;
+ S.mat.metal=Math.min(c.cap,S.mat.metal+1.5*wu);
+ S.mat.elec=Math.min(c.cap,S.mat.elec+1*wu);
+ if(S.done.b1)S.mat.samples=Math.min(c.cap,S.mat.samples+.5*wu);
+ if(S.cur){S.cur.prog+=2*Math.min(c.n.lab||0,c.res)*c.eff*c.rpm;if(S.cur.prog>=T[S.cur.id].rp)finish()}
+ if(--S.evt<=0&&!modalOpen){S.evt=45+Math.floor(Math.random()*35);fireEvent()}
+ if(S.time%5===0)save();
+ renderTop();
+}
+function finish(){
+ var id=S.cur.id,t=T[id],rk=S.cur.risky,o=odds(rk),r=Math.random();
+ if(r<o.s){var g=f0(t.rp*6*(rk?2.5:1)*C().rew);S.money+=g;S.done[id]=1;S.cur=null;
+  L("✅ "+t.n+" erforscht! +"+g+" 💰","ok");addRep(Math.round((2+t.rp/60)*(rk?1.5:1)))}
+ else if(r<o.s+o.f){S.cur.prog=t.rp*.5;L("❌ Experiment "+t.n+" fehlgeschlagen. Hälfte des Fortschritts verloren.","bad")}
+ else{S.cur.prog=t.rp*.7;S.money=Math.max(0,S.money-250);S.black=25;S.mat.metal=Math.max(0,S.mat.metal-10);
+  L("⚠️ Zwischenfall bei "+t.n+": −250 💰, −10 Metall, Stromausfall 25 s.","bad")}
+ renderAll();
+}
+
+function fireEvent(){
+ var c=C(),sp=Math.min(.95,.35+.2*(c.n.security||0)+.05*c.saf);
+ var E=[
+ {t:"💶 Fördergeldangebot",x:"Ein Fonds bietet 900 💰. Mit 30 % Wahrscheinlichkeit folgt eine Auflage (−300 💰, −1 Ruf).",o:[
+  {l:"Annehmen",f:function(){S.money+=900;if(Math.random()<.3){S.money=Math.max(0,S.money-300);S.rep=Math.max(0,S.rep-1);L("Auflage erteilt: −300 💰, −1 Ruf.","bad")}else L("Fördergeld erhalten: +900 💰.","ok")}},
+  {l:"Ablehnen",f:function(){L("Angebot abgelehnt.","ev")}}]},
+ {t:"🌩️ Stromausfall droht",x:"Ein Notgenerator kostet 300 💰 und verhindert den Ausfall sicher. Ohne ihn laufen alle Räume 30 s mit nur 40 % Leistung.",o:[
+  {l:"Generator mieten (300 💰)",f:function(){if(S.money>=300){S.money-=300;L("Notgenerator läuft, kein Ausfall.","ok")}else{S.black=30;L("Zu wenig Geld: Stromausfall 30 s.","bad")}}},
+  {l:"Abwarten",f:function(){S.black=30;L("Stromausfall: Räume laufen langsamer.","bad")}}]},
+ {t:"💡 Überraschende Entdeckung",x:"Veröffentlichen bringt sicher +3 Ruf. Das Patent zu verkaufen bringt sicher +600 💰.",o:[
+  {l:"Veröffentlichen (+3 Ruf)",f:function(){addRep(3);L("Veröffentlicht: +3 Ruf.","ok")}},
+  {l:"Patent verkaufen (+600 💰)",f:function(){S.money+=600;L("Patent verkauft: +600 💰.","ok")}}]},
+ {t:"🕵️ Sicherheitsprüfung",x:"Bestehenschance: "+pct(sp)+" (höher mit Sicherheitsräumen und Sicherheitspersonal). Bestanden: +2 Ruf. Durchgefallen: −300 💰, −1 Ruf. Verschieben kostet 100 💰.",o:[
+  {l:"Prüfung zulassen",f:function(){if(Math.random()<sp){addRep(2);L("Prüfung bestanden: +2 Ruf.","ok")}else{S.money=Math.max(0,S.money-300);S.rep=Math.max(0,S.rep-1);L("Prüfung nicht bestanden: −300 💰, −1 Ruf.","bad")}}},
+  {l:"Verschieben (100 💰)",f:function(){if(S.money>=100){S.money-=100;L("Prüfung verschoben.","ev")}else{L("Zu wenig Geld, Prüfung läuft trotzdem.","bad");addRep(Math.random()<sp?2:0)}}}]}
+ ];
+ var e=E[Math.floor(Math.random()*E.length)];L("Ereignis: "+e.t,"ev",true);ask(e.t,e.x,e.o);
+}
+function ask(t,x,o){M=o;modalOpen=true;$("#mt").textContent=t;$("#mx").textContent=x;
+ $("#mb").innerHTML=o.map(function(b,i){return"<button class='pri' data-a='m:"+i+"'>➡️ "+b.l+"</button>"}).join("");$("#md").className="v"}
+function closeM(){modalOpen=false;$("#md").className="";renderAll()}
+
+var TUT=["Willkommen im Geheimlabor! Du leitest ein geheimes Forschungslabor. Schritt 1: Wähle rechts im Reiter „Bauen“ den Eingang und tippe auf ein freies Feld. Ohne Eingang läuft nichts.",
+ "Schritt 2: Baue ein Kraftwerk (Energie), ein Forschungslabor und eine Werkstatt. Räume brauchen Platz, Geld und meist Energie. Reicht die Energie nicht, arbeiten sie langsamer.",
+ "Schritt 3: Im Reiter „Personal“ weist du Mitarbeitende zu. Labore brauchen Forschende, Werkstätten Produktionspersonal. Sicherheitspersonal senkt Risiken.",
+ "Schritt 4: Starte im Reiter „Forschung“ eine Technologie. Du siehst vorher Erfolgs-, Fehlschlag- und Zwischenfallchance. Erfolge bringen Geld und Ruf, mit Ruf steigt die Laborstufe.",
+ "Ereignisse bringen Entscheidungen mit offen genannten Folgen. Dein Spielstand wird automatisch gespeichert. Viel Erfolg!"];
+function tut(i){if(i>=TUT.length){S.tut=1;save();closeM();return}
+ ask("Anleitung "+(i+1)+"/"+TUT.length,TUT[i],[{l:i<TUT.length-1?"Weiter":"Los geht's",f:function(){setTimeout(function(){tut(i+1)},0)},keep:1}])}
+
+function build(i){
+ var k=S.sel;if(!k)return toast("Wähle zuerst rechts einen Raum.");
+ var r=R[k],c=C();
+ if(S.grid[i])return toast("Das Feld ist schon belegt.");
+ if(r.lv&&S.lv<r.lv)return toast("Erst ab Laborstufe "+r.lv+".");
+ if(r.max&&(c.n[k]||0)>=r.max)return toast(r.n+" gibt es nur einmal.");
+ if(c.sp+r.s>c.max)return toast("Zu wenig Platz ("+c.sp+"/"+c.max+").");
+ if(S.money<r.c)return toast("Zu wenig Geld: "+r.c+" 💰 nötig.");
+ S.money-=r.c;S.grid[i]=k;L("Gebaut: "+r.i+" "+r.n,"ok");
+ var c2=C();if(r.e<0&&c2.dem>c2.sup)L("Achtung: Energie reicht nicht ("+f0(c2.sup)+"/"+c2.dem+"). Baue ein Kraftwerk.","bad",true);
+ save();renderAll();
+}
+function can(id){var t=T[id],c=C();
+ if(S.done[id])return"done";
+ for(var i=0;i<t.req.length;i++)if(!S.done[t.req[i]])return"Braucht "+T[t.req[i]].n;
+ if(t.lv&&S.lv<t.lv)return"Ab Laborstufe "+t.lv;
+ if(t.room&&!c.n[t.room])return"Braucht "+R[t.room].n;
+ return""}
+function startRes(id,risky){
+ var t=T[id],why=can(id),c=C();
+ if(S.cur)return toast("Es läuft bereits ein Projekt.");
+ if(why)return toast(why==="done"?"Schon erforscht.":why);
+ if(risky&&!c.n.test)return toast("Riskant braucht eine Testkammer.");
+ for(var i=0;i<3;i++)if(S.mat[MN[i]]<t.m[i])return toast("Zu wenig "+MNAME[i]+" ("+t.m[i]+" nötig).");
+ for(i=0;i<3;i++)S.mat[MN[i]]-=t.m[i];
+ S.cur={id:id,risky:!!risky,prog:0};L("Forschung gestartet: "+t.n+(risky?" (riskant)":""),"ev");save();renderAll();
+}
+function act(a){
+ var p=a.split(":"),k=p[0],v=p[1];
+ if(k==="m"){var o=M[+v];if(!o)return;modalOpen=false;$("#md").className="";o.f();if(!o.keep)closeM();else renderAll();save();return}
+ if(modalOpen)return;
+ if(k==="tab"){S.tab=v;S.sel=null}
+ else if(k==="sel"){S.sel=S.sel===v?null:v}
+ else if(k==="cell"){var i=+v;if(S.grid[i]&&!S.sel){var r=R[S.grid[i]];ask("Abreißen?",r.n+" abreißen? Du erhältst 50 % zurück ("+f0(r.c/2)+" 💰).",[{l:"Abreißen",f:function(){if(S.grid[i]){S.money+=f0(R[S.grid[i]].c/2);L("Abgerissen: "+R[S.grid[i]].n);S.grid[i]=0}}},{l:"Abbrechen",f:function(){}}]);return}build(i);return}
+ else if(k==="res")startRes(v.split(",")[0],v.split(",")[1]==="1");
+ else if(k==="hire"){var c=C();if(S.staff.length>=c.scap)toast("Kein Platz: baue ein Büro.");else if(S.money<250)toast("250 💰 nötig.");else{S.money-=250;S.staff.push({r:"res",l:1});L("Eingestellt (Forschung).","ok")}}
+ else if(k==="role"){var s=S.staff[+v];s.r=RK[(RK.indexOf(s.r)+1)%3];}
+ else if(k==="train"){var s2=S.staff[+v],cost=150*s2.l;if(s2.l>=3)toast("Schon voll ausgebildet.");else if(S.money<cost)toast(cost+" 💰 nötig.");else{S.money-=cost;s2.l++;L("Ausbildung abgeschlossen (Stufe "+s2.l+").","ok")}}
+ else if(k==="fire"){if(S.staff.length>1){S.staff.splice(+v,1);L("Mitarbeitende entlassen.")}else toast("Mindestens 1 Person bleibt.")}
+ else if(k==="buy"){var j=+v,pr=60+20*S.lv,amt=j===2?10:20,cc=C();if(S.money<pr)toast(pr+" 💰 nötig.");else if(S.mat[MN[j]]>=cc.cap)toast("Lager voll.");else{S.money-=pr;S.mat[MN[j]]=Math.min(cc.cap,S.mat[MN[j]]+amt);L("Lieferung: +"+amt+" "+MNAME[j],"ok")}}
+ else if(k==="help"){tut(0);return}
+ else if(k==="reset"){ask("Wirklich zurücksetzen?","Der gesamte Spielstand wird unwiderruflich gelöscht.",[{l:"Ja, alles löschen",f:function(){try{localStorage.removeItem(KEY)}catch(e){}S=fresh();logs=[];L("Neues Labor gestartet.");setTimeout(function(){tut(0)},0)},keep:1},{l:"Abbrechen",f:function(){}}]);return}
+ save();renderAll();
+}
+
+function renderTop(){
+ var c=C(),cur=S.cur,pr=cur?Math.min(100,100*cur.prog/T[cur.id].rp):0;
+ $("#top").innerHTML="<span class='chip'>💰 <small>Geld</small> <b>"+f0(S.money)+"</b></span>"+
+ "<span class='chip"+(c.dem>c.sup||S.black>0?" bad":"")+"'>⚡ <small>Energie</small> <b>"+f0(c.sup)+"/"+c.dem+"</b>"+(S.black>0?" Ausfall":"")+"</span>"+
+ "<span class='chip'>"+MI.map(function(m,i){return m+" <small>"+MNAME[i]+"</small> <b>"+f0(S.mat[MN[i]])+"</b>"}).join(" ")+" <small>/"+c.cap+"</small></span>"+
+ "<span class='chip grow'>"+(cur?"🔬 <small>Forschung</small> "+T[cur.id].n+" <b>"+f0(pr)+" %</b>":"🔬 <small>Forschung</small> Kein Projekt")+"<div class='pb'><i style='width:"+pr+"%'></i></div></span>"+
+ "<span class='chip'>⭐ <small>Stufe</small> <b>"+S.lv+"</b> · Ruf "+S.rep+"</span>";
+ var g=S.lv<6?"Nächstes Ziel: Stufe "+(S.lv+1)+" bei Ruf "+LV[S.lv]+" (noch "+(LV[S.lv]-S.rep)+")"+(UN[S.lv+1]?" – schaltet "+UN[S.lv+1]+" frei":""):"Höchste Laborstufe erreicht.";
+ if(!c.n.entrance)g="⚠️ Ohne Eingang steht der Betrieb still. Baue zuerst einen Eingang.";
+ $("#goal").textContent=g+" · Platz "+c.sp+"/"+c.max;
+ var pb=document.querySelectorAll("[data-c]");for(var i=0;i<pb.length;i++){var no=S.money<+pb[i].dataset.c;pb[i].classList.toggle("no",no);pb[i].title=no?"Zu wenig Geld: "+pb[i].dataset.c+" nötig":""}
+}
+function renderMap(){
+ $("#map").innerHTML=S.grid.map(function(k,i){return"<button class='cell"+(k?" on":"")+"' data-a='cell:"+i+"' aria-label='"+(k?R[k].n:"leer")+"'>"+(k?R[k].i:"")+"</button>"}).join("");
+ $("#hint").textContent=S.sel?"Tippe auf ein freies Feld, um "+R[S.sel].n+" zu bauen.":"Tippe auf einen Raum, um ihn abzureißen, oder wähle rechts einen Raum zum Bauen.";
+}
+function panelBuild(){
+ var c=C(),h="";
+ for(var k in R){var r=R[k],lk=r.lv&&S.lv<r.lv;
+  h+="<div class='it"+(S.sel===k?" sel":"")+(lk?" lock":"")+"'><h4>"+r.i+" "+r.n+"</h4><p>"+r.d+"</p>"+
+  "<p>💰 "+r.c+" · Platz "+r.s+" · Energie "+(r.e>0?"+":"")+r.e+(r.st?" · Personal: "+r.st:"")+"</p>"+
+  "<div class='row'><button data-c='"+r.c+"' data-a='sel:"+k+"'"+(lk?" disabled":"")+">"+(lk?"🔒 Frei ab Stufe "+r.lv:S.sel===k?"🎯 Gewählt – Feld antippen":"🎯 Wählen")+"</button></div></div>"}
+ h+="<h3>Lieferungen (Preis "+(60+20*S.lv)+" 💰)</h3><div class='row'>";
+ for(var j=0;j<3;j++)h+="<button data-c='"+(60+20*S.lv)+"' data-a='buy:"+j+"'>🛒 "+MI[j]+" +"+(j===2?10:20)+"</button>";
+ return h+"</div><p class='goal'>Lieferungen sind teuer. Werkstätten stellen Metall und Elektronik günstiger her.</p>"
+}
+function panelRes(){
+ var c=C(),h="",bs=["Energie","Biologie","Robotik"];
+ bs.forEach(function(b){h+="<h3>"+b+"</h3>";
+  for(var id in T){var t=T[id];if(t.b!==b)continue;var w=can(id),run=S.cur&&S.cur.id===id;
+   h+="<div class='it"+(w&&w!=="done"?" lock":"")+"'><h4>"+t.n+(w==="done"?" ✅":"")+"</h4><p>"+t.d+"</p>"+
+   "<p>🔬 "+t.rp+" · "+t.m.map(function(m,i){return m?MI[i]+m:""}).join(" ")+(t.req.length?" · Voraus.: "+t.req.map(function(r){return T[r].n}).join(", "):"")+(t.room?" · "+R[t.room].n:"")+(t.lv?" · Stufe "+t.lv:"")+"</p>";
+   if(run)h+="<div class='pb'><i style='width:"+Math.min(100,100*S.cur.prog/t.rp)+"%'></i></div><p>Läuft"+(S.cur.risky?" (riskant)":"")+"</p>";
+   else if(w&&w!=="done")h+="<p>🔒 "+w+"</p>";
+   else if(!w){var o=odds(false),o2=odds(true);
+    h+="<p>Erfolg "+pct(o.s)+" · Fehlschlag "+pct(o.f)+" · Zwischenfall "+pct(o.i)+"</p><div class='row'><button class='pri' data-a='res:"+id+",0'>🚀 Starten</button>"+
+    (c.n.test?"<button data-a='res:"+id+",1'>🎲 Riskant ("+pct(o2.s)+", x2,5)</button>":"")+"</div>"}
+   h+="</div>"}});
+ return h
+}
+function panelStaff(){
+ var c=C(),h="<p>Personal "+S.staff.length+"/"+c.scap+" · Gehalt 1,2 💰/s je Person · Einstellen 250 💰</p><div class='row'><button class='pri' data-c='250' data-a='hire:0'>➕ Einstellen</button></div>";
+ S.staff.forEach(function(s,i){h+="<div class='it'><h4>👩‍🔬 Person "+(i+1)+" · Ausbildung "+s.l+"/3</h4><div class='row'><button data-a='role:"+i+"'>🔁 Aufgabe: "+ROLE[s.r]+"</button><button data-c='"+150*s.l+"' data-a='train:"+i+"'>🎓 Ausbilden ("+(s.l>=3?"max":150*s.l+" 💰")+")</button><button data-a='fire:"+i+"'>🚫 Entlassen</button></div></div>"});
+ return h+"<p class='goal'>Jede Ausbildungsstufe macht eine Person 20 % wirksamer. Forschende: "+c.res.toFixed(1)+" · Sicherheit: "+c.saf.toFixed(1)+" · Produktion: "+c.prod.toFixed(1)+"</p>"
+}
+function renderPanel(){
+ var tabs=[["build","🏗️ Bauen"],["res","🔬 Forschung"],["staff","👥 Personal"]];
+ $("#tabs").innerHTML=tabs.map(function(t){return"<button class='"+(S.tab===t[0]?"act":"")+"' data-a='tab:"+t[0]+"'>"+t[1]+"</button>"}).join("");
+ var sc=$("#panel").scrollTop;
+ $("#panel").innerHTML=S.tab==="build"?panelBuild():S.tab==="res"?panelRes():panelStaff();
+}
+function renderAll(){renderMap();renderPanel();renderTop()}
+
+/* ===== SVG-Icons: ersetzt Emoji durch eingebettete Vektorgrafiken ===== */
+function V(x){return'<svg viewBox="0 0 24 24" aria-hidden="true">'+x+'</svg>'}
+var IC={
+ "🚪":V('<rect x="5" y="2" width="14" height="20" rx="3" fill="#19d3c5"/><rect x="8" y="5" width="8" height="14" rx="2" fill="#0a3550"/><circle cx="14" cy="12" r="1.3" fill="#ffcf5c"/>'),
+ "🏢":V('<rect x="5" y="3" width="14" height="19" rx="2" fill="#7aa7ff"/><g fill="#0a1d3d"><rect x="8" y="6" width="3" height="3"/><rect x="13" y="6" width="3" height="3"/><rect x="8" y="11" width="3" height="3"/><rect x="13" y="11" width="3" height="3"/><rect x="10" y="16" width="4" height="6"/></g>'),
+ "🔬":V('<path d="M9 2l6 3-3 6-6-3z" fill="#19d3c5"/><path d="M14 10a6 6 0 11-7 8" stroke="#7cf5ea" stroke-width="2.4" fill="none" stroke-linecap="round"/><rect x="3" y="20" width="18" height="3" rx="1.5" fill="#7aa7ff"/>'),
+ "📦":V('<path d="M3 8l9-5 9 5v10l-9 5-9-5z" fill="#d9a05b"/><path d="M3 8l9 5 9-5M12 13v10" stroke="#7a4a1c" stroke-width="1.6" fill="none"/>'),
+ "⚡":V('<path d="M13 2L5 14h6l-1 8 9-13h-6z" fill="#ffcf5c" stroke="#b8860b" stroke-width="1" stroke-linejoin="round"/>'),
+ "🛠":V('<path d="M4 20l9-9" stroke="#c0d0ee" stroke-width="3.2" stroke-linecap="round"/><circle cx="16" cy="8" r="5.5" fill="#ff9d4d"/><circle cx="18" cy="6" r="2.4" fill="#0c1a33"/>'),
+ "🛡":V('<path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z" fill="#4be39a"/><path d="M8 12l3 3 5-6" stroke="#06301c" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'),
+ "❄":V('<g stroke="#9fe9ff" stroke-width="2.4" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/></g>'),
+ "🧪":V('<path d="M9 2h6M10 2v6l-5 10a2.5 2.5 0 002.3 4h9.4A2.5 2.5 0 0019 18l-5-10V2" fill="#b58cff" stroke="#e0ccff" stroke-width="1.6" stroke-linejoin="round"/>'),
+ "💰":V('<circle cx="12" cy="12" r="10" fill="#ffcf5c" stroke="#b8860b" stroke-width="1.6"/><text x="12" y="17" text-anchor="middle" font-size="13" font-weight="800" fill="#7a5200">€</text>'),
+ "💶":V('<circle cx="12" cy="12" r="10" fill="#ffcf5c" stroke="#b8860b" stroke-width="1.6"/><text x="12" y="17" text-anchor="middle" font-size="13" font-weight="800" fill="#7a5200">€</text>'),
+ "🔩":V('<path d="M12 2l8 5v10l-8 5-8-5V7z" fill="#aab8d0"/><circle cx="12" cy="12" r="3.5" fill="#0c1a33"/>'),
+ "🔌":V('<path d="M8 2v5M16 2v5" stroke="#c0d0ee" stroke-width="2.6" stroke-linecap="round"/><path d="M5 7h14v4a7 7 0 01-14 0z" fill="#ff7a8a"/><path d="M12 18v4" stroke="#c0d0ee" stroke-width="2.6"/>'),
+ "🧬":V('<g stroke="#4be39a" stroke-width="2.4" fill="none" stroke-linecap="round"><path d="M7 3c0 7 10 7 10 18M17 3c0 7-10 7-10 18"/></g><path d="M8.5 9h7M8.5 15h7" stroke="#bff" stroke-width="1.6"/>'),
+ "⭐":V('<path d="M12 2l3 6.5 7 .8-5.2 4.7 1.5 7L12 17.5 5.7 21l1.5-7L2 9.3l7-.8z" fill="#ffcf5c" stroke="#b8860b" stroke-width="1" stroke-linejoin="round"/>'),
+ "❓":V('<circle cx="12" cy="12" r="10" fill="#14284a" stroke="#19d3c5" stroke-width="1.6"/><text x="12" y="17" text-anchor="middle" font-size="14" font-weight="800" fill="#7cf5ea">?</text>'),
+ "♻":V('<path d="M19 12a7 7 0 11-2.1-5" stroke="#7cf5ea" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M20 3v6h-6z" fill="#7cf5ea"/>'),
+ "🔁":V('<path d="M19 12a7 7 0 11-2.1-5" stroke="#7cf5ea" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M20 3v6h-6z" fill="#7cf5ea"/>'),
+ "🏗":V('<g fill="#ff9d4d"><rect x="2" y="5" width="9" height="5" rx="1.2"/><rect x="13" y="5" width="9" height="5" rx="1.2"/><rect x="7" y="12" width="9" height="5" rx="1.2"/></g>'),
+ "👥":V('<circle cx="9" cy="8" r="3.5" fill="#7aa7ff"/><circle cx="17" cy="9" r="3" fill="#19d3c5"/><path d="M2 21c0-5 3-7 7-7s7 2 7 7zM15 14c4 0 7 1.5 7 7h-5" fill="#7aa7ff"/>'),
+ "\u{1F469}\u200d\u{1F52C}":V('<circle cx="12" cy="7" r="4" fill="#ffd9b0"/><path d="M4 22c0-6 4-9 8-9s8 3 8 9z" fill="#e6f0ff"/>'),
+ "➕":V('<circle cx="12" cy="12" r="10" fill="#19d3c5"/><path d="M12 7v10M7 12h10" stroke="#032" stroke-width="2.6" stroke-linecap="round"/>'),
+ "✅":V('<circle cx="12" cy="12" r="10" fill="#4be39a"/><path d="M7 12.5l3.5 3.5 6.5-7" stroke="#06301c" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'),
+ "❌":V('<circle cx="12" cy="12" r="10" fill="#ff6b7a"/><path d="M8 8l8 8M16 8l-8 8" stroke="#3a0610" stroke-width="2.6" stroke-linecap="round"/>'),
+ "🔒":V('<rect x="5" y="10" width="14" height="11" rx="3" fill="#ffcf5c"/><path d="M8 10V7a4 4 0 018 0v3" stroke="#ffcf5c" stroke-width="2.4" fill="none"/>'),
+ "⚠":V('<path d="M12 3l10 18H2z" fill="#ffcf5c" stroke="#b8860b" stroke-width="1.4" stroke-linejoin="round"/><path d="M12 10v5" stroke="#4a3000" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="18" r="1.3" fill="#4a3000"/>'),
+ "🕵":V('<ellipse cx="12" cy="12" rx="10" ry="6.5" fill="#e6f0ff"/><circle cx="12" cy="12" r="4" fill="#19d3c5"/><circle cx="12" cy="12" r="1.8" fill="#0c1a33"/>'),
+ "🌩":V('<path d="M6 16a4.5 4.5 0 01.5-9A6 6 0 0118 9a3.5 3.5 0 010 7z" fill="#8ea6cc"/><path d="M12 11l-3 5h3l-1 4 4-6h-3z" fill="#ffcf5c"/>'),
+ "💡":V('<path d="M12 2a6.5 6.5 0 00-3.5 12v3h7v-3A6.5 6.5 0 0012 2z" fill="#ffcf5c"/><rect x="9" y="19" width="6" height="3" rx="1.5" fill="#aab8d0"/>'),
+ "🎯":V('<circle cx="12" cy="12" r="10" fill="#ff7a8a"/><circle cx="12" cy="12" r="6" fill="#fff"/><circle cx="12" cy="12" r="2.5" fill="#ff7a8a"/>'),
+ "🚀":V('<path d="M12 2c4 3 5 8 3 13H9c-2-5-1-10 3-13z" fill="#e6f0ff"/><circle cx="12" cy="9" r="2" fill="#19d3c5"/><path d="M9 15l-3 5 5-2zM15 15l3 5-5-2z" fill="#ff9d4d"/>'),
+ "🎲":V('<rect x="3" y="3" width="18" height="18" rx="4" fill="#e6f0ff"/><g fill="#14284a"><circle cx="8" cy="8" r="1.7"/><circle cx="16" cy="8" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="8" cy="16" r="1.7"/><circle cx="16" cy="16" r="1.7"/></g>'),
+ "🎓":V('<path d="M12 4L2 9l10 5 10-5z" fill="#19d3c5"/><path d="M6 12v4c3 3 9 3 12 0v-4" fill="#0e8f87"/>'),
+ "🚫":V('<circle cx="12" cy="12" r="9" fill="none" stroke="#ff6b7a" stroke-width="2.8"/><path d="M6 18L18 6" stroke="#ff6b7a" stroke-width="2.8"/>'),
+ "🛒":V('<path d="M2 3h3l3 12h11l2-8H6" stroke="#ffcf5c" stroke-width="2.2" fill="none" stroke-linejoin="round" stroke-linecap="round"/><circle cx="10" cy="20" r="1.8" fill="#ffcf5c"/><circle cx="18" cy="20" r="1.8" fill="#ffcf5c"/>'),
+ "➡":V('<path d="M4 12h14M12 5l7 7-7 7" stroke="currentColor" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>')};
+var RX=new RegExp(Object.keys(IC).sort(function(a,b){return b.length-a.length}).map(function(k){return k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}).join("|"),"g");
+function skin(root){if(!root)return;var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),a=[],n;while(n=w.nextNode())a.push(n);
+ a.forEach(function(t){var x=t.nodeValue.replace(/\uFE0F/g,"");if(x.search(RX)<0)return;
+  var f=document.createDocumentFragment(),last=0,m;RX.lastIndex=0;
+  while(m=RX.exec(x)){if(m.index>last)f.appendChild(document.createTextNode(x.slice(last,m.index)));var sp=document.createElement("span");sp.className="ic";sp.innerHTML=IC[m[0]];f.appendChild(sp);last=m.index+m[0].length}
+  if(last<x.length)f.appendChild(document.createTextNode(x.slice(last)));t.parentNode.replaceChild(f,t)})}
+var _a=renderAll,_t=renderTop,_L=L,_k=ask,_q=toast;
+renderAll=function(){_a();skin(document.body)};
+renderTop=function(){_t();skin($("#top"));skin($("#goal"))};
+L=function(m,c,q){_L(m,c,q);skin($("#log"))};
+ask=function(t,x,o){_k(t,x,o);skin($("#md"))};
+toast=function(m){_q(m);skin($("#toast"))};
+document.addEventListener("click",function(e){var b=e.target.closest("[data-a]");if(b&&!b.disabled)act(b.dataset.a)});
+load();renderAll();L("Labor geladen. Viel Erfolg!","",true);
+if(!S.tut)tut(0);
+setInterval(tick,1000);
+window.addEventListener("pagehide",save);
+</script>
+</body>
+</html>
