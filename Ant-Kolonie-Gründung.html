@@ -1,0 +1,3580 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#201a17">
+<meta name="description" content="Grow an ant civilization from a lone queen. Excavate chambers, allocate workers, research technologies and expand your territory.">
+<title>ANT CIVILIZATION</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #211a15;
+  --panel: #2a211a;
+  --raised: #33271e;
+  --inset: #221a15;
+  --edge: #4a3829;
+  --edge-light: #62492f;
+  --text: #f3e7d5;
+  --muted: #bcaa96;
+  --quiet: #a48f78;
+  --gold: #efb665;
+  --gold-dark: #3a2513;
+  --moss: #afc489;
+  --danger: #e9a293;
+  --serif: Georgia, "Times New Roman", serif;
+  --ui: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --radius: 14px;
+}
+* { box-sizing: border-box }
+body { margin: 0; min-height: 100vh; color: var(--text); background: radial-gradient(ellipse at 30% 2%, #33251b 0, transparent 56rem), var(--bg); font: 14px/1.48 var(--ui); }
+button, input, textarea { font: inherit }
+button { cursor: pointer; color: inherit; touch-action: manipulation; }
+button:disabled { cursor: default }
+button:focus-visible, [tabindex]:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid #f0bf78; outline-offset: 3px }
+h1, h2, h3, p, figure { margin: 0 }
+svg { flex: 0 0 auto; vertical-align: middle }
+[hidden] { display: none !important }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+.topbar { background: #211912; border-bottom: 1px solid var(--edge); position: sticky; top: 0; z-index: 4; }
+.top-inner { max-width: 1540px; margin: auto; min-height: 78px; display: grid; align-items: center; grid-template-columns: auto minmax(0, 1fr) auto; gap: clamp(14px, 2.4vw, 42px); padding: 10px clamp(16px, 3vw, 44px); }
+.brand { display: flex; align-items: center; gap: 11px; border: 0; padding: 0; background: none; text-align: left; font: bold 15px/1 var(--serif); letter-spacing: .07em; white-space: nowrap; color: #ffe4bc }
+.brand strong { display: block; margin-top: 5px; font: 750 9px/1 var(--ui); letter-spacing: .21em; color: var(--gold) }
+.brand-icon, .manager-mark, .objective-mark { display: grid; place-items: center; flex: none; color: var(--gold); border: 1px solid #775332; background: linear-gradient(150deg,#4d3521,#302318); }
+.brand-icon { width: 41px; height: 43px; border-radius: 12px 12px 15px 15px; }
+.brand-icon svg { width: 27px; height: 27px; transform: rotate(12deg) }
+.resources { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 7px; }
+.resource { display: grid; grid-template-columns: auto minmax(0,1fr); align-content: center; align-items: center; gap: 7px; padding: 7px 8px; min-height: 47px; border: 1px solid #443428; border-radius: 9px; background: #2a2018; }
+.resource .resource-symbol { display: grid; place-items: center; width: 26px; height: 28px; border-radius: 7px; background: #ffffff0b; color: var(--resource-color, var(--gold)); }
+.resource[data-resource=food] { --resource-color: #b7c98c }
+.resource[data-resource=water] { --resource-color: #9abfc7 }
+.resource[data-resource=protein] { --resource-color: #e29c89 }
+.resource[data-resource=soil] { --resource-color: #d3a376 }
+.resource[data-resource=resin] { --resource-color: #eeb766 }
+.resource[data-resource=science] { --resource-color: #c1afd0 }
+.resource-info { min-width: 0; }
+.resource-name { color: #bdaa94; font-size: 10px; white-space: nowrap; display: block; line-height: 1.2; }
+.resource-amount { white-space: nowrap; font-size: 14px; font-weight: 750; font-variant-numeric: tabular-nums; line-height: 1.15; padding-top: 3px; }
+.resource-amount small { color: var(--quiet); font-size: 9px; font-weight: 600; }
+.top-controls, .time-controls, .realm-status, .atlas-caption, .world-status, .map-legend, .map-input, .card-actions, .costs, .segmented { display: flex; align-items: center; }
+.top-controls { gap: 9px; }
+.time-controls { min-height: 39px; gap: 2px; padding: 3px; border: 1px solid var(--edge); border-radius: 9px; background: #2b2119; }
+.speed-btn, .icon-btn { display: inline-grid; place-items: center; flex: none; background: transparent; border: 1px solid transparent; border-radius: 6px; min-width: 29px; min-height: 31px; font-size: 12px; font-weight: 700; color: #ceb99e; padding: 0 4px; white-space: nowrap; }
+.icon-btn { min-width: 36px; min-height: 36px; }
+.speed-btn.icon-btn { min-width: 28px; min-height: 31px; }
+.speed-btn[aria-pressed=true] { border-color: #81613b; background: #4d3621; color: #ffce8e }
+.speed-btn:hover, .icon-btn:hover { background: #533c2a; color: #ffe4bb }
+.settings-toggle { background: #30241b; border-color: var(--edge); border-radius: 9px; width: 39px; height: 39px }
+.shell { width: min(1540px,100%); margin: 0 auto; padding: 29px clamp(16px, 3vw, 44px) 12px; }
+.page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+.location-name { display: flex; align-items: center; gap: 6px; color: var(--gold); font-size: 11px; font-weight: 700; letter-spacing: .075em; }
+.location-name svg { width: 14px; height: 14px; }
+h1 { margin-top: 5px; color: #fff0d9; font: 400 clamp(35px, 3.8vw, 57px)/1.01 var(--serif); letter-spacing: -.042em; }
+.realm-status { gap: 7px; flex-wrap: wrap; justify-content: flex-end; padding-bottom: 2px; }
+.status-chip { display: flex; align-items: center; gap: 7px; background: #30241b; border: 1px solid #503c2c; padding: 7px 10px; border-radius: 999px; font-size: 11px; white-space: nowrap; color: #deccb3; }
+.status-chip svg { width: 13px; height: 13px; color: var(--gold) }
+.status-chip i, .world-status i { border-radius: 50%; width: 6px; height: 6px; background: #a2b579; box-shadow: 0 0 7px #a2b5796f; }
+.status-chip[data-state=warning] i, .world-status[data-state=paused] i { background: var(--gold); box-shadow: none }
+.workspace { display: grid; grid-template-columns: minmax(0,1fr) minmax(310px, .42fr); gap: 16px; align-items: start; }
+.play-column { min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.atlas, .management { overflow: hidden; min-width: 0; border: 1px solid #59412c; border-radius: var(--radius); background: linear-gradient(160deg, #34271d, #292018 67%); box-shadow: 0 15px 30px #130c085c; }
+.atlas-bar, .atlas-foot { display: flex; align-items: center; min-height: 47px; padding: 8px 14px; gap: 13px; }
+.atlas-bar { justify-content: space-between; border-bottom: 1px solid #654b33; }
+.atlas-caption { gap: 8px; color: var(--gold) }
+.atlas-caption h2 { font: 700 14px/1.2 var(--serif); letter-spacing: .015em; color: #f4e3cb; }
+.world-status { gap: 7px; color: #ceba9f; font-size: 11px; }
+.scene { width: 100%; height: clamp(390px,54vh,660px); position: relative; overflow: hidden; background: linear-gradient(#d8bb8d 0 28%,#60402c 28%,#281c17 100%); }
+#world { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+#world:active { cursor: grabbing }
+.scene[data-mode=tunnel] #world, .scene[data-mode=room] #world { cursor: crosshair }
+.depth-key { position: absolute; top: 13px; left: 13px; display: flex; align-items: center; gap: 6px; padding: 5px 8px; border: 1px solid #f3d09b55; border-radius: 6px; color: #f8e6cb; background: #2a211bb8; font-size: 10px; pointer-events: none; }
+.depth-key i { width: 5px; height: 5px; border-radius: 1px; transform: rotate(45deg); background: #e9b468; }
+.camera-controls { display: flex; align-items: center; gap: 3px; position: absolute; right: 12px; bottom: 12px; z-index: 1; background: #251b15ee; border: 1px solid #926d46; border-radius: 10px; padding: 3px; }
+.camera-controls .icon-btn { width: 36px; height: 35px; min-height: 35px }
+.map-tip { position: absolute; z-index: 2; left: 12px; bottom: 12px; max-width: min(60%,350px); background: #211a16ee; border: 1px solid #91633b; padding: 7px 10px; border-radius: 8px; font-size: 12px; color: #f9d5a5; pointer-events: none; }
+.atlas-foot { min-height: 39px; border-top: 1px solid #5a4230; color: #bba78d; font-size: 10px; }
+.map-legend { gap: 6px; white-space: nowrap; }
+.map-legend i { width: 8px; height: 8px; border-radius: 2px; background: #be8954; box-shadow: 0 0 7px #e4a95c44; }
+.map-legend.planned i { background: none; border: 1px dashed #c0a184; box-shadow: none; }
+.map-input { margin-left: auto; gap: 6px; text-align: right }
+.map-input svg { width: 13px; height: 13px; color: #c29c72 }
+.colony-stats { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 9px; }
+.metric { min-width: 0; display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid #4f3a2a; background: #2b2118; border-radius: 10px; }
+.metric-icon { display: grid; place-items: center; flex: none; width: 33px; height: 33px; color: #e0ad6d; border: 1px solid #62472f; border-radius: 8px; background: #402d20; }
+.metric-icon.olive { color: #b9c68d; background: #363627; border-color: #53543a }
+.metric-icon.slate { color: #aeb8af; background: #32352d; border-color: #4b5143 }
+.metric-label { display: block; color: #c0ad95; line-height: 1.2; font-size: 10px }
+.metric strong { display: block; line-height: 1.25; margin-top: 3px; font-size: 16px; font-variant-numeric: tabular-nums; }
+.objective { display: flex; align-items: center; gap: 12px; padding: 10px 12px; background: linear-gradient(120deg,#392a1d,#2d2219); border: 1px solid #614930; border-radius: 10px; }
+.objective-mark { width: 39px; height: 39px; border-radius: 9px }
+.objective-copy { flex: 1; min-width: 0 }
+.objective-copy h2 { font: bold 16px/1.15 var(--serif); margin: 2px 0 3px; }
+.objective-copy p { color: var(--muted); font-size: 11px; }
+.section-label, .eyebrow { color: #d4a976; font-size: 10px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
+.manager-head { min-height: 49px; display: flex; align-items: center; gap: 9px; padding: 9px 13px; }
+.manager-head h2 { font: 700 15px/1.22 var(--serif); color: #f6e5cb; }
+.manager-mark { width: 28px; height: 28px; border-radius: 7px; }
+.manager-mark svg { width: 15px; height: 15px; }
+.tabs { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 3px; padding: 0 8px; border-bottom: 1px solid #5b422e; }
+.tab { min-width: 0; display: grid; justify-items: center; justify-content: center; gap: 3px; color: #c5b194; font-size: 10px; font-weight: 720; line-height: 1.2; padding: 8px 1px 9px; background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 6px 6px 0 0; }
+.tab svg { width: 16px; height: 16px; }
+.tab:hover { background: #3d2c20; color: #ffe1b7 }
+.tab[aria-selected=true] { color: #ffcb88; background: linear-gradient(#543923,#3c2a1c); border-bottom-color: #e7aa5b; }
+.panel { padding: 14px; max-height: clamp(510px,70vh,755px); min-height: 420px; overflow-y: auto; scrollbar-color: #705336 #2c2119; scrollbar-width: thin; }
+.panel-intro { margin-bottom: 12px; }
+.panel-title { font: 400 25px/1.11 var(--serif); color: #ffebcc; margin: 2px 0 5px; letter-spacing: -.024em; }
+.lede, .muted, .reason, .empty { color: var(--muted); font-size: 12px; }
+.panel-section { margin: 13px 0 8px; color: #eddbc1; font: 700 15px/1.2 var(--serif); }
+.section-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.action-card { background: #33271e; border: 1px solid #52402f; border-radius: 10px; padding: 10px; margin-bottom: 8px; }
+.action-card.featured { background: linear-gradient(135deg,#493522,#36291e); border-color: #856036; }
+.action-card.ready { border-color: #68714a; }
+.action-card.compact { padding: 8px 9px }
+.card-head { display: flex; align-items: flex-start; gap: 8px; }
+.card-copy { flex: 1; min-width: 0; }
+.icon-tile { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 8px; border: 1px solid #725336; color: var(--gold); background: #4a3423; }
+.card-title { font-weight: 760; font-size: 13px; color: #fee9c9; margin: 1px 0 2px; }
+.card-actions, .costs { flex-wrap: wrap; gap: 6px; }
+.card-actions { margin-top: 8px; }
+.costs { margin-top: 7px; }
+.cost { display: inline-flex; align-items: center; gap: 4px; background: #211a16; border: 1px solid #59442e; color: #ecc998; font-size: 10px; font-weight: 650; border-radius: 5px; padding: 2px 5px; }
+.cost svg { width: 12px; height: 12px; }
+.reason { margin-top: 5px; color: #c5a487; font-size: 11px; }
+.danger, .event-row.danger { color: var(--danger) }
+.btn { min-height: 35px; display: inline-flex; justify-content: center; align-items: center; gap: 6px; border: 1px solid #6b5137; border-radius: 7px; background: #3c2c21; padding: 6px 10px; color: #f8e2c1; line-height: 1.24; font-size: 11px; font-weight: 750; text-align: center; }
+.btn:hover:not(:disabled) { background: #523a29; border-color: #ac7c4c; }
+.btn.primary { background: linear-gradient(#efbc78,#dca058); color: #2a1a0d; border-color: #efc186; box-shadow: inset 0 1px #fff3, 0 2px 7px #20150c45; }
+.btn.primary:hover:not(:disabled) { background: #ffd18e; }
+.btn.ghost { background: #2a211a; border-color: #654b34; }
+.btn.mini { min-height: 30px; padding: 4px 8px; }
+.btn.wide { width: 100% }
+.btn:disabled { color: #978675; border-color: #524337; background: #392f26; box-shadow: none; }
+.badge { white-space: nowrap; color: #dcbc90; border: 1px solid #664a32; background: #2b2119; border-radius: 999px; padding: 2px 6px; font-size: 10px; }
+.progress-track { height: 5px; display: block; overflow: hidden; border-radius: 8px; background: #211914; margin-top: 7px; }
+.progress-track i, .progress-fill { display: block; height: 100%; background: linear-gradient(90deg,#c9894e,#f2c080); border-radius: 8px; }
+.job-row { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; }
+.job-controls, .job-stepper { flex: none; display: flex; gap: 4px; align-items: center; }
+.job-count, .resource-short { font-variant-numeric: tabular-nums; }
+.job-count { min-width: 20px; text-align: center; font-weight: 740 }
+.slot-list, .slot-grid { display: flex; flex-wrap: wrap; gap: 5px; margin: 7px 0; }
+.slot-chip { min-width: 32px; min-height: 29px; padding: 2px 5px; border: 1px dashed #806042; border-radius: 6px; background: #2a221c; color: #cfb395; font-size: 10px; }
+.slot-chip.occupied { border-style: solid; background: #443122; }
+.slot-chip.current, .slot-chip:hover { background: #5c422c; color: #ffd095; border: 1px solid #c79157; }
+.event-list { display: grid; gap: 5px; }
+.event-row { display: flex; align-items: flex-start; gap: 7px; color: #dfc5a2; font-size: 11px; padding: 7px 8px; border: 1px solid #4b3b2e; border-radius: 7px; background: #2d241d; }
+.event-row small { white-space: nowrap; color: var(--quiet); }
+.status-line { margin-top: 5px; color: #c2ac90; font-size: 11px; }
+.empty { padding: 8px 0; }
+.segmented { gap: 5px; flex-wrap: wrap; }
+.footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 44px; margin-top: 14px; border-top: 1px solid #443429; color: var(--quiet); font-size: 10px; letter-spacing: .06em; }
+.footer-icon svg { width: 13px; height: 13px; margin-right: 4px; }
+.link-button { display: inline-flex; align-items: center; gap: 5px; padding: 5px 0; background: none; border: 0; color: #d8b185; font-size: 11px; }
+.link-button:hover { color: #ffe0ad; text-decoration: underline; }
+.link-button svg { width: 14px; height: 14px; }
+.dialog { border: 1px solid #7d5b3b; padding: 0; border-radius: 14px; width: min(470px,calc(100vw - 24px)); max-height: 90dvh; color: var(--text); background: #30251d; box-shadow: 0 16px 70px #100905a0; }
+.dialog::backdrop { background: #1c120fbb; backdrop-filter: blur(2px); }
+.dialog-head { display: flex; align-items: center; gap: 10px; padding: 13px 14px; border-bottom: 1px solid #59412e; }
+.dialog-head h2 { font: 400 24px/1.08 var(--serif); }
+.dialog-close { margin-left: auto; }
+.dialog-body { padding: 13px 14px; }
+.setting-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #4b3a2c; }
+.dialog-body h3 { font-size: 13px; color: #f6dfc2; }
+.dialog-body p { font-size: 12px; margin: 4px 0; color: var(--muted); }
+.setting-detail, .setting-danger { padding: 12px 0 0; }
+.setting-danger { border-top: 1px solid #4b3a2c; }
+.setting-detail textarea { background: #221a15; color: var(--text); border: 1px solid var(--edge-light); border-radius: 7px; padding: 7px; resize: vertical; width: 100%; margin-top: 5px; font: 11px/1.4 ui-monospace, monospace; }
+.form-feedback { min-height: 1.2em; }
+.switch { display: inline-block; flex: none; position: relative; }
+.switch input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; margin: 0; }
+.switch span { width: 39px; height: 23px; display: block; background: #211914; border: 1px solid #74573d; border-radius: 999px; }
+.switch span::after { content: ""; display: block; width: 15px; height: 15px; background: #8e765d; border-radius: 50%; transform: translate(3px,3px); }
+.switch input:checked + span { background: #594023; }
+.switch input:checked + span::after { background: #efb665; transform: translate(19px,3px); }
+.switch input:focus-visible + span { outline: 2px solid #f0bf78; outline-offset: 3px; }
+.help-body ol { padding-left: 1.25rem; color: var(--muted); margin: 7px 0 14px; }
+.help-body li { margin-bottom: 5px; }
+.help-body dl div { display: flex; justify-content: space-between; align-items: baseline; padding: 6px 0; gap: 10px; border-top: 1px solid #504033; }
+.help-body dd { margin: 0; color: var(--muted); text-align: right; }
+kbd { border: 1px solid #74573e; border-radius: 4px; padding: 1px 4px; color: #f0c797; }
+.notices { position: fixed; bottom: max(12px,env(safe-area-inset-bottom)); right: 14px; width: min(320px,calc(100% - 28px)); display: grid; gap: 6px; pointer-events: none; z-index: 9; }
+.notice { padding: 9px 10px; border: 1px solid #8a643e; border-radius: 8px; background: #392a20f5; color: #ffe0b6; box-shadow: 0 8px 18px #130b067a; font-size: 12px; }
+.notice.danger { color: #ffd0c4; border-color: #a46455; }
+.minimap { position: absolute; right: 12px; top: 12px; display: block; border: 1px solid #d5b98b99; width: 116px; height: 70px; border-radius: 6px; overflow: hidden; background: #34271f; cursor: pointer; touch-action: manipulation; }
+.map-tools { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+.map-tools .btn { min-height: 26px; }
+.map-tools .btn[aria-pressed=true] { color: #2a1a0d; background: #e6b270; }
+#home .dialog-body { padding: 18px; }
+.home-intro { color: var(--muted); padding-bottom: 13px; }
+.home-buttons { display: grid; gap: 7px; }
+#home { max-width: 360px; }
+#home .dialog-head h2 { font-size: 27px; }
+@media (max-width: 1070px) {
+  .top-inner { gap: 13px; }
+  .resource { gap: 4px; padding-inline: 5px; }
+  .resource-amount small { display: none; }
+}
+@media (max-width: 820px) {
+  .topbar { position: relative; }
+  .top-inner { grid-template-columns: 1fr auto; gap: 8px 10px; }
+  .resources { grid-row: 2; grid-column: 1/-1; }
+  .top-controls { justify-content: flex-end; }
+  .shell { padding-top: 18px; }
+  .workspace { grid-template-columns: 1fr; gap: 11px; }
+  .play-column { display: contents; }
+  .atlas { order: 0; }
+  .objective { order: 1; }
+  .management { order: 2; }
+  .colony-stats { order: 3; }
+  .panel { max-height: none; min-height: 0; }
+  .scene { height: clamp(300px,47vh,560px); }
+  .manager-head { min-height: 43px; }
+}
+@media (max-width: 510px) {
+  .top-inner { padding: 8px 12px; }
+  .resources { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 5px; }
+  .resource { padding: 4px 6px; min-height: 37px; gap: 5px; }
+  .resource .resource-symbol { width: 24px; height: 24px; }
+  .resource-amount small { display: inline; }
+  .shell { padding: 14px 11px 8px; }
+  .page-head { margin-bottom: 12px; align-items: center; }
+  .page-head h1 { font-size: 35px; }
+  .save-status { display: none }
+  .atlas-bar, .atlas-foot { padding-inline: 9px; gap: 7px; }
+  .atlas-bar { min-height: 40px }
+  .atlas-foot { min-height: 33px; }
+  .map-input span:last-child, .world-status { display: none; }
+  .map-tools .btn { font-size: 10px; padding-inline: 5px; }
+  .minimap { width: 83px; height: 50px; right: 8px; top: 8px; }
+  .camera-controls { right: 8px; bottom: 8px; }
+  .metric { padding: 6px 5px; gap: 4px; }
+  .metric-icon { width: 25px; height: 27px; }
+  .metric-icon svg { width: 15px; }
+  .metric strong { font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; } }
+.placement-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; padding: 6px 12px; color: #dec1a0; border-bottom: 1px solid #5b422e; background: #36271e; font-size: 11px; }
+.placement-bar span { flex: 1; }
+.placement-bar select { max-width: 100%; color: #f5dfc2; background: #231912; border: 1px solid #84623f; border-radius: 6px; padding: 4px; }
+.scene[data-mode=build] #world { cursor: crosshair }
+#home::backdrop { backdrop-filter: none; background: #1c120f77; }
+.research-tree,.research-branch { list-style: none; padding: 0; margin: 0; }
+.research-tier-heading { display: flex; align-items: center; gap: 6px; margin: 9px 0; color: var(--gold); font-size: 11px; text-transform: uppercase; }
+.research-tier-dot { border-radius: 50%; width: 7px; height: 7px; background: #c99d66; }
+.research-branch { margin-left: 4px; padding-left: 11px; border-left: 1px solid #745437; }
+.research-node { position: relative; }
+.research-node::before { content: ""; height: 1px; width: 11px; position: absolute; top: 16px; left: -11px; background: #745437; }
+.research-prereqs { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px }
+.research-prereq { font-size: 10px; padding: 2px 6px; border: 1px solid #765338; border-radius: 5px; color: #e7bf91 }
+.research-prereq.met { border-color: #687151; color: #c7d7a8 }
+.panel-section { font: inherit; }
+.panel-intro { display: flex; align-items: flex-start; gap: 9px; }
+.slot-chip { display: inline-flex; align-items: center; justify-content: center; gap: 3px; }
+.panel .card-actions { justify-content: space-between; }
+.panel .card-actions .costs { margin-top: 0; }
+.panel .cost.resource-short { color: #e2a691; }
+@media (max-width: 820px) {
+  .top-inner { grid-template-columns: minmax(0, 1fr) max-content; }
+  .resources { min-width: 0; }
+}
+@media (max-width: 360px) {
+  .brand { gap: 7px; }
+  .brand-icon { width: 35px; height: 38px; }
+  .brand strong { font-size: 8px; }
+  .top-controls { gap: 5px; }
+  .time-controls { gap: 1px; }
+  .time-controls .speed-btn { min-width: 25px; padding-inline: 3px; }
+  .settings-toggle { width: 36px; }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="top-inner">
+    <button type="button" class="brand" data-control="home" aria-label="Main menu">
+      <span class="brand-icon" data-icon="ant"></span>
+      <span>ANT <strong>CIVILIZATION</strong></span>
+    </button>
+    <div class="resources" id="resources" aria-label="Resources"></div>
+    <div class="top-controls">
+      <div class="time-controls" role="group" aria-label="Game speed">
+        <button type="button" class="icon-btn speed-btn" data-control="pause" id="pause" title="Pause (Space)" aria-label="Pause"></button>
+        <button type="button" class="speed-btn" data-speed="1" aria-pressed="true" aria-label="Normal speed">1×</button>
+        <button type="button" class="speed-btn" data-speed="2" aria-pressed="false" aria-label="Double speed">2×</button>
+        <button type="button" class="speed-btn" data-speed="3" aria-pressed="false" aria-label="Triple speed">3×</button>
+      </div>
+      <button type="button" class="icon-btn settings-toggle" id="settings-open" data-control="settings" title="Settings" aria-label="Settings" data-icon="settings"></button>
+    </div>
+  </div>
+</header>
+
+<main class="shell">
+  <div class="page-head">
+    <div class="location">
+      <div class="location-name" id="active-territory"><span data-icon="map-pin"></span><span id="region">Founding Nest</span></div>
+      <h1>Your Colony</h1>
+    </div>
+    <div class="realm-status">
+      <div class="status-chip"><span data-icon="sun"></span><span id="colony-day">Day 1</span></div>
+      <div class="status-chip save-status" id="save-status"><i aria-hidden="true"></i><span id="save-label">Autosave active</span></div>
+    </div>
+  </div>
+
+  <div class="workspace">
+    <div class="play-column">
+      <section class="atlas" aria-label="World map">
+        <div class="atlas-bar">
+          <div class="atlas-caption"><span data-icon="terrain"></span><h2>Nest cross-section</h2></div>
+          <div class="map-tools" role="group" aria-label="Build on the map"><button type="button" class="btn ghost mini" data-control="tunnel" aria-pressed="false">Dig tunnel</button><button type="button" class="btn ghost mini" data-control="room" aria-pressed="false">Place room</button></div>
+          <div class="world-status" id="world-status"><i aria-hidden="true"></i><span>Colony active</span></div>
+        </div>
+        <div class="placement-bar" id="placement-bar" hidden>
+          <label for="room-type" id="room-label">Room design</label><select id="room-type"></select>
+          <span id="placement-hint"></span><button type="button" class="btn ghost mini" data-control="cancel-placement">Done</button>
+        </div>
+        <div class="scene" id="scene">
+          <canvas id="world" aria-label="Side view of the ant nest. Choose a chamber in the Nest panel or select it directly on the map."></canvas>
+          <canvas id="minimap" class="minimap" role="button" tabindex="0" aria-label="Minimap. Click to move the camera, or press Enter to center it."></canvas>
+          <div id="map-tip" class="map-tip" role="status" hidden></div>
+          <div class="depth-key" aria-hidden="true"><i></i><span id="depth-label">Surface</span></div>
+          <div class="camera-controls" role="group" aria-label="Camera">
+            <button type="button" class="icon-btn" data-control="zoom-out" title="Zoom out (−)" aria-label="Zoom out" data-icon="minus"></button>
+            <button type="button" class="icon-btn" data-control="zoom-in" title="Zoom in (+)" aria-label="Zoom in" data-icon="plus"></button>
+            <button type="button" class="icon-btn" data-control="center" title="Center camera (0)" aria-label="Center camera" data-icon="center"></button>
+          </div>
+        </div>
+        <div class="atlas-foot">
+          <span class="map-legend"><i></i><span>Excavated</span></span>
+          <span class="map-legend planned"><i></i><span>Building plot</span></span>
+          <span class="map-input"><span data-icon="move"></span><span>Drag to pan · Scroll or pinch to zoom</span></span>
+        </div>
+      </section>
+
+      <section class="colony-stats" aria-label="Colony status">
+        <div class="metric">
+          <span class="metric-icon olive" data-icon="ant"></span>
+          <div><span class="metric-label">Population</span><strong id="population">1 / 4</strong></div>
+        </div>
+        <div class="metric">
+          <span class="metric-icon clay" data-icon="worker"></span>
+          <div><span class="metric-label">Idle workers</span><strong id="free-workers">0</strong></div>
+        </div>
+        <div class="metric">
+          <span class="metric-icon slate" data-icon="shield"></span>
+          <div><span class="metric-label">Defense</span><strong id="defense">0</strong></div>
+        </div>
+      </section>
+      <section class="objective" aria-labelledby="objective-title">
+        <div class="objective-mark" data-icon="compass"></div>
+        <div class="objective-copy"><span class="section-label">Next step</span><h2 id="objective-title">Your first worker</h2><p id="objective-desc">Lay a worker egg. When it hatches, assign the new worker to forage.</p></div>
+        <button class="btn ghost mini" type="button" id="objective-action" data-tab="nest">Open nest</button>
+      </section>
+    </div>
+
+    <aside class="management" aria-label="Manage colony">
+      <div class="manager-head"><span class="manager-mark" data-icon="branch"></span><h2>Manage colony</h2></div>
+      <nav class="tabs" id="tabs" role="tablist" aria-label="Management">
+        <button role="tab" class="tab" type="button" id="tab-nest" aria-controls="panel" aria-selected="true" data-tab="nest" title="Nest (1)"><span data-icon="chamber"></span>Nest</button>
+        <button role="tab" class="tab" type="button" id="tab-jobs" aria-controls="panel" aria-selected="false" tabindex="-1" data-tab="jobs" title="Work (2)"><span data-icon="worker"></span>Work</button>
+        <button role="tab" class="tab" type="button" id="tab-research" aria-controls="panel" aria-selected="false" tabindex="-1" data-tab="research" title="Research (3)"><span data-icon="science"></span>Research</button>
+        <button role="tab" class="tab" type="button" id="tab-map" aria-controls="panel" aria-selected="false" tabindex="-1" data-tab="map" title="Regions (4)"><span data-icon="map"></span>Regions</button>
+        <button role="tab" class="tab" type="button" id="tab-log" aria-controls="panel" aria-selected="false" tabindex="-1" data-tab="log" title="Journal (5)"><span data-icon="log"></span>Journal</button>
+      </nav>
+      <div class="panel" id="panel" role="tabpanel" aria-labelledby="tab-nest" tabindex="0"></div>
+    </aside>
+  </div>
+
+  <footer class="footer">
+    <span><span class="footer-icon" data-icon="ant"></span> ANT CIVILIZATION</span>
+    <button class="link-button" type="button" data-control="help"><span data-icon="help"></span> Controls &amp; field guide</button>
+  </footer>
+</main>
+
+<dialog id="settings" class="dialog" aria-labelledby="settings-title">
+  <div class="dialog-head"><div class="icon-tile" data-icon="settings"></div><h2 id="settings-title">Settings</h2><button class="icon-btn dialog-close" type="button" data-close="settings" aria-label="Close" data-icon="x"></button></div>
+  <div class="dialog-body">
+    <section class="setting-row"><div><h3>Reduced motion</h3><p>Keeps scenery animations gentle.</p></div><label class="switch"><input id="reduced-motion" type="checkbox" aria-label="Reduced motion"><span></span></label></section>
+    <section class="setting-row"><div><h3>Sound effects</h3><p>Play synthesized cues for actions and threats.</p></div><label class="switch"><input id="sound" type="checkbox" aria-label="Sound effects"><span></span></label></section>
+    <section class="setting-row"><div><h3>Save data</h3><p>Progress is saved in this browser.</p></div><button class="btn ghost mini" type="button" data-control="save">Save now</button></section>
+    <section class="setting-detail">
+      <h3>Transfer a colony</h3>
+      <p>Export a backup or paste a previously exported save.</p>
+      <label class="sr-only" for="save-code">Save data</label><textarea rows="4" id="save-code" placeholder="Paste save data here"></textarea>
+      <div class="card-actions"><button class="btn ghost mini" type="button" data-control="export">Export</button><button class="btn ghost mini" type="button" data-control="backup">Download backup</button><button class="btn ghost mini" type="button" data-control="import">Import</button></div>
+      <p class="form-feedback" id="save-feedback" role="status"></p>
+    </section>
+    <section class="setting-danger">
+      <button class="btn ghost mini danger" type="button" data-control="confirm-reset">Found a new colony</button>
+      <div id="reset-confirm" hidden><p>Starting over replaces your current colony.</p><div class="card-actions"><button class="btn ghost mini" type="button" data-control="abort-reset">Cancel</button><button class="btn primary mini" type="button" data-control="reset">Start over</button></div></div>
+    </section>
+  </div>
+</dialog>
+
+<dialog id="help" class="dialog" aria-labelledby="help-title">
+  <div class="dialog-head"><div class="icon-tile" data-icon="help"></div><h2 id="help-title">Controls &amp; field guide</h2><button class="icon-btn dialog-close" type="button" data-close="help" aria-label="Close" data-icon="x"></button></div>
+  <div class="dialog-body help-body">
+    <h3>Founding tutorial</h3>
+    <ol><li>Lay a worker egg in the Nest tab. Once it matures, assign the free worker to forage in the Work tab.</li><li>Gather food, collect water, and excavate soil. Use a building plot or dig a connected tunnel and place a chamber at its junction.</li><li>Research improvements, defend the colony, and expand into new biomes.</li></ol>
+    <h3>Controls</h3>
+    <dl><div><dt>Select chamber</dt><dd>Click or tap</dd></div><div><dt>Pan map</dt><dd>Drag or arrow keys</dd></div><div><dt>Zoom and center</dt><dd>Wheel, pinch or <kbd>+</kbd> <kbd>−</kbd> <kbd>0</kbd></dd></div><div><dt>Management</dt><dd><kbd>1</kbd> through <kbd>5</kbd></dd></div><div><dt>Pause</dt><dd><kbd>Space</kbd></dd></div></dl>
+    <p>The colony initially continues working for up to eight hours while you are away. Your queen and colony are safe from destruction offline.</p>
+  </div>
+</dialog>
+
+<dialog id="home" class="dialog" aria-labelledby="home-title">
+  <div class="dialog-head"><span class="brand-icon" data-icon="ant"></span><h2 id="home-title">Ant Civilization</h2></div>
+  <div class="dialog-body">
+    <p class="home-intro">Guide a lone queen from her first chamber to a thriving subterranean colony.</p>
+    <div class="home-buttons">
+      <button class="btn primary wide" type="button" data-control="continue" id="continue">Found colony</button>
+      <button class="btn ghost wide" type="button" data-control="help">Founding tutorial</button>
+      <button class="btn ghost wide" type="button" data-control="settings">Settings</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="prestige" class="dialog" aria-labelledby="prestige-title">
+  <div class="dialog-head"><span class="icon-tile" data-icon="crown"></span><h2 id="prestige-title">Establish a new lineage</h2><button class="icon-btn dialog-close" type="button" data-close="prestige" aria-label="Close" data-icon="x"></button></div>
+  <div class="dialog-body"><p>Found a new colony with a permanent lineage bonus. Your achievements carry forward. The current nest, research, and workers are left behind.</p><div class="card-actions"><button class="btn ghost" type="button" data-close="prestige">Cancel</button><button class="btn primary" type="button" data-control="prestige">Begin new lineage</button></div></div>
+</dialog>
+
+<div id="notices" class="notices" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+const Network = (() => {
+  const GRID = 12;
+  const MIN_LENGTH = 24;
+  const MAX_LENGTH = 370;
+  const MAX_NODES = 320;
+  const MAX_EDGES = 900;
+  const DEFAULT_LAYOUT = {
+    queen: {x: 825, y: 341},
+    surface: {x: 825, y: 190},
+  };
+  const BOUNDS = {minX: 35, maxX: 1615, minY: 215, maxY: 1190};
+  const graphCache = new WeakMap();
+  const pathCache = new WeakMap();
+  const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  const positionIsValid = (x, y) => Number.isFinite(x) && Number.isFinite(y);
+  const validId = id => typeof id === "string" && /^[a-zA-Z0-9_-]{1,24}$/.test(id);
+  const edgeKey = (a, b) => a < b ? a + ":" + b : b + ":" + a;
+  const refusal = reason => ({ok: false, reason, cost: {}, duration: 0});
+
+  function seed(layout = DEFAULT_LAYOUT) {
+    return {
+      nodes: [{id: "queen", ...layout.queen}, {id: "surface", ...layout.surface}],
+      edges: [{a: "queen", b: "surface"}],
+      nextId: 2,
+    };
+  }
+
+  function cacheOf(graph) {
+    const old = graphCache.get(graph);
+    if (old && old.nodeCount === graph.nodes.length && old.edgeCount === graph.edges.length) return old;
+    const nodes = new Map(graph.nodes.map(node => [node.id, node]));
+    const adjacency = new Map(graph.nodes.map(node => [node.id, new Map()]));
+    for (const edge of graph.edges) {
+      const a = nodes.get(edge.a);
+      const b = nodes.get(edge.b);
+      if (!(a && b)) continue;
+      const weight = distance(a, b);
+      adjacency.get(a.id).set(b.id, weight);
+      adjacency.get(b.id).set(a.id, weight);
+    }
+    const cache = {nodes, adjacency, searches: new Map(), nodeCount: graph.nodes.length, edgeCount: graph.edges.length};
+    graphCache.set(graph, cache);
+    return cache;
+  }
+
+  function find(graph, x, y, radius = 24) {
+    if (!graph || !positionIsValid(x, y)) return null;
+    let closest = null;
+    let best = radius * radius;
+    for (const node of graph.nodes) {
+      const squared = (node.x - x) ** 2 + (node.y - y) ** 2;
+      if (squared <= best) {
+        best = squared;
+        closest = node;
+      }
+    }
+    return closest;
+  }
+
+  function quote(graph, fromId, x, y, bounds = BOUNDS) {
+    if (!graph || !positionIsValid(x, y)) return refusal("Choose a tunnel point in the ground.");
+    const cache = cacheOf(graph);
+    const anchor = cache.nodes.get(fromId);
+    if (!anchor) return refusal("Start at a connected tunnel junction.");
+    const target = find(graph, x, y, 22);
+    const end = target || {x: Math.round(x / GRID) * GRID, y: Math.round(y / GRID) * GRID};
+    const length = distance(anchor, end);
+    if (target?.id === fromId || length < MIN_LENGTH) return refusal("Leave a little more space between junctions.");
+    if (target && cache.adjacency.get(fromId).has(target.id)) return refusal("Those two junctions are already connected.");
+    if (length > MAX_LENGTH) return refusal("This leg is too long. Dig a junction in between.");
+    const extents = {...BOUNDS, ...bounds};
+    if (!target && (end.x < extents.minX || end.x > extents.maxX || end.y < extents.minY || end.y > extents.maxY)) {
+      return refusal("Choose soil within your current excavation area.");
+    }
+    if ((!target && graph.nodes.length >= MAX_NODES) || graph.edges.length >= MAX_EDGES) {
+      return refusal("This tunnel network has reached its engineering limit.");
+    }
+    return {
+      ok: true, reason: "", x: end.x, y: end.y, toId: target?.id, length,
+      cost: {soil: Math.max(3, Math.ceil(length / 27 + Math.max(0, end.y - 440) / 180))},
+      duration: Math.max(3, Math.ceil(length / 19)),
+    };
+  }
+
+  function link(graph, fromId, id, x, y) {
+    const cache = cacheOf(graph);
+    if (!cache.nodes.has(fromId) || !validId(id) || id === fromId || !positionIsValid(x, y)) return null;
+    let node = cache.nodes.get(id);
+    if (!node) {
+      if (graph.nodes.length >= MAX_NODES) return null;
+      node = {id, x, y};
+      graph.nodes.push(node);
+    }
+    if (!cache.adjacency.get(fromId).has(node.id)) graph.edges.push({a: fromId, b: node.id});
+    return node;
+  }
+
+  function apply(graph, fromId, proposal) {
+    if (!proposal?.ok || !graph || graph.edges.length >= MAX_EDGES) return null;
+    let id = proposal.toId;
+    if (!id) {
+      const cache = cacheOf(graph);
+      let next = graph.nextId || 2;
+      while (cache.nodes.has("n" + next)) next++;
+      id = "n" + next;
+      graph.nextId = next + 1;
+    }
+    return link(graph, fromId, id, proposal.x, proposal.y);
+  }
+
+  function restore(raw, layout = DEFAULT_LAYOUT) {
+    if (!raw || !Array.isArray(raw.nodes) || !Array.isArray(raw.edges)) return seed(layout);
+    const nodes = new Map();
+    for (const node of raw.nodes.slice(0, MAX_NODES)) {
+      if (!node || !validId(node.id) || !positionIsValid(node.x, node.y) || nodes.has(node.id)) continue;
+      if (node.x < 0 || node.x > 1650 || node.y < 0 || node.y > 250000) continue;
+      nodes.set(node.id, {id: node.id, x: node.x, y: node.y});
+    }
+    if (!(nodes.has("queen") && nodes.has("surface"))) return seed(layout);
+    const queen = nodes.get("queen");
+    const surface = nodes.get("surface");
+    Object.assign(queen, layout.queen);
+    Object.assign(surface, layout.surface);
+    const seen = new Set();
+    const edges = [];
+    for (const edge of raw.edges.slice(0, MAX_EDGES)) {
+      if (!edge || edge.a === edge.b || !nodes.has(edge.a) || !nodes.has(edge.b)) continue;
+      const key = edgeKey(edge.a, edge.b);
+      if (seen.has(key)) continue;
+      const a = nodes.get(edge.a);
+      const b = nodes.get(edge.b);
+      if (distance(a, b) < 1) continue;
+      seen.add(key);
+      edges.push({a: a.id, b: b.id});
+    }
+    if (!seen.has(edgeKey("queen", "surface"))) edges.unshift({a: "queen", b: "surface"});
+    const graph = {
+      nodes: [...nodes.values()],
+      edges,
+      nextId: Number.isSafeInteger(raw.nextId) ? Math.min(1_000_000, Math.max(2, raw.nextId)) : 2,
+    };
+    const adjacency = cacheOf(graph).adjacency;
+    const reachable = new Set(["queen"]);
+    const pending = ["queen"];
+    for (let i = 0; i < pending.length; i++) {
+      for (const id of adjacency.get(pending[i]).keys()) {
+        if (reachable.has(id)) continue;
+        reachable.add(id);
+        pending.push(id);
+      }
+    }
+    graph.nodes = graph.nodes.filter(node => reachable.has(node.id));
+    graph.edges = graph.edges.filter(edge => reachable.has(edge.a) && reachable.has(edge.b));
+    return graph;
+  }
+
+  function enqueue(heap, entry) {
+    let index = heap.length;
+    heap.push(entry);
+    while (index) {
+      const parent = (index - 1) >> 1;
+      if (heap[parent].distance <= entry.distance) break;
+      heap[index] = heap[parent];
+      index = parent;
+    }
+    heap[index] = entry;
+  }
+
+  function dequeue(heap) {
+    const first = heap[0];
+    const last = heap.pop();
+    if (!heap.length) return first;
+    let index = 0;
+    while (index * 2 + 1 < heap.length) {
+      let child = index * 2 + 1;
+      if (child + 1 < heap.length && heap[child + 1].distance < heap[child].distance) child++;
+      if (last.distance <= heap[child].distance) break;
+      heap[index] = heap[child];
+      index = child;
+    }
+    heap[index] = last;
+    return first;
+  }
+
+  function search(adjacency, origin) {
+    const distances = new Map([[origin, 0]]);
+    const previous = new Map();
+    const queue = [{id: origin, distance: 0}];
+    while (queue.length) {
+      const current = dequeue(queue);
+      if (current.distance > distances.get(current.id)) continue;
+      for (const [neighbor, weight] of adjacency.get(current.id)) {
+        const estimate = weight + current.distance;
+        if (estimate >= (distances.get(neighbor) ?? Infinity)) continue;
+        distances.set(neighbor, estimate);
+        previous.set(neighbor, current.id);
+        enqueue(queue, {id: neighbor, distance: estimate});
+      }
+    }
+    return {previous, routes: new Map()};
+  }
+
+  function route(graph, fromId, toId) {
+    if (!graph) return null;
+    const cache = cacheOf(graph);
+    if (!cache.nodes.has(fromId) || !cache.nodes.has(toId)) return null;
+    if (!cache.searches.has(fromId)) {
+      if (cache.searches.size >= 24) cache.searches.delete(cache.searches.keys().next().value);
+      cache.searches.set(fromId, search(cache.adjacency, fromId));
+    }
+    const {previous, routes} = cache.searches.get(fromId);
+    if (routes.has(toId)) return routes.get(toId);
+    if (fromId !== toId && !previous.has(toId)) return null;
+    const path = [cache.nodes.get(toId)];
+    for (let current = toId; current !== fromId;) {
+      current = previous.get(current);
+      path.push(cache.nodes.get(current));
+    }
+    path.reverse();
+    routes.set(toId, path);
+    return path;
+  }
+
+  function bend(a, b) {
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const length = Math.hypot(dx, dy) || 1;
+    const direction = (a.x < b.x || (a.x === b.x && a.y < b.y) ? 1 : -1);
+    const offset = Math.min(32, length * .17) * direction;
+    return {x: (a.x + b.x) / 2 - dy / length * offset, y: (a.y + b.y) / 2 + dx / length * offset};
+  }
+
+  function preparePath(path) {
+    if (pathCache.has(path)) return pathCache.get(path);
+    const points = [path[0]];
+    const totals = [0];
+    let length = 0;
+    for (let part = 1; part < path.length; part++) {
+      const a = path[part - 1];
+      const b = path[part];
+      const mid = bend(a, b);
+      for (let step = 1; step <= 8; step++) {
+        const u = step / 8;
+        const v = 1 - u;
+        const point = {
+          x: v * v * a.x + 2 * u * v * mid.x + u * u * b.x,
+          y: v * v * a.y + 2 * u * v * mid.y + u * u * b.y,
+        };
+        length += distance(points[points.length - 1], point);
+        points.push(point);
+        totals.push(length);
+      }
+    }
+    const geometry = {points, totals, length};
+    pathCache.set(path, geometry);
+    return geometry;
+  }
+
+  function sample(path, progress) {
+    if (!path?.length || !Number.isFinite(progress)) return null;
+    if (path.length === 1) return {x: path[0].x, y: path[0].y, angle: 0};
+    const {points, totals, length} = preparePath(path);
+    const offset = Math.max(0, Math.min(1, progress)) * length;
+    let low = 1;
+    let high = points.length - 1;
+    while (low < high) {
+      const middle = (low + high) >> 1;
+      if (totals[middle] < offset) low = middle + 1;
+      else high = middle;
+    }
+    const a = points[low - 1];
+    const b = points[low];
+    const t = (offset - totals[low - 1]) / (totals[low] - totals[low - 1] || 1);
+    return {x: a.x + t * (b.x - a.x), y: a.y + t * (b.y - a.y), angle: Math.atan2(b.y - a.y, b.x - a.x)};
+  }
+
+  return {seed, find, quote, apply, link, restore, route, bend, sample, bounds: BOUNDS};
+})();
+const ColonyGoals = (() => {
+  const population = s => 1 + ['workers', 'builders', 'soldiers', 'scouts', 'elites'].reduce((sum, type) => sum + (s.population[type] || 0), 0);
+  const stationed = s => Object.values(s.goals.outposts).filter(outpost => outpost.remaining <= 0).length;
+  const achievements = {
+    first_worker: {name: 'First Worker', desc: 'Raise the first worker in the colony.', reward: {food: 8, water: 4}, earned: s => s.population.workers >= 1},
+    first_nursery: {name: 'Room to Grow', desc: 'Complete a nursery chamber.', reward: {soil: 12, food: 8}, earned: s => s.chambers.some(room => room.type === 'nursery')},
+    new_habitat: {name: 'Beyond the Nest', desc: 'Unlock the meadow.', reward: {food: 18, soil: 14}, earned: s => s.territory.unlocked.includes('meadow')},
+    mushroom: {name: 'Mycelium Harvest', desc: 'Build a fungus farm for renewable food.', reward: {water: 14, protein: 12}, earned: s => s.chambers.some(room => room.type === 'farm')},
+    first_stand: {name: 'Stand Together', desc: 'Successfully repel a raid.', reward: {protein: 16, resin: 10}, earned: s => s.defense.wins >= 1},
+    pioneers: {name: 'Pioneer Network', desc: 'Complete two outposts.', reward: {food: 40, science: 22}, earned: s => stationed(s) >= 2},
+    supercolony: {name: 'Supercolony', desc: 'Grow to 120 ants.', reward: {food: 80, resin: 28, science: 55}, earned: s => population(s) >= 120},
+    lineage: {name: 'A New Dynasty', desc: 'Establish your first legacy colony.', reward: {food: 9, water: 5}, earned: s => s.goals.prestige.cycles >= 1},
+  };
+  const outposts = {
+    meadow: {name: 'Meadow Foraging Post', desc: 'Delivers gathered food and fresh water.', cost: {food: 42, soil: 38, water: 20}, duration: 50, rates: {food: .65, water: .14}},
+    roots: {name: 'Rootwatch Post', desc: 'Harvests loose soil and resin.', cost: {food: 68, soil: 58, resin: 11}, duration: 80, rates: {soil: .55, resin: .10}},
+    hollow: {name: 'Hollow Hunting Post', desc: 'Supplies protein and resin from the hollow.', cost: {food: 93, soil: 74, resin: 21}, duration: 115, rates: {protein: .22, resin: .20}},
+    deep: {name: 'Deep Survey Post', desc: 'Provides mineral soil and research samples.', cost: {food: 135, soil: 110, resin: 37, science: 33}, duration: 165, rates: {soil: .90, science: .35}},
+    abyss: {name: 'Abyss Expedition Post', desc: 'Sends rare samples and insect protein to the colony.', cost: {food: 205, soil: 165, resin: 62, science: 54}, duration: 240, rates: {protein: .50, resin: .36, science: .65}},
+  };
+  const prestige = {name: 'Found a Legacy Colony', desc: 'Start over with a queen and preserve achievements and lineage. Each lineage point adds 10% production and 6% defense.'};
+  const data = Object.freeze({achievements, outposts, prestige});
+  const earnedIds = value => Array.isArray(value) ? Object.keys(achievements).filter(id => value.includes(id)) : [];
+  const count = value => Number.isSafeInteger(value) ? Math.min(1e6, Math.max(0, value)) : 0;
+
+  function normalize(s, raw) {
+    const source = raw?.goals ?? s.goals ?? {};
+    const unlocked = earnedIds(source.achievements);
+    const claimed = earnedIds(source.claimed).filter(id => unlocked.includes(id));
+    const sites = {};
+    for (const [id, info] of Object.entries(outposts)) {
+      const built = source.outposts?.[id];
+      if (!Number.isFinite(built?.remaining) || !s.territory.unlocked.includes(id)) continue;
+      sites[id] = {remaining: Math.max(0, Math.min(info.duration, built.remaining)), total: info.duration};
+    }
+    s.goals = {achievements: unlocked, claimed, outposts: sites, prestige: {
+      cycles: count(source.prestige?.cycles), points: count(source.prestige?.points),
+    }};
+  }
+
+  function tick(s, view, record, seconds = 0) {
+    for (const [id, post] of Object.entries(s.goals.outposts)) {
+      if (post.remaining <= 0) continue;
+      post.remaining = Math.max(0, post.remaining - seconds);
+      if (post.remaining === 0) record(`${outposts[id].name} is supplying the colony.`, 'outpost');
+    }
+    for (const [id, achievement] of Object.entries(achievements)) {
+      if (s.goals.achievements.includes(id) || !achievement.earned(s)) continue;
+      s.goals.achievements.push(id);
+      record(`Achievement unlocked: ${achievement.name}.`, 'achievement');
+    }
+  }
+
+  function bonuses(s) {
+    const points = s.goals.prestige.points;
+    const rates = {production: points * .10, power: points * .06};
+    for (const [id, post] of Object.entries(s.goals.outposts)) {
+      if (post.remaining > 0) continue;
+      for (const [resource, rate] of Object.entries(outposts[id].rates)) rates[resource] = (rates[resource] || 0) + rate;
+    }
+    return rates;
+  }
+
+  const result = (reason = '', fields = {}) => ({ok: !reason, reason, cost: {}, duration: 0, ...fields});
+
+  function quote(s, view, action, id) {
+    if (action === 'achievement') {
+      if (!Object.hasOwn(achievements, id)) return result('This achievement is unavailable.');
+      if (s.goals.claimed.includes(id)) return result('Reward already collected.');
+      const {reward} = achievements[id];
+      if (!s.goals.achievements.includes(id)) return result('Complete the milestone first.', {reward});
+      const full = Object.entries(reward).find(([key, amount]) => s.resources[key] + amount > view.caps[key] + 1e-8);
+      return result(full ? `Make room in your ${full[0]} storage to claim this reward.` : '', {reward});
+    }
+    if (action === 'outpost') {
+      if (!Object.hasOwn(outposts, id)) return result('There is no outpost site here.');
+      const info = outposts[id];
+      const assigned = Object.keys(s.goals.outposts).length;
+      const existing = s.goals.outposts[id];
+      const missing = Object.entries(info.cost).find(([key, amount]) => amount > s.resources[key] + 1e-8);
+      const reason = !s.territory.unlocked.includes(id) ? 'Unlock this territory first.'
+        : existing?.remaining > 0 ? 'This outpost is under construction.'
+        : existing ? 'This outpost is already supplying the colony.'
+        : (s.population.scouts || 0) <= assigned ? `Raise ${assigned + 1} scouts to establish another outpost.`
+        : missing ? `Not enough ${missing[0]}.` : '';
+      return result(reason, {cost: info.cost, duration: info.duration});
+    }
+    if (action === 'prestige') {
+      const ants = population(s);
+      const rewardPoints = Math.min(5, 1 + Math.max(0, Math.floor((ants - 120) / 120)) + Number(s.territory.unlocked.includes('abyss')));
+      const requirements = [];
+      if (ants < 120) requirements.push(`${ants}/120 ants`);
+      if (!s.territory.unlocked.includes('deep')) requirements.push('unlock the Stone Rift');
+      const colonies = stationed(s);
+      if (colonies < 3) requirements.push(`${colonies}/3 completed outposts`);
+      return result(requirements.length ? `Still needed: ${requirements.join(', ')}.` : '', {rewardPoints});
+    }
+    return null;
+  }
+
+  function act(s, view, action, id, extra, quoted, record, fresh) {
+    if (action === 'achievement') {
+      for (const [key, amount] of Object.entries(quoted.reward)) s.resources[key] += amount;
+      s.goals.claimed.push(id);
+      record(`Reward collected: ${achievements[id].name}.`, 'achievement');
+    } else if (action === 'outpost') {
+      s.goals.outposts[id] = {remaining: quoted.duration, total: quoted.duration};
+      record(`Scouts are establishing ${outposts[id].name}.`, 'outpost');
+    } else if (action === 'prestige') {
+      if (extra !== true && extra !== 'confirm') return result('Confirm before founding a legacy colony.');
+      const reborn = fresh();
+      reborn.settings = {...s.settings};
+      reborn.goals = {
+        achievements: [...s.goals.achievements], claimed: [...s.goals.claimed], outposts: {}, prestige: {
+          cycles: s.goals.prestige.cycles + 1,
+          points: s.goals.prestige.points + quoted.rewardPoints,
+        },
+      };
+      reborn.events.unshift({time: 0, text: `A new dynasty begins with ${quoted.rewardPoints} additional lineage ${quoted.rewardPoints === 1 ? 'point' : 'points'}.`, type: 'achievement'});
+      return {...quoted, state: reborn};
+    }
+    return quoted;
+  }
+
+  return {data, normalize, tick, bonuses, quote, act};
+})();
+const Game = (() => {
+  'use strict';
+
+  const SAVE_KEY = 'antCivilizationV1';
+  const VERSION = 1;
+  const LIMIT = 1e12;
+  const OFFLINE_LIMIT = 8 * 60 * 60;
+  const populationIds = {worker: 'workers', builder: 'builders', soldier: 'soldiers', scout: 'scouts', elite: 'elites'};
+  const resourceIds = ['food', 'water', 'protein', 'soil', 'resin', 'science'];
+  const jobIds = ['gather', 'water', 'dig', 'nurse', 'study'];
+  const resources = {
+    food: {name: 'Food', desc: 'Feeds the colony and its developing brood.'},
+    water: {name: 'Water', desc: 'Keeps ants and nurseries hydrated.'},
+    protein: {name: 'Protein', desc: 'Nourishes specialized castes, especially soldiers.'},
+    soil: {name: 'Soil', desc: 'Material for tunnels and chambers.'},
+    resin: {name: 'Resin', desc: 'Strengthens chambers and enables advanced construction.'},
+    science: {name: 'Knowledge', desc: 'Pays for research and advanced operations.'},
+  };
+  const jobs = {
+    gather: {name: 'Forage', desc: 'Collects food, protein, and resin where it is present.'},
+    water: {name: 'Haul water', desc: 'Carries water from the surface, even in a small founding colony.'},
+    dig: {name: 'Excavate', desc: 'Collects soil from the tunnels and supports building projects.'},
+    nurse: {name: 'Nurse brood', desc: 'Accelerates the egg, larva, and pupa stages.'},
+    study: {name: 'Research', desc: 'Produces knowledge in the laboratory.', chamber: 'lab'},
+  };
+  const brood = {
+    worker: {name: 'Worker', desc: 'Forages, collects water, digs, nurses brood, or researches.', cost: {food: 5, water: 2}, duration: 12},
+    builder: {name: 'Builder', desc: 'Produces soil and speeds up construction of chambers and tunnels.', cost: {food: 8, water: 3, protein: 1}, duration: 22, chamber: 'workshop'},
+    soldier: {name: 'Soldier', desc: 'Defends the colony and secures expansions.', cost: {food: 13, water: 4, protein: 3}, duration: 30, chamber: 'barracks'},
+    scout: {name: 'Scout', desc: 'Finds supplies and shortens deep expeditions.', cost: {food: 13, water: 5, protein: 2}, duration: 32, requires: 'recon'},
+    elite: {name: 'Elite guard', desc: 'An improved defensive caste with exceptional colony defense.', cost: {food: 24, water: 8, protein: 8, resin: 5}, duration: 52, chamber: 'barracks', requires: 'genetics'},
+  };
+  const chambers = {
+    queen: {name: 'Queen Chamber', desc: 'Upgrades increase colony space and the strength of the founding chamber.', cost: {food: 16, soil: 21}, duration: 30, upgradeOnly: true},
+    nursery: {name: 'Nursery', desc: 'Adds population capacity and space for simultaneous broods.', cost: {food: 8, soil: 12}, duration: 22},
+    pantry: {name: 'Pantry', desc: 'Stores more food, water, protein, and building materials.', cost: {soil: 15}, duration: 21},
+    workshop: {name: 'Workshop', desc: 'Improves soil yield and construction times. Unlocks builders.', cost: {food: 7, soil: 22}, duration: 27},
+    farm: {name: 'Fungus Farm', desc: 'Produces a steady supply of food and protein.', cost: {food: 19, soil: 27}, duration: 32, requires: 'fungi'},
+    lab: {name: 'Laboratory', desc: 'Unlocks the research job and produces knowledge.', cost: {food: 12, soil: 24}, duration: 31, requires: 'observation'},
+    barracks: {name: 'Barracks', desc: 'Unlocks soldiers and contributes to colony defense.', cost: {food: 22, soil: 31, resin: 6}, duration: 40, requires: 'guarding'},
+    resin: {name: 'Resin Works', desc: 'Produces resin and expands resin storage.', cost: {food: 18, soil: 35, resin: 8}, duration: 41, requires: 'resins'},
+    vault: {name: 'Deep Vault', desc: 'Expands every resource store and adds significant population space.', cost: {food: 28, soil: 60, resin: 23}, duration: 56, requires: 'architecture'},
+    guard: {name: 'Guard Post', desc: 'Strengthens defenses and shields stores from raids.', cost: {soil: 39, resin: 14}, duration: 49, requires: 'fortification'},
+  };
+  const research = {
+    trails: {name: 'Pheromone Trails', desc: 'Boosts all foragers. Adds selectable pheromone trails and unlocks the meadow.', cost: {food: 8, soil: 8}, duration: 22},
+    observation: {name: 'Observation', desc: 'Unlocks the laboratory.', cost: {food: 9, soil: 13}, duration: 24},
+    fungi: {name: 'Fungiculture', desc: 'Unlocks fungus farms.', cost: {food: 15, soil: 14, science: 12}, duration: 40, requires: 'observation'},
+    cultivation: {name: 'Fungal Cultures', desc: 'Fungus farms produce 60% more food.', cost: {food: 30, science: 50}, duration: 62, requires: 'fungi'},
+    excavation: {name: 'Tunnel Engineering', desc: 'Improves excavation yields and opens the Root Maze.', cost: {soil: 28, science: 17}, duration: 40, requires: 'observation'},
+    guarding: {name: 'Caste Formation', desc: 'Unlocks barracks and improves defense.', cost: {food: 20, soil: 18, science: 18}, duration: 45, requires: 'observation'},
+    recon: {name: 'Surface Reconnaissance', desc: 'Unlocks scouts that locate caches and speed up expeditions.', cost: {food: 19, water: 10, science: 24}, duration: 43, requires: 'trails'},
+    resins: {name: 'Resin Refinement', desc: 'Unlocks resin works and increases resin collection.', cost: {soil: 24, resin: 8, science: 26}, duration: 51, requires: 'trails'},
+    fortification: {name: 'Fortification', desc: 'Unlocks guard posts and reinforces colony defenses.', cost: {soil: 35, resin: 14, science: 40}, duration: 60, requires: 'guarding'},
+    genetics: {name: 'Genetic Selection', desc: 'Unlocks elite guards and improves the nutrition capacity of fungus farms.', cost: {food: 40, protein: 17, science: 46}, duration: 72, requires: 'guarding'},
+    incubation: {name: 'Brood Climate', desc: 'Accelerates incubation and increases colony capacity.', cost: {food: 36, resin: 10, science: 42}, duration: 63, requires: 'fungi'},
+    organization: {name: 'Division of Labor', desc: 'Unlocks automatic worker assignments.', cost: {food: 20, soil: 22, science: 24}, duration: 46, requires: 'trails'},
+    caretakers: {name: 'Brood Rhythm', desc: 'Unlocks automated worker breeding.', cost: {food: 27, science: 35}, duration: 57, requires: 'organization'},
+    maintenance: {name: 'Maintenance', desc: 'Unlocks automatic repairs.', cost: {soil: 30, resin: 12, science: 35}, duration: 53, requires: 'organization'},
+    architecture: {name: 'Deep Architecture', desc: 'Unlocks deep vaults and opens the Stone Rift.', cost: {soil: 48, resin: 25, science: 65}, duration: 78, requires: 'excavation'},
+    scouting: {name: 'Long-range Scouting', desc: 'Opens the Basalt Frontier and expeditions into deeper tunnels.', cost: {food: 55, soil: 48, resin: 24, science: 90}, duration: 105, requires: 'architecture'},
+    logistics: {name: 'Colony Logistics', desc: 'Improves gathering, construction, and research speed. Extends offline progress to 12 hours.', cost: {food: 76, soil: 85, resin: 45, science: 142}, duration: 135, requires: 'scouting'},
+  };
+  const zones = {
+    nest: {name: 'Founding Nest', desc: 'The first chamber and the surface directly above it.', cost: {}, food: 1, water: 1, soil: 1, resin: 0, biome: 'Woodland floor'},
+    meadow: {name: 'Dewgrass Meadow', desc: 'More food and water, and the first deposits of resin.', cost: {food: 25, soil: 26}, requires: 'trails', workers: 4, food: 1.4, water: 1.5, soil: 1, resin: .045, biome: 'Grassland'},
+    roots: {name: 'Root Maze', desc: 'Loose soil under deep roots and dependable resin sources.', cost: {food: 45, soil: 52, resin: 8}, requires: 'excavation', workers: 9, food: 1.15, water: 1.2, soil: 1.55, resin: .08, biome: 'Temperate forest'},
+    hollow: {name: 'Amber Hollow', desc: 'A resin-rich basin controlled by rival ants.', cost: {food: 66, soil: 75, resin: 19}, requires: 'guarding', workers: 14, power: 12, food: 1.55, water: 1.3, soil: 1.4, resin: .14, biome: 'Sapwood grove'},
+    deep: {name: 'Stone Rift', desc: 'Deep rocky tunnels yield abundant soil and mineral-rich seepage.', cost: {food: 100, soil: 118, resin: 42, science: 48}, requires: 'architecture', workers: 25, power: 24, food: 1.65, water: 1.8, soil: 1.95, resin: .2, biome: 'Limestone caves'},
+    abyss: {name: 'Basalt Frontier', desc: 'A staging ground for increasingly deep expeditions.', cost: {food: 165, soil: 175, resin: 78, science: 110}, requires: 'scouting', workers: 42, power: 45, food: 1.95, water: 1.65, soil: 2.2, resin: .27, biome: 'Volcanic fault'},
+  };
+  const automation = {
+    jobs: {name: 'Auto-assign workers', desc: 'Assigns idle workers to the jobs the colony needs most.', requires: 'organization'},
+    brood: {name: 'Auto-breed workers', desc: 'Raises workers when there is room and surplus food and water.', requires: 'caretakers'},
+    repair: {name: 'Automatic repairs', desc: 'Repairs serious damage when the colony can spare materials.', requires: 'maintenance'},
+  };
+  const pheromones = {
+    forage: {name: 'Forage trail', desc: 'Foragers bring back 25% more food and protein.'},
+    dig: {name: 'Excavation trail', desc: 'Workers and builders bring back 30% more soil.'},
+    brood: {name: 'Brood trail', desc: 'Nurses accelerate development by an additional 25%.'},
+    guard: {name: 'Alarm trail', desc: 'Soldiers mobilize faster, improving defense by 20%.'},
+  };
+  const data = Object.freeze({resources, jobs, brood, chambers, research, zones, automation, pheromones, ...(typeof ColonyGoals === 'undefined' ? {} : ColonyGoals.data)});
+  const zoneIds = Object.keys(zones);
+
+  const isObject = value => Boolean(value && typeof value === 'object' && !Array.isArray(value));
+  const has = (obj, key) => Object.hasOwn(obj, key);
+  const safe = (value, max = LIMIT) => Number.isFinite(value) ? Math.min(max, Math.max(0, value)) : 0;
+  const integer = (value, max) => Math.floor(safe(value, max));
+  const zeroes = ids => Object.fromEntries(ids.map(id => [id, 0]));
+  const round = value => Math.round(value * 10) / 10;
+  const slotsFor = state => 6 + 3 * (state.territory.unlocked.length - 1) + Math.floor(state.territory.depth / 3);
+  const tally = (state, type) => state.chambers.reduce((count, room) => count + (room.type === type ? room.level : 0), 0);
+  const levelsOf = type => tally(s, type);
+  const randomSeed = () => Math.floor(Math.random() * 0x100000000) >>> 0;
+  const networkSeed = {queen:{x:825,y:341},surface:{x:825,y:190}};
+  const firstRoom = () => ({id: 1, type: 'queen', slot: 0, level: 1, node: 'queen'});
+
+  function fresh() {
+    const state = {
+      version: VERSION, seed: randomSeed(), savedAt: Date.now(), time: 0, nextId: 2,
+      resources: {food: 14, water: 7, protein: 0, soil: 0, resin: 0, science: 0},
+      population: zeroes(Object.values(populationIds)), jobs: zeroes(jobIds),
+      chambers: [firstRoom()], brood: [], building: [], researched: {}, researchQueue: null,
+      territory: {active: 'nest', unlocked: ['nest'], depth: 0}, expedition: null,
+      defense: {integrity: 100, raidAt: 0, threat: 0, wins: 0, losses: 0},
+      automation: {jobs: false, brood: false, repair: false}, pheromone: 'none', settings: {},
+      network: typeof Network === 'undefined' ? null : Network.seed(networkSeed),
+      events: [{time: 0, text: 'The queen has found shelter. Start your colony by laying the first egg.', type: 'start'}],
+      stats: {hatched: 0, built: 0, researched: 0, raids: 0, explored: 0, lost: 0},
+      nextEvent: 95, scarcity: 0, offline: null,
+    };
+    if (typeof ColonyGoals !== 'undefined') ColonyGoals.normalize(state, {});
+    return state;
+  }
+
+  function restore(raw) {
+    if (!isObject(raw) || raw.version !== VERSION || !isObject(raw.resources) || !isObject(raw.population)) return null;
+    const state = fresh();
+    state.seed = integer(raw.seed, 0xffffffff);
+    state.time = safe(raw.time);
+    state.savedAt = safe(raw.savedAt, Number.MAX_SAFE_INTEGER);
+    state.nextEvent = Math.max(state.time, safe(raw.nextEvent) || state.time + 95);
+    state.scarcity = safe(raw.scarcity, 60);
+    for (const id of resourceIds) state.resources[id] = safe(raw.resources[id]);
+    for (const id of Object.values(populationIds)) state.population[id] = integer(raw.population[id], 1e9);
+    const unlocked = new Set(Array.isArray(raw.territory?.unlocked) ? raw.territory.unlocked : []);
+    state.territory.unlocked = zoneIds.filter((id, i) => i === 0 || zoneIds.slice(1, i + 1).every(zone => unlocked.has(zone)));
+    state.territory.depth = integer(raw.territory?.depth, 1e7);
+    if (state.territory.unlocked.includes(raw.territory?.active)) state.territory.active = raw.territory.active;
+    if (typeof Network !== 'undefined') state.network = Network.restore(raw.network, networkSeed);
+    const validNode = id => typeof id === 'string' && state.network?.nodes.some(node => node.id === id);
+    const roomIds = new Set([1]), usedSlots = new Set([0]);
+    for (const room of Array.isArray(raw.chambers) ? raw.chambers : []) {
+      if (!isObject(room) || !has(chambers, room.type)) continue;
+      if (room.type === 'queen') {
+        state.chambers[0].level = Math.max(1, integer(room.level, 1e6));
+        continue;
+      }
+      if (!Number.isInteger(room.slot) || room.slot < 1 || room.slot >= slotsFor(state) || usedSlots.has(room.slot)) continue;
+      const id = integer(room.id);
+      if (!id || roomIds.has(id)) continue;
+      roomIds.add(id);
+      usedSlots.add(room.slot);
+      state.chambers.push({id, type: room.type, slot: room.slot, level: Math.max(1, integer(room.level, 1e6)), ...(validNode(room.node) ? {node:room.node} : {})});
+    }
+    let free = state.population.workers;
+    for (const id of jobIds) {
+      const amount = jobs[id].chamber && !tally(state, jobs[id].chamber) ? 0 : integer(raw.jobs?.[id], free);
+      state.jobs[id] = amount;
+      free -= amount;
+    }
+    for (const id of Object.keys(research)) if (raw.researched?.[id] === true) state.researched[id] = true;
+    if (state.researched.trails && has(pheromones, raw.pheromone)) state.pheromone = raw.pheromone;
+    for (const id of Object.keys(automation)) state.automation[id] = Boolean(state.researched[automation[id].requires] && raw.automation?.[id] === true);
+    for (const id of Object.keys(state.stats)) state.stats[id] = integer(raw.stats?.[id]);
+    state.defense.integrity = raw.defense?.integrity == null ? 100 : safe(raw.defense.integrity, 100);
+    for (const id of ['raidAt', 'threat', 'wins', 'losses']) state.defense[id] = safe(raw.defense?.[id]);
+    if (isObject(raw.settings)) state.settings = Object.fromEntries(Object.entries(raw.settings).filter(([id, value]) => /^[a-z][a-zA-Z0-9]{0,30}$/.test(id) && typeof value === 'boolean'));
+    if ([1, 2, 3].includes(raw.settings?.speed)) state.settings.speed = raw.settings.speed;
+    if (Array.isArray(raw.events)) {
+      state.events = raw.events.filter(entry => isObject(entry) && typeof entry.text === 'string').slice(0, 60).map(entry => ({
+        time: safe(entry.time), text: entry.text.slice(0, 260), type: typeof entry.type === 'string' ? entry.type.slice(0, 18) : 'info',
+      }));
+    }
+
+    const costOf = input => Object.fromEntries(resourceIds.filter(id => Number.isFinite(input?.[id]) && input[id] > 0).map(id => [id, safe(input[id])]));
+    const queueEntry = entry => ({
+      duration: Math.max(1, safe(entry.duration, 86400)), progress: safe(entry.progress, safe(entry.duration, 86400)), cost: costOf(entry.cost),
+    });
+    const queueIds = new Set(roomIds);
+    for (const item of (Array.isArray(raw.brood) ? raw.brood : []).slice(0, 300)) {
+      if (!isObject(item) || !has(brood, item.kind)) continue;
+      const id = integer(item.id);
+      if (!id || queueIds.has(id)) continue;
+      queueIds.add(id);
+      state.brood.push({id, kind: item.kind, ...queueEntry(item), phase: phaseOf(safe(item.progress), safe(item.duration))});
+    }
+    const buildingSlots = new Set();
+    for (const item of (Array.isArray(raw.building) ? raw.building : []).slice(0, 12)) {
+      if (!isObject(item) || !has(chambers, item.type) || !Number.isInteger(item.slot) || item.slot < 0 || item.slot >= slotsFor(state) || buildingSlots.has(item.slot)) continue;
+      const id = integer(item.id);
+      const existing = state.chambers.find(room => room.slot === item.slot);
+      if (!id || (existing ? existing.id !== id || existing.type !== item.type || item.level !== existing.level + 1 : queueIds.has(id) || item.level !== 1 || item.type === 'queen')) continue;
+      buildingSlots.add(item.slot);
+      queueIds.add(id);
+      state.building.push({id, type: item.type, slot: item.slot, level: item.level, ...queueEntry(item), ...(validNode(item.node) ? {node:item.node} : {})});
+    }
+    if (isObject(raw.researchQueue) && has(research, raw.researchQueue.id) && !state.researched[raw.researchQueue.id]) {
+      state.researchQueue = {id: raw.researchQueue.id, ...queueEntry(raw.researchQueue)};
+    }
+    if (isObject(raw.expedition) && state.researched.scouting && raw.expedition.id === state.territory.depth + 1) {
+      state.expedition = {id: raw.expedition.id, power: safe(raw.expedition.power), ...queueEntry(raw.expedition)};
+    }
+    state.nextId = Math.max(2, integer(raw.nextId), ...queueIds) + (queueIds.has(integer(raw.nextId)) ? 1 : 0);
+    while (queueIds.has(state.nextId)) state.nextId++;
+    if (typeof ColonyGoals !== 'undefined') ColonyGoals.normalize(state, raw);
+    return state;
+  }
+
+  const phaseOf = (progress, duration) => progress < duration * .29 ? 'egg' : progress < duration * .69 ? 'larva' : 'pupa';
+  let s = fresh();
+  const learned = id => s.researched[id] === true;
+  const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+  const nextId = () => s.nextId++;
+  const levelCounts = () => {
+    const counts = zeroes(Object.keys(chambers));
+    for (const room of s.chambers) counts[room.type] += room.level;
+    return counts;
+  };
+  function record(text, type = 'info') {
+    s.events.unshift({time: Math.floor(s.time), text, type});
+    if (s.events.length > 60) s.events.length = 60;
+  }
+  function rand() {
+    s.seed = (Math.imul(s.seed, 1664525) + 1013904223) >>> 0;
+    return s.seed / 0x100000000;
+  }
+  const freeWorkers = () => Math.max(0, s.population.workers - jobIds.reduce((total, id) => total + s.jobs[id], 0));
+
+  function view() {
+    const levels = levelCounts();
+    const {workers, builders, soldiers, scouts, elites} = s.population;
+    const zonesOwned = s.territory.unlocked.length - 1;
+    const depth = s.territory.depth;
+    const zone = zones[s.territory.active];
+    const {gather, water, dig, nurse, study} = s.jobs;
+    const queenBonus = Math.max(0, levels.queen - 1);
+    const bonus = typeof ColonyGoals === 'undefined' ? {} : ColonyGoals.bonuses(s);
+    const logistics = (learned('logistics') ? 1.25 : 1) * (1 + (bonus.production || 0));
+    const trailBonus = (learned('trails') ? 1.26 : 1) * (s.pheromone === 'forage' ? 1.25 : 1);
+    const damaged = .65 + .35 * s.defense.integrity / 100;
+    const upkeep = (workers + builders) * .031 + (soldiers + scouts) * .081 + elites * .145;
+    const waterUse = (workers + builders) * .017 + (soldiers + scouts) * .037 + elites * .068 + levels.farm * .022;
+    const emergencyFood = population() < 2 && s.resources.food < 5 ? .27 : 0;
+    const emergencyWater = population() < 2 && s.resources.water < 2 ? .16 : 0;
+    const caps = {
+      food: 52 + levels.pantry * 46 + levels.vault * 110 + queenBonus * 9,
+      water: 35 + levels.pantry * 39 + levels.vault * 98,
+      protein: 21 + levels.pantry * 25 + levels.vault * 76,
+      soil: 44 + levels.pantry * 37 + levels.vault * 120 + queenBonus * 9,
+      resin: 25 + levels.pantry * 16 + levels.resin * 31 + levels.vault * 76,
+      science: 60 + levels.lab * 36 + levels.vault * 100 + queenBonus * 15,
+    };
+    const rates = {
+      food: (gather * .42 * zone.food * trailBonus + levels.farm * .36 * (learned('cultivation') ? 1.6 : 1) + scouts * .045) * logistics * damaged + emergencyFood - upkeep,
+      water: (water * .42 * zone.water + scouts * .02) * logistics * damaged + emergencyWater - waterUse,
+      protein: (gather * .047 * zone.food * trailBonus + levels.farm * (learned('genetics') ? .15 : .095) + scouts * .035) * logistics * damaged,
+      soil: (dig * .30 + builders * .15) * zone.soil * (learned('excavation') ? 1.36 : 1) * (1 + levels.workshop * .15) * (s.pheromone === 'dig' ? 1.3 : 1) * logistics * damaged,
+      resin: (gather * zone.resin * (learned('resins') ? 1.4 : 1) + levels.resin * .17) * logistics * damaged,
+      science: (study * .22 * (1 + .15 * levels.lab) + levels.lab * .08) * logistics * damaged,
+    };
+    for (const id of resourceIds) rates[id] += bonus[id] || 0;
+    const power = round((soldiers * 6 + elites * 16 + scouts * 1.1 + levels.barracks * 3 + levels.guard * 7 + (workers + builders) * .33 + queenBonus)
+      * (learned('fortification') ? 1.32 : learned('guarding') ? 1.12 : 1) * (s.pheromone === 'guard' ? 1.2 : 1) * (1 + (bonus.power || 0)) * damaged);
+    return {
+      caps, rates, slots: slotsFor(s), levels, zone, depth, power,
+      threat: s.defense.threat, freeWorkers: freeWorkers(), upkeep, waterUse,
+      maxPopulation: 8 + queenBonus * 4 + levels.nursery * 8 + levels.vault * 13 + zonesOwned * 5 + depth * 2 + (learned('incubation') ? 8 : 0),
+      broodLimit: Math.min(300, 2 + levels.nursery * 2 + Math.floor(queenBonus / 2)),
+      buildLimit: Math.min(10, 1 + Math.floor(levels.workshop / 2) + Math.floor(builders / 3) + (learned('architecture') ? 1 : 0)),
+      broodSpeed: (1 + .24 * nurse + .08 * levels.nursery) * (learned('incubation') ? 1.38 : 1) * (s.pheromone === 'brood' ? 1.25 : 1),
+      buildSpeed: (1 + .12 * levels.workshop + .012 * dig + .13 * builders) * logistics,
+      researchSpeed: 1 + .08 * study + (learned('logistics') ? .25 : 0),
+      expeditionSpeed: 1 + Math.min(2.5, scouts * .22),
+      offlineLimit: offlineLimit(),
+    };
+  }
+
+  const result = (ok, reason = '', fields = {}) => ({ok, reason, cost: {}, duration: 0, ...fields});
+  function funded(cost, duration = 0, fields = {}, blocker = '') {
+    const required = resourceIds.find(id => (cost[id] || 0) > s.resources[id] + 1e-8);
+    const reason = blocker || (required ? `Not enough ${resources[required].name.toLowerCase()}.` : '');
+    return result(!reason, reason, {cost, duration, ...fields});
+  }
+  const requires = id => id && !learned(id) ? `Requires research: ${research[id].name}.` : '';
+  const chamberRequired = type => type && !levelsOf(type) ? `Requires ${chambers[type].name}.` : '';
+  const scaledCost = (cost, multiplier) => Object.fromEntries(Object.entries(cost).map(([id, amount]) => [id, Math.min(LIMIT, Math.ceil(amount * multiplier))]));
+  const population = () => Object.values(s.population).reduce((total, count) => total + count, 0);
+  const isBusy = slot => s.building.some(item => item.slot === slot);
+  const isOccupied = slot => isBusy(slot) || s.chambers.some(room => room.slot === slot);
+  const firstFreeSlot = size => Array.from({length: Math.min(size, s.chambers.length + s.building.length + 1)}, (_, i) => i).find(i => !isOccupied(i));
+
+  function quote(action, id, extra, y) {
+    const metrics = view();
+    switch (action) {
+      case 'brood': {
+        if (!has(brood, id)) break;
+        const item = brood[id];
+        const block = requires(item.requires) || chamberRequired(item.chamber) || (s.brood.length >= metrics.broodLimit ? 'The brood queue is full.' : '')
+          || (population() + s.brood.length >= metrics.maxPopulation ? 'The nest is at population capacity.' : '');
+        return funded(item.cost, item.duration, {kind: id}, block);
+      }
+      case 'job': {
+        if (!has(jobs, id) || !Number.isFinite(extra) || !Math.trunc(extra)) break;
+        const amount = Math.sign(extra) * Math.min(Math.abs(Math.trunc(extra)), extra > 0 ? metrics.freeWorkers : s.jobs[id]);
+        const block = chamberRequired(jobs[id].chamber);
+        return result(Boolean(amount && !block), block || (!amount ? (extra > 0 ? 'No idle workers.' : 'No workers assigned to this job.') : ''), {amount});
+      }
+      case 'build': {
+        if (!has(chambers, id)) break;
+        const item = chambers[id];
+        const slot = extra == null ? firstFreeSlot(metrics.slots) : Number(extra);
+        const block = (item.upgradeOnly ? 'The colony already has a queen chamber.' : '') || requires(item.requires)
+          || (s.building.length >= metrics.buildLimit ? 'All construction queues are busy.' : '')
+          || (!Number.isInteger(slot) || slot <= 0 || slot >= metrics.slots || isOccupied(slot) ? 'Select an empty building plot.' : '');
+        return funded(item.cost, item.duration, {slot, type: id, level: 1}, block);
+      }
+      case 'place': {
+        if (!s.network || !has(chambers, id)) break;
+        const node = s.network.nodes.find(item => item.id === extra);
+        const plan = quote('build', id);
+        if (!node || node.id === 'surface' || s.chambers.some(room=>room.node===extra) || s.building.some(room=>room.node===extra)) {
+          return result(false, 'Select an unoccupied underground tunnel junction.', {cost:plan.cost,duration:plan.duration});
+        }
+        if (!Network.route(s.network, 'queen', node.id)) return result(false, 'The chamber needs a path to the queen.');
+        return {...plan,node:node.id};
+      }
+      case 'tunnel': {
+        if (!s.network) break;
+        const maxY = metrics.slots > 21 ? Math.min(249900, 1325 + Math.floor((metrics.slots - 22) / 5) * 153) : 1190;
+        const plan = Network.quote(s.network,id,extra,y,{maxY});
+        if (!plan.ok) return plan;
+        const {ok, reason, duration, cost, ...details} = plan;
+        return funded(cost, 0, details);
+      }
+      case 'pheromone': {
+        if (id !== 'none' && !has(pheromones,id)) break;
+        const reason = requires('trails');
+        return result(!reason, reason, {id});
+      }
+      case 'upgrade': {
+        const room = s.chambers.find(item => item.id === Number(id));
+        if (!room) break;
+        const item = chambers[room.type];
+        const cost = scaledCost(item.cost, 1.26 ** Math.min(80, room.level - 1) * (room.type === 'queen' ? 1 : 1.35));
+        const block = (isBusy(room.slot) ? 'This chamber is already being upgraded.' : '')
+          || (s.building.length >= metrics.buildLimit ? 'All construction queues are busy.' : '');
+        return funded(cost, Math.min(86400, item.duration * (1 + room.level * .27)), {id: room.id, slot: room.slot, type: room.type, level: room.level + 1, ...(room.node ? {node:room.node} : {})}, block);
+      }
+      case 'research': {
+        if (!has(research, id)) break;
+        const item = research[id];
+        const block = (learned(id) ? 'Already researched.' : '') || (s.researchQueue ? 'A research project is already underway.' : '') || requires(item.requires)
+          || (item.cost.science ? chamberRequired('lab') : '');
+        return funded(item.cost, item.duration, {id}, block);
+      }
+      case 'expand': {
+        if (!has(zones, id)) break;
+        const item = zones[id];
+        const block = (s.territory.unlocked.includes(id) ? 'The colony already controls this region.' : '')
+          || (!s.territory.unlocked.includes(zoneIds[zoneIds.indexOf(id) - 1]) ? 'Secure the preceding region first.' : '')
+          || requires(item.requires) || (s.population.workers < (item.workers || 0) ? `Requires ${item.workers} workers.` : '')
+          || (metrics.power < (item.power || 0) ? `Requires ${item.power} defense power.` : '');
+        return funded(item.cost, 0, {id}, block);
+      }
+      case 'zone':
+        if (has(zones, id)) {
+          const unlocked = s.territory.unlocked.includes(id);
+          return result(unlocked, unlocked ? '' : 'This region is still locked.', {id});
+        }
+        break;
+      case 'explore': {
+        const depth = s.territory.depth + 1;
+        const difficulty = 36 + 3 * depth + Math.sqrt(depth) * 8;
+        const scale = 1 + Math.sqrt(depth) * .32;
+        const cost = scaledCost({food: 36, soil: 20, resin: 12, science: 15}, scale);
+        const block = requires('scouting') || (!s.territory.unlocked.includes('abyss') ? 'Requires the Basalt Frontier.' : '')
+          || (s.expedition ? 'An expedition is already underway.' : '')
+          || (!s.population.scouts ? 'Requires at least one scout.' : '')
+          || (metrics.power < difficulty ? `Requires ${Math.ceil(difficulty)} defense power.` : '');
+        return funded(cost, 95 + depth * 9, {id: depth, power: difficulty}, block);
+      }
+      case 'automation': {
+        if (!has(automation, id)) break;
+        const reason = requires(automation[id].requires);
+        return result(!reason, reason, {id});
+      }
+      case 'repair': {
+        const damage = 100 - s.defense.integrity;
+        const blocker = damage < 1 ? 'The nest is undamaged.' : '';
+        return funded({soil: Math.max(1, Math.ceil(damage * .37)), resin: Math.max(1, Math.ceil(damage * .10))}, 0, {}, blocker);
+      }
+      case 'defend': {
+        const seconds = s.defense.raidAt - s.time;
+        const cost = {food: 4 + Math.ceil(s.population.soldiers / 5)};
+        const block = !s.defense.raidAt || seconds > 30 ? 'No raid within counterattack range.'
+          : metrics.power * 1.25 < s.defense.threat ? 'Defense is too weak to counterattack.' : '';
+        return funded(cost, 0, {}, block);
+      }
+      case 'cancel': {
+        const queue = id === 'brood' || id === 'building' ? s[id] : id === 'research' ? [s.researchQueue] : id === 'expedition' ? [s.expedition] : [];
+        const item = queue.find(entry => entry && (extra == null || String(entry.id) === String(extra)));
+        return result(Boolean(item), item ? '' : 'No matching order.', {item, queue: id});
+      }
+    }
+    return (typeof ColonyGoals !== 'undefined' && ColonyGoals.quote(s,metrics,action,id,extra)) || result(false, 'This action is unavailable.');
+  }
+
+  function debit(cost) {
+    for (const [id, amount] of Object.entries(cost)) s.resources[id] = Math.max(0, s.resources[id] - amount);
+  }
+  function credit(resources, caps = view().caps) {
+    for (const [id, amount] of Object.entries(resources)) s.resources[id] = Math.min(caps[id], s.resources[id] + amount);
+  }
+  function change(action, id, extra, y, quiet = false) {
+    const plan = quote(action, id, extra, y);
+    if (!plan.ok) return plan;
+    debit(plan.cost);
+    switch (action) {
+      case 'brood':
+        s.brood.push({id: nextId(), kind: id, progress: 0, phase: 'egg', duration: plan.duration, cost: plan.cost});
+        break;
+      case 'job':
+        s.jobs[id] += plan.amount;
+        break;
+      case 'build':
+      case 'place':
+      case 'upgrade':
+        s.building.push({id: plan.id || nextId(), type: plan.type, slot: plan.slot, level: plan.level, node: plan.node, progress: 0, duration: plan.duration, cost: plan.cost});
+        break;
+      case 'research':
+        s.researchQueue = {id, progress: 0, duration: plan.duration, cost: plan.cost};
+        break;
+      case 'tunnel': {
+        const node = Network.apply(s.network, id, plan);
+        if (!node) {
+          credit(plan.cost);
+          return result(false, 'The tunnel could not be connected.');
+        }
+        plan.node = node.id;
+        record('A new tunnel is connected to the nest.', 'build');
+        break;
+      }
+      case 'expand':
+        s.territory.unlocked.push(id);
+        s.territory.active = id;
+        record(`Territory secured: ${zones[id].name}. Three new chamber plots are available.`, 'territory');
+        break;
+      case 'zone':
+        s.territory.active = id;
+        break;
+      case 'explore':
+        s.expedition = {id: plan.id, power: plan.power, progress: 0, duration: plan.duration, cost: plan.cost};
+        record(`Scouts departed for Depth ${plan.id}.`, 'territory');
+        break;
+      case 'automation':
+        s.automation[id] = !s.automation[id];
+        if (s.automation[id] && id === 'jobs') assignIdle();
+        break;
+      case 'pheromone':
+        s.pheromone = id;
+        break;
+      case 'repair':
+        s.defense.integrity = 100;
+        record('The nest is fully repaired.', 'defense');
+        break;
+      case 'defend':
+        resolveRaid(view(), true, false);
+        break;
+      case 'cancel': {
+        const {item, queue} = plan;
+        if (queue === 'brood' || queue === 'building') s[queue] = s[queue].filter(entry => entry !== item);
+        else if (queue === 'research') s.researchQueue = null;
+        else if (queue === 'expedition') s.expedition = null;
+        credit(Object.fromEntries(Object.entries(item.cost || {}).map(([key, amount]) => [key, amount * .5])));
+        break;
+      }
+      default: {
+        if (typeof ColonyGoals === 'undefined') return result(false, 'This action is unavailable.');
+        const update = ColonyGoals.act(s, view(), action, id, extra, plan, record, fresh);
+        if (!update.ok) {
+          credit(plan.cost);
+          return update;
+        }
+        if (update.state) s = update.state;
+        if (!quiet) save();
+        return update;
+      }
+    }
+    if (!quiet) save();
+    return plan;
+  }
+
+  function assignIdle() {
+    let idle = freeWorkers();
+    const workers = s.population.workers;
+    const targets = [
+      ['gather', Math.max(1, Math.ceil(workers * .36))],
+      ['water', Math.max(1, Math.ceil(workers * .14))],
+      ['dig', Math.ceil(workers * .24)],
+      ['nurse', s.brood.length ? Math.ceil(workers * .1) : 0],
+      ['study', levelsOf('lab') ? Math.ceil(workers * .16) : 0],
+    ];
+    for (const [id, target] of targets) {
+      const count = Math.min(idle, Math.max(0, target - s.jobs[id]));
+      s.jobs[id] += count;
+      idle -= count;
+    }
+    s.jobs.gather += idle;
+  }
+
+  function lostAnt() {
+    for (const type of ['workers','builders','scouts','soldiers','elites']) {
+      if (!s.population[type]) continue;
+      const idle = freeWorkers();
+      s.population[type]--;
+      s.stats.lost++;
+      if (type !== 'workers' || idle) return;
+      const busiest = jobIds.reduce((first, second) => s.jobs[first] >= s.jobs[second] ? first : second);
+      s.jobs[busiest] = Math.max(0, s.jobs[busiest] - 1);
+      return;
+    }
+  }
+
+  function completeQueues(dt, metrics) {
+    for (const item of s.brood) {
+      const hungry = s.resources.food <= 0 || s.resources.water <= 0;
+      let rate = metrics.broodSpeed;
+      if (hungry) rate *= .4;
+      item.progress = Math.min(item.duration, item.progress + dt * rate);
+      item.phase = phaseOf(item.progress, item.duration);
+    }
+    while (s.brood.some(item => item.progress + 1e-8 >= item.duration)) {
+      const index = s.brood.findIndex(item => item.progress + 1e-8 >= item.duration);
+      const [item] = s.brood.splice(index, 1);
+      s.population[populationIds[item.kind]]++;
+      s.stats.hatched++;
+      if (!s.automation.brood || item.kind !== 'worker' || s.stats.hatched === 1) record(`${brood[item.kind].name} joined the colony.`, 'brood');
+    }
+    for (const item of s.building) {
+      item.progress = Math.min(item.duration, item.progress + dt * metrics.buildSpeed);
+    }
+    while (s.building.some(item => item.progress + 1e-8 >= item.duration)) {
+      const index = s.building.findIndex(item => item.progress + 1e-8 >= item.duration);
+      const [item] = s.building.splice(index, 1);
+      const previous = s.chambers.find(room => room.id === item.id);
+      if (previous) previous.level = item.level;
+      else s.chambers.push({id: item.id, type: item.type, slot: item.slot, level: item.level, ...(item.node ? {node:item.node} : {})});
+      s.stats.built++;
+      record(`${chambers[item.type].name} ${previous ? `upgraded to level ${item.level}` : 'completed'}.`, 'build');
+    }
+    if (s.researchQueue) {
+      const item = s.researchQueue;
+      item.progress = Math.min(item.duration, item.progress + dt * metrics.researchSpeed);
+      if (item.progress + 1e-8 >= item.duration) {
+        s.researched[item.id] = true;
+        s.stats.researched++;
+        record(`Research complete: ${research[item.id].name}.`, 'research');
+        s.researchQueue = null;
+      }
+    }
+    if (s.expedition) {
+      const item = s.expedition;
+      item.progress = Math.min(item.duration, item.progress + dt * metrics.expeditionSpeed);
+      if (item.progress + 1e-8 >= item.duration) {
+        s.territory.depth = item.id;
+        s.expedition = null;
+        s.stats.explored++;
+        const haul = Math.sqrt(item.id) * (1 + Math.min(.25, s.population.scouts * .025));
+        credit({resin: 13 + 6 * haul, soil: 21 + 5 * haul, science: 16 + 8 * haul, protein: 9 + 3 * haul});
+        record(`Depth ${item.id} mapped. Scouts brought back resin, soil, protein, and knowledge.`, 'territory');
+      }
+    }
+  }
+
+  function raidScene(metrics, offline) {
+    if (!s.defense.raidAt && (s.territory.unlocked.length > 1 || population() >= 10) && s.time >= 100) {
+      const region = Math.max(0, s.territory.unlocked.length - 1);
+      const threat = 4 + Math.sqrt(population()) * 1.45 + region * 2.4 + s.territory.depth * .65 + rand() * 3;
+      s.defense.raidAt = s.time + 140 + rand() * 120;
+      s.defense.threat = round(threat);
+      if (!offline) record(region >= 3 ? 'A rival colony is massing near your tunnels.' : 'Scouts spotted hostile insects near the nest.', 'warning');
+    }
+    if (s.defense.raidAt && s.time >= s.defense.raidAt) resolveRaid(metrics, false, offline);
+  }
+
+  function resolveRaid(metrics, counterattack, offline) {
+    const power = metrics.power * (counterattack ? 1.25 : 1);
+    const won = power + 1e-8 >= s.defense.threat;
+    if (!won && offline) {
+      s.defense.raidAt = 0;
+      s.defense.threat = 0;
+      return;
+    }
+    s.stats.raids++;
+    if (won) {
+      s.defense.wins++;
+      const haul = Math.max(4, Math.floor(s.defense.threat * .6));
+      credit({food: haul, protein: haul / 2, resin: Math.max(1, haul / 4)}, metrics.caps);
+      record(counterattack ? 'Your guard intercepted the raiders and brought back supplies.' : 'The colony repelled the raid and recovered supplies.', 'defense');
+    } else {
+      s.defense.losses++;
+      const shortfall = Math.min(1, Math.max(.15, (s.defense.threat - power) / s.defense.threat));
+      s.defense.integrity = Math.max(20, s.defense.integrity - (12 + 24 * shortfall));
+      const protection = 1 / (1 + metrics.levels.guard * .35);
+      s.resources.food *= 1 - shortfall * .32 * protection;
+      s.resources.protein *= 1 - shortfall * .25 * protection;
+      s.resources.resin *= 1 - shortfall * .2 * protection;
+      if (population() >= 5 && shortfall > .45) lostAnt();
+      record('Raiders stole supplies and damaged the nest. Repairs can restore production.', 'warning');
+    }
+    s.defense.raidAt = 0;
+    s.defense.threat = 0;
+  }
+
+  function encounter(metrics) {
+    const type = Math.floor(rand() * 4);
+    const scoutBonus = 1 + Math.min(3, s.population.scouts) * .35;
+    if (type === 0) {
+      credit({food: (5 + s.jobs.gather * .5) * scoutBonus, protein: 2 * scoutBonus}, metrics.caps);
+      record('Foragers discovered a pocket of seeds and insect remains.', 'discovery');
+    } else if (type === 1) {
+      credit({water: (5 + s.jobs.water) * scoutBonus}, metrics.caps);
+      record('Water carriers collected a fresh patch of dew.', 'discovery');
+    } else if (type === 2) {
+      const supplies = s.territory.unlocked.length > 1 ? {soil: 4 * scoutBonus, resin: 4 * scoutBonus} : {soil: 4 * scoutBonus};
+      credit(supplies, metrics.caps);
+      record('Scouts uncovered a small cache in the surrounding soil.', 'discovery');
+    } else {
+      const supplies = metrics.levels.lab ? {science: 4 * scoutBonus, protein: 3 * scoutBonus} : {protein: 3 * scoutBonus, food: 3 * scoutBonus};
+      credit(supplies, metrics.caps);
+      record('An exploration party returned with new samples.', 'discovery');
+    }
+  }
+
+  function step(dt, offline) {
+    const metrics = view();
+    s.time += dt;
+    for (const key of resourceIds) s.resources[key] = clamp(s.resources[key] + metrics.rates[key] * dt, 0, metrics.caps[key]);
+    if (s.resources.food > 0 && s.resources.water > 0) s.scarcity = Math.max(0, s.scarcity - dt * 2);
+    else if (!offline && population() > 1) {
+      s.scarcity += dt;
+      if (s.scarcity >= 42) {
+        lostAnt();
+        s.scarcity = 0;
+        record('The colony lost an ant to a shortage of food or water.', 'warning');
+      }
+    }
+    completeQueues(dt, metrics);
+    if (s.time >= s.nextEvent) {
+      if (population() >= 1) encounter(metrics);
+      s.nextEvent = s.time + 80 + rand() * 65;
+    }
+    raidScene(metrics, offline);
+    if (s.automation.jobs && freeWorkers()) assignIdle();
+    if (s.automation.brood && s.brood.length < metrics.broodLimit && population() + s.brood.length < metrics.maxPopulation
+      && s.resources.food > Math.max(11, metrics.caps.food * .3) && s.resources.water > Math.max(5, metrics.caps.water * .2)) change('brood', 'worker', null, null, true);
+    if (s.automation.repair && s.defense.integrity <= 68) change('repair', null, null, null, true);
+    if (typeof ColonyGoals !== 'undefined') ColonyGoals.tick(s, metrics, record, dt);
+  }
+
+  const offlineLimit = () => OFFLINE_LIMIT * (learned('logistics') ? 1.5 : 1);
+
+  function advance(seconds, offline = false) {
+    if (!Number.isFinite(seconds) || seconds <= 0) return;
+    const increment = offline ? 6 : 1;
+    let remaining = Math.min(seconds, offline ? offlineLimit() : OFFLINE_LIMIT);
+    while (remaining > 1e-8) {
+      const dt = Math.min(increment, remaining);
+      step(dt, offline);
+      remaining -= dt;
+    }
+  }
+
+  function runOffline() {
+    const elapsed = Math.min(offlineLimit(), (Date.now() - s.savedAt) / 1000);
+    if (!s.savedAt || elapsed < 45) return;
+    const before = {...s.resources};
+    const hatched = s.stats.hatched;
+    const built = s.stats.built;
+    advance(elapsed, true);
+    const gains = Object.fromEntries(resourceIds.map(id => [id, round(s.resources[id] - before[id])]));
+    s.offline = {seconds: elapsed, resources: gains, hatched: s.stats.hatched - hatched, built: s.stats.built - built};
+    const minutes = Math.floor(elapsed / 60);
+    record(`While away, the colony continued for ${minutes < 1 ? 'less than a minute' : `${minutes} minute${minutes === 1 ? '' : 's'}`}.`, 'offline');
+  }
+
+  const exportSave = () => JSON.stringify({...s, offline: null, savedAt: Date.now()});
+  function save() {
+    try {
+      const previous = localStorage.getItem(SAVE_KEY);
+      if (previous) localStorage.setItem(`${SAVE_KEY}Backup`, previous);
+      s.savedAt = Date.now();
+      localStorage.setItem(SAVE_KEY, exportSave());
+      return true;
+    } catch {return false;}
+  }
+  function parse(text) {
+    try {return restore(JSON.parse(text));} catch {return null;}
+  }
+  function importSave(text) {
+    if (typeof text !== 'string' || text.length > 4_000_000) return result(false, 'The supplied save is invalid.');
+    const loaded = parse(text);
+    if (!loaded) return result(false, 'The supplied save is incompatible or damaged.');
+    s = loaded;
+    runOffline();
+    save();
+    return result(true, '', {offline:s.offline});
+  }
+  function load() {
+    try {
+      const loaded = parse(localStorage.getItem(SAVE_KEY)) || parse(localStorage.getItem(`${SAVE_KEY}Backup`));
+      if (!loaded) return false;
+      s = loaded;
+      runOffline();
+      if (s.offline) save();
+      return true;
+    } catch {return false;}
+  }
+  function reset() {
+    s = fresh();
+    save();
+    return s;
+  }
+
+  load();
+  return Object.freeze({
+    get state() {return s;}, data, view, quote, save, load, reset, exportSave, importSave,
+    tick: advance,
+    act: (action, id, extra, y) => change(action, id, extra, y),
+    clearOffline: () => {s.offline = null;},
+  });
+})();
+const World = (() => {
+  const WIDTH = 1650, BASE_DEPTH = 1260, ROW_STEP = 153;
+  const TAU = Math.PI * 2;
+  const slotPoints = [
+    [825, 341], [582, 348], [1080, 378], [687, 515], [951, 535], [443, 508],
+    [326, 311], [1255, 335], [1402, 493], [299, 676], [562, 711], [800, 677],
+    [1073, 728], [1332, 679], [1456, 827], [445, 869], [703, 906], [956, 876],
+    [1172, 948], [1284, 1104], [811, 1114]
+  ];
+  const surface = [
+    [0, 158], [100, 149], [215, 159], [328, 181], [414, 174],
+    [522, 155], [637, 157], [737, 183], [819, 193], [909, 180],
+    [1001, 154], [1117, 147], [1237, 158], [1357, 184],
+    [1462, 178], [1550, 160], [1650, 156]
+  ];
+  const earth = [
+    {y:0, variation:13, top:"#ae7146", bottom:"#89512e", edge:"#c58e57"},
+    {y:92, variation:27, top:"#b27448", bottom:"#975b36", edge:"#d19760"},
+    {y:234, variation:36, top:"#965834", bottom:"#75442c", edge:"#b87849"},
+    {y:405, variation:49, top:"#7d4a36", bottom:"#583629", edge:"#a06749"},
+    {y:554, variation:52, top:"#684034", bottom:"#4c2b27", edge:"#875342"},
+    {y:735, variation:42, top:"#56352d", bottom:"#3f2a28", edge:"#74493c"},
+    {y:922, variation:64, top:"#49312d", bottom:"#392623", edge:"#634237"}
+  ];
+  const chamberColors = {
+    queen:"#e5b16b", nursery:"#e4b297", pantry:"#d5b66b", workshop:"#d99a68",
+    farm:"#b8b07b", lab:"#92bdab", barracks:"#df8f70", resin:"#dfb16e",
+    vault:"#bb8d94", guard:"#d78b6e"
+  };
+  let canvas, g, staticWorld, lowerTile, onSelect, onHover, onPlace;
+  let mode = null, anchor = null, pointer = null, graph = null, nodes = new Map(), locations = new Map();
+  const minimaps = new WeakMap();
+  let viewWidth = 0, viewHeight = 0, pixelRatio = 1;
+  let selection = -1, hover = -1, slotCount = 6, needsResize = true;
+  let cam = {x:0, y:0, scale:1}, pointers = new Map(), gesture = null;
+
+  const clamp = (x, min, max) => Math.min(max, Math.max(min, x));
+  const mix = (a, b, t) => a + (b - a) * t;
+  function seeded(seed) {
+    return () => {
+      seed = (1664525 * seed + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+  }
+  function slot(index) {
+    if (index < slotPoints.length) return slotPoints[index];
+    const i = index - slotPoints.length, row = Math.floor(i / 5), column = i % 5;
+    return [305 + column * 247 + Math.sin(i * 2.4) * 27, BASE_DEPTH + 32 + row * ROW_STEP + Math.sin(i * 1.23) * 19];
+  }
+  const location = index => locations.get(index) || slot(index);
+  const coords = index => {const [x, y] = slot(index); return {x, y};};
+  function extent() {
+    return Math.max(BASE_DEPTH, slot(slotCount - 1)[1] + 124);
+  }
+  function fit() {
+    return clamp(Math.min(viewWidth / 1180, viewHeight / 565), .55, 1.17);
+  }
+  function limitCamera() {
+    const wide = viewWidth / cam.scale, high = viewHeight / cam.scale;
+    cam.x = wide >= WIDTH + 90 ? (WIDTH - wide) / 2 : clamp(cam.x, -45, WIDTH - wide + 45);
+    cam.y = clamp(cam.y, -40, Math.max(-40, extent() - high + 65));
+  }
+  function center() {
+    cam.scale = fit();
+    cam.x = 825 - viewWidth / cam.scale / 2;
+    cam.y = 7;
+    limitCamera();
+  }
+  function centerAt(x, y) {
+    cam.x = x - viewWidth / cam.scale / 2;
+    cam.y = y - viewHeight / cam.scale / 2;
+    limitCamera();
+  }
+  function pan(dx, dy) {
+    cam.x += dx / cam.scale;
+    cam.y += dy / cam.scale;
+    limitCamera();
+  }
+  function zoom(factor, x = viewWidth / 2, y = viewHeight / 2) {
+    const scale = clamp(cam.scale * factor, Math.min(.47, fit() * .75), 2.25);
+    cam.x += x / cam.scale - x / scale;
+    cam.y += y / cam.scale - y / scale;
+    cam.scale = scale;
+    limitCamera();
+  }
+  function resize() {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!w || !h) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (!needsResize && w === viewWidth && h === viewHeight && dpr === pixelRatio) return;
+    const first = !viewWidth;
+    const cx = cam.x + viewWidth / cam.scale / 2;
+    const cy = cam.y + viewHeight / cam.scale / 2;
+    viewWidth = w;
+    viewHeight = h;
+    pixelRatio = dpr;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    if (first) center();
+    else {
+      cam.x = cx - viewWidth / cam.scale / 2;
+      cam.y = cy - viewHeight / cam.scale / 2;
+      limitCamera();
+    }
+    needsResize = false;
+  }
+
+  function ellipse(ctx, x, y, rx, ry, fill, angle = 0) {
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx, ry, angle, 0, TAU);
+    ctx.fillStyle = fill;
+    ctx.fill();
+  }
+  function curve(ctx, points) {
+    ctx.moveTo(...points[0]);
+    for (let i = 1; i < points.length - 1; i++) {
+      const [x, y] = points[i], [nx, ny] = points[i + 1];
+      ctx.quadraticCurveTo(x, y, (x + nx) / 2, (y + ny) / 2);
+    }
+    ctx.lineTo(...points[points.length - 1]);
+  }
+  function poly(ctx, points, fill) {
+    ctx.beginPath();
+    ctx.moveTo(...points[0]);
+    for (let i = 1; i < points.length; i++) ctx.lineTo(...points[i]);
+    ctx.closePath();
+    ctx.fillStyle = fill;
+    ctx.fill();
+  }
+  function ribbon(ctx, points, floor, fill) {
+    ctx.beginPath();
+    curve(ctx, points);
+    ctx.lineTo(WIDTH, floor);
+    ctx.lineTo(0, floor);
+    ctx.closePath();
+    ctx.fillStyle = fill;
+    ctx.fill();
+  }
+  function heightAt(x) {
+    for (let i = 1; i < surface.length; i++) {
+      if (x > surface[i][0]) continue;
+      return mix(surface[i - 1][1], surface[i][1], (x - surface[i - 1][0]) / (surface[i][0] - surface[i - 1][0]));
+    }
+    return surface[surface.length - 1][1];
+  }
+  function leaf(ctx, x, y, size, angle, fill, highlight) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(size * .51, -size * .51, size, 0);
+    ctx.quadraticCurveTo(size * .54, size * .5, 0, 0);
+    ctx.fillStyle = fill;
+    ctx.fill();
+    if (highlight) {
+      ctx.beginPath();
+      ctx.moveTo(size * .17, 0);
+      ctx.quadraticCurveTo(size * .59, -size * .07, size * .88, 0);
+      ctx.strokeStyle = highlight;
+      ctx.lineWidth = Math.max(.45, size * .035);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  function rock(ctx, x, y, radius, rng, hue, highlights) {
+    const outline = [];
+    for (let i = 0; i < 7; i++) {
+      const a = i / 7 * TAU, r = radius * (.74 + rng() * .32);
+      outline.push([x + Math.cos(a) * r, y + Math.sin(a) * r * .63]);
+    }
+    poly(ctx, outline, hue);
+    if (!highlights) return;
+    poly(ctx, [outline[3], outline[4], outline[5], outline[6], [x + radius * .24, y - radius * .08], [x - radius * .44, y + radius * .07]], highlights);
+    ctx.beginPath();
+    ctx.moveTo(x - radius * .56, y + radius * .17);
+    ctx.quadraticCurveTo(x, y + radius * .11, x + radius * .33, y - radius * .12);
+    ctx.strokeStyle = "#ebc7a331";
+    ctx.lineWidth = Math.max(.8, radius * .03);
+    ctx.stroke();
+  }
+  function mushroom(ctx, x, y, size, cap, light, bend = 0) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(bend);
+    ctx.scale(size, size);
+    ellipse(ctx, 0, 1, 10, 2.5, "#31221b45");
+    ctx.beginPath();
+    ctx.moveTo(-2, -17);
+    ctx.bezierCurveTo(-3, -11, -7, -3, -5, 0);
+    ctx.quadraticCurveTo(0, 2, 4, 0);
+    ctx.quadraticCurveTo(3, -10, 5, -17);
+    ctx.fillStyle = "#d4ab7c";
+    ctx.fill();
+    ellipse(ctx, 0, -16, 13.5, 4.1, "#7b4b37");
+    ctx.beginPath();
+    ctx.moveTo(-14, -17);
+    ctx.bezierCurveTo(-8, -39, 9, -36, 15, -17);
+    ctx.quadraticCurveTo(9, -13, -14, -17);
+    ctx.fillStyle = cap;
+    ctx.fill();
+    ellipse(ctx, -5, -24, 2.3, 1.5, light, -.36);
+    ellipse(ctx, 1, -28, 1.5, 1, light);
+    ellipse(ctx, 7, -22, 1, .9, light);
+    ctx.restore();
+  }
+  function plant(ctx, x, y, size, tilt, colors, berries = false) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(tilt);
+    ctx.scale(size, size);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(-8, -21, 0, -54);
+    ctx.strokeStyle = colors[0];
+    ctx.lineWidth = 2.05;
+    ctx.stroke();
+    for (let i = 0; i < 5; i++) {
+      const ay = -11 - i * 7, extent = 18 - 2 * i;
+      leaf(ctx, -3, ay, extent, -2.62 - i * .06, colors[i % 2 + 1], colors[0]);
+      leaf(ctx, -2, ay - 3, extent - 1.5, -.43 + i * .045, colors[(i + 1) % 2 + 1], colors[0]);
+      if (berries && i < 4) {
+        const berryX = (i % 2 ? -1 : 1) * (extent * .61);
+        ellipse(ctx, berryX, ay + 1, 3.65, 3.4, i % 2 ? "#a74635" : "#c75d41");
+        ellipse(ctx, berryX - .9, ay, 1.15, .95, "#eea276");
+      }
+    }
+    leaf(ctx, -1, -48, 12, -1.54, colors[2], colors[0]);
+    ctx.restore();
+  }
+  function root(ctx, x, y, length, sway, rng) {
+    const tip = [x + sway, y + length];
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.bezierCurveTo(x - sway * .13, y + length * .31, x + sway * 1.18, y + length * .65, ...tip);
+    ctx.strokeStyle = "#57392279";
+    ctx.lineWidth = 3.2;
+    ctx.lineCap = "round";
+    ctx.stroke();
+    ctx.strokeStyle = "#e3ae613d";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    for (let i = 0; i < 4; i++) {
+      const ratio = .23 + i * .16, px = x + sway * ratio * ratio, py = y + length * ratio;
+      const side = i % 2 ? 1 : -1, stretch = 12 + rng() * 24;
+      ctx.beginPath();
+      ctx.moveTo(px, py);
+      ctx.quadraticCurveTo(px + stretch * side * .47, py + 4, px + stretch * side, py + 18 + rng() * 26);
+      ctx.strokeStyle = "#5b3b2765";
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+    }
+  }
+
+  function sky(ctx, rng) {
+    const haze = ctx.createLinearGradient(0, 0, 0, 205);
+    haze.addColorStop(0, "#f7e0b5");
+    haze.addColorStop(.63, "#eec897");
+    haze.addColorStop(1, "#e5b17c");
+    ctx.fillStyle = haze;
+    ctx.fillRect(0, 0, WIDTH, 220);
+    const sunlight = ctx.createRadialGradient(1224, 52, 4, 1224, 52, 204);
+    sunlight.addColorStop(0, "#fff3c9b8");
+    sunlight.addColorStop(1, "#fff3c900");
+    ctx.fillStyle = sunlight;
+    ctx.fillRect(980, 0, 490, 218);
+    ellipse(ctx, 1224, 58, 25, 25, "#ffeecc92");
+    ribbon(ctx, [[0,136],[133,93],[240,125],[396,99],[532,121],[665,91],[836,140],[1013,119],[1172,103],[1319,119],[1492,89],[1650,121]], 225, "#b8ab7d55");
+    ribbon(ctx, [[0,161],[155,110],[286,126],[439,153],[583,128],[722,137],[876,113],[1030,143],[1211,141],[1401,130],[1543,112],[1650,148]], 225, "#a9a16f72");
+    for (let i = 0; i < 46; i++) {
+      const x = rng() * WIDTH, y = 31 + rng() * 101;
+      ellipse(ctx, x, y, .35 + rng() * 1.9, .5 + rng() * 1.4, i % 2 ? "#fff3cb70" : "#cc9c6533");
+    }
+  }
+  function soil(ctx, rng) {
+    ctx.save();
+    ctx.beginPath();
+    curve(ctx, surface);
+    ctx.lineTo(WIDTH, BASE_DEPTH);
+    ctx.lineTo(0, BASE_DEPTH);
+    ctx.closePath();
+    ctx.clip();
+    for (let i = 0; i < earth.length; i++) {
+      const layer = earth[i], start = 158 + layer.y;
+      const points = i === 0 ? [[0, 133], [WIDTH, 133]] : surface.map(([x, y], n) => [
+        x, start + (y - 160) * .67 + Math.sin(n * 1.57 + i * 1.3) * layer.variation * .47 + Math.cos(x * .011 + i) * 8
+      ]);
+      const fill = ctx.createLinearGradient(0, start, 0, start + 220);
+      fill.addColorStop(0, layer.top);
+      fill.addColorStop(1, layer.bottom);
+      ribbon(ctx, points, BASE_DEPTH, fill);
+      if (i) {
+        ctx.beginPath();
+        curve(ctx, points);
+        ctx.strokeStyle = layer.edge + "6d";
+        ctx.lineWidth = 2.3;
+        ctx.stroke();
+        const lower = points.map(([x, y]) => [x, y + 13 + Math.cos(x * .021 + i) * 5]);
+        ctx.beginPath();
+        curve(ctx, lower);
+        ctx.strokeStyle = "#2f1e1a31";
+        ctx.lineWidth = 1.25;
+        ctx.stroke();
+      }
+    }
+    for (let i = 0; i < 8100; i++) {
+      const x = rng() * WIDTH, y = 145 + rng() * (BASE_DEPTH - 145);
+      const size = rng();
+      ellipse(ctx, x, y, .5 + size * 2, .22 + size * .8, i % 3 ? "#321e1c32" : "#ffd79d38", rng() * .9 - .45);
+    }
+    for (let i = 0; i < 83; i++) {
+      const px = 1140 + rng() * 435, py = 555 + rng() * 668, r = 2.8 + rng() * 13.8;
+      if (i % 3 || py > 920) rock(ctx, px, py, r, rng, "#453b39", "#81736b");
+      else {
+        poly(ctx, [[px-r*.6,py],[px-r*.38,py-r],[px+r*.26,py-r*.73],[px+r*.5,py],[px,py+r*.25]], "#7b716a");
+        poly(ctx, [[px-r*.6,py],[px-r*.38,py-r],[px-r*.13,py-r*.31],[px,py+r*.25]], "#b39d8b");
+      }
+    }
+    for (let i = 0; i < 13; i++) {
+      const x = 183 + rng() * 335, y = 566 + rng() * 279;
+      ellipse(ctx, x, y, 4.1 + rng() * 7.3, 5 + rng() * 13.3, "#a36a38", .43);
+      ellipse(ctx, x - 1, y - 2, 1.4 + rng() * 3, 2.1 + rng() * 4.4, "#d28e4b85", .43);
+    }
+    for (let i = 0; i < 115; i++) {
+      const x = 14 + rng() * (WIDTH - 28), y = 203 + rng() * (BASE_DEPTH - 205);
+      if (x > 742 && x < 905 && y > 235 && y < 430) continue;
+      const size = 2 + Math.pow(rng(), 2.3) * 29;
+      rock(ctx, x, y, size, rng, y < 465 ? "#7a503a" : "#52382e", y < 465 ? "#aa7959" : "#73523f");
+    }
+    const rootLocations = [84, 121, 260, 375, 418, 525, 658, 725, 912, 1027, 1114, 1263, 1350, 1508, 1598];
+    rootLocations.forEach((x, i) => root(ctx, x, heightAt(x) + 2, 75 + rng() * 145, (i % 2 ? -1 : 1) * (24 + rng() * 70), rng));
+    const surfaceShadow = ctx.createLinearGradient(0, 174, 0, 239);
+    surfaceShadow.addColorStop(0, "#5f411e9c");
+    surfaceShadow.addColorStop(1, "#65412c00");
+    ctx.fillStyle = surfaceShadow;
+    ctx.fillRect(0, 145, WIDTH, 103);
+    ctx.restore();
+  }
+  function meadow(ctx, rng) {
+    const turfs = [
+      {width:14, offset:3, color:"#504d2e"}, {width:9, offset:1, color:"#716438"},
+      {width:5.5, offset:-2, color:"#8c8247"}, {width:2, offset:-5, color:"#c2a665"}
+    ];
+    ctx.lineCap = "round";
+    for (const turf of turfs) {
+      ctx.beginPath();
+      curve(ctx, surface.map(([x, y]) => [x, y + turf.offset]));
+      ctx.lineWidth = turf.width;
+      ctx.strokeStyle = turf.color;
+      ctx.stroke();
+    }
+    const grass = ["#87723c", "#6e713b", "#9d8b46", "#b39a50", "#5e6438"];
+    for (let i = 0; i < 420; i++) {
+      const x = rng() * WIDTH, y = heightAt(x) - 1;
+      if (Math.abs(x - 825) < 30) continue;
+      const blade = 3 + Math.pow(rng(), 1.6) * 17, lean = (rng() - .5) * blade * 1.5;
+      ctx.beginPath();
+      ctx.moveTo(x - 1.5, y);
+      ctx.quadraticCurveTo(x - 1, y - blade * .58, x + lean, y - blade);
+      ctx.quadraticCurveTo(x + 1.5, y - blade * .38, x + 1.2, y);
+      ctx.fillStyle = grass[i % grass.length];
+      ctx.fill();
+    }
+    const sage = ["#52613b", "#71834d", "#97a366"];
+    const olive = ["#695f34", "#818455", "#a0a16a"];
+    const plants = [
+      [79,1.37,-.25,sage],[128,.89,.24,olive],[256,1.15,.22,sage],[310,.72,-.21,olive],
+      [398,1.16,-.16,sage],[434,1.24,.25,olive,true],[462,.85,.39,olive,true],
+      [596,1.39,-.08,sage],[640,.83,.31,olive],[762,.96,-.24,sage],
+      [887,.91,.18,sage],[936,1.26,.36,olive],[990,.69,.14,sage],
+      [1105,1.24,-.25,sage],[1143,.96,.29,olive,true],[1174,.79,.42,olive,true],
+      [1296,1.3,-.17,sage],[1332,1.8,.26,olive],[1513,1.44,.2,sage],[1576,1.1,-.38,olive]
+    ];
+    plants.forEach(([x, size, tilt, colors, berries]) => plant(ctx, x, heightAt(x) + 1, size, tilt, colors, berries));
+    const fungi = [
+      [175,1.4,"#be7351","#eab88c",-.17], [198,.88,"#ab6544","#dba571",.22],
+      [668,1.16,"#c5794b","#f1bd86",-.14], [695,1.8,"#a34e43","#f3bd91",.14], [727,.92,"#d99458","#ffe1ae",.27],
+      [1010,.89,"#b06a49","#eab88b",-.16], [1027,1.49,"#b65746","#efb286",.14],
+      [1407,1.7,"#a0584c","#e2b082",-.11], [1434,.82,"#c47651","#ebba92",.2]
+    ];
+    fungi.forEach(([x, size, cap, light, bend]) => mushroom(ctx, x, heightAt(x) + 2, size, cap, light, bend));
+    [47, 231, 357, 485, 566, 1047, 1207, 1370, 1483, 1614].forEach((x, i) => {
+      rock(ctx, x, heightAt(x) - 2, 7 + i % 4 * 3, rng, "#7d7764", "#ae9e79");
+    });
+    for (let i = 0; i < 54; i++) {
+      const x = rng() * WIDTH, y = heightAt(x) - 4 - rng() * 7;
+      if (Math.abs(x - 825) < 27) continue;
+      ellipse(ctx, x, y, 1.6, 1.45, i % 4 ? "#d0b367" : "#ead295");
+    }
+    [[485,"#cc854e"],[515,"#e2af62"],[1169,"#c97545"],[1193,"#dca95f"]].forEach(([x, tint]) => {
+      for (let i = 0; i < 6; i++) {
+        const sx = x + rng() * 23 - 13, sy = heightAt(x) - 3 - rng() * 5;
+        ellipse(ctx, sx, sy, 3.7, 2.1, tint, rng() - .5);
+      }
+    });
+  }
+  function scenery() {
+    staticWorld = document.createElement("canvas");
+    staticWorld.width = WIDTH;
+    staticWorld.height = BASE_DEPTH;
+    const ctx = staticWorld.getContext("2d");
+    const rng = seeded(161203);
+    sky(ctx, rng);
+    soil(ctx, rng);
+    meadow(ctx, rng);
+    lowerTile = document.createElement("canvas");
+    lowerTile.width = WIDTH;
+    lowerTile.height = 305;
+    const dg = lowerTile.getContext("2d");
+    dg.drawImage(staticWorld, 0, BASE_DEPTH - 305, WIDTH, 305, 0, 0, WIDTH, 305);
+  }
+
+  function path(shape) {
+    g.beginPath();
+    g.moveTo(shape.ax, shape.ay);
+    g.bezierCurveTo(shape.bx, shape.by, shape.cx, shape.cy, shape.dx, shape.dy);
+  }
+  function point(shape, t) {
+    const k = 1 - t;
+    return [
+      k * k * k * shape.ax + 3 * k * k * t * shape.bx + 3 * k * t * t * shape.cx + t * t * t * shape.dx,
+      k * k * k * shape.ay + 3 * k * k * t * shape.by + 3 * k * t * t * shape.cy + t * t * t * shape.dy
+    ];
+  }
+  function passage(from, to, wobble = 0) {
+    const [ax, ay] = from, [dx, dy] = to;
+    const delta = dx - ax;
+    return {ax, ay, bx: ax + delta * .46 + wobble, by: ay + (dy - ay) * .21,
+      cx: dx - delta * .2 - wobble * .7, cy: ay + (dy - ay) * .82, dx, dy};
+  }
+  function tunnel(shape, width, building = false) {
+    g.lineCap = "round";
+    path(shape);
+    g.strokeStyle = "#3c221d80";
+    g.lineWidth = width + 15;
+    g.stroke();
+    g.strokeStyle = building ? "#b7774b" : "#c18857";
+    g.lineWidth = width + 7;
+    g.stroke();
+    g.strokeStyle = "#7c4c34";
+    g.lineWidth = width + 3;
+    g.stroke();
+    g.strokeStyle = "#39271f";
+    g.lineWidth = width - 2;
+    g.stroke();
+    g.strokeStyle = "#241c1a";
+    g.lineWidth = width - 8;
+    g.stroke();
+    g.strokeStyle = "#c08b5b28";
+    g.lineWidth = 1.4;
+    g.setLineDash([2, 8, 3, 17]);
+    g.stroke();
+    g.setLineDash([]);
+  }
+  function potential(shape, bright) {
+    path(shape);
+    g.strokeStyle = bright ? "#efb8789e" : "#e4ae703a";
+    g.lineWidth = bright ? 2 : 1.4;
+    g.lineCap = "round";
+    g.setLineDash([4, 10]);
+    g.stroke();
+    g.setLineDash([]);
+  }
+  function mouth() {
+    const [x, y] = entry;
+    ellipse(g, x, y + 3, 37, 13, "#573925");
+    ellipse(g, x, y - 1, 25, 10.5, "#3f2a22");
+    ellipse(g, x, y + 1, 18, 8, "#211917");
+    const rng = seeded(916);
+    for (let i = 0; i < 13; i++) {
+      const px = x + (rng() - .5) * 80, py = y + 5 + rng() * 13;
+      ellipse(g, px, py, 1 + rng() * 3, 1.15, i % 2 ? "#b77748" : "#7c512d");
+    }
+  }
+  const antFrames = new Map();
+  function ant(x, y, angle, size, phase, role, load = false) {
+    if (role === "queen") return drawAnt(x, y, angle, size, phase, role, load);
+    const frame = Math.floor(((phase % TAU + TAU) % TAU) / TAU * 12);
+    const key = role + ":" + Number(load) + ":" + frame;
+    let sprite = antFrames.get(key);
+    if (!sprite) {
+      sprite = document.createElement("canvas");
+      sprite.width = 100;
+      sprite.height = 64;
+      const previous = g;
+      g = sprite.getContext("2d");
+      g.scale(2, 2);
+      drawAnt(25, 16, 0, 1, frame / 12 * TAU, role, load);
+      g = previous;
+      antFrames.set(key, sprite);
+    }
+    g.save();
+    g.translate(x, y);
+    g.rotate(angle);
+    g.drawImage(sprite, -25 * size, -16 * size, 50 * size, 32 * size);
+    g.restore();
+  }
+
+  function drawAnt(x, y, angle, size, phase, role, load = false) {
+    const queen = role === "queen", soldier = role === "soldier";
+    const primary = queen ? "#b26639" : soldier ? "#57402d" : "#653721";
+    const secondary = queen ? "#e5aa66" : soldier ? "#dd9e50" : "#df9a58";
+    g.save();
+    g.translate(x, y);
+    g.rotate(angle);
+    g.scale(size, size);
+    ellipse(g, -1.5, 2.8, queen ? 20 : 13.5, 4, "#160f0c84");
+    g.lineCap = "round";
+    g.lineJoin = "round";
+    for (const sign of [-1, 1]) {
+      g.strokeStyle = "#2c1a14";
+      g.lineWidth = queen ? 1.4 : 1.12;
+      for (let i = 0; i < 3; i++) {
+        const d = Math.sin(phase + i * 2.4 + sign * .95);
+        g.beginPath();
+        g.moveTo(-2.2 + i * 2.3, sign * 2);
+        g.lineTo(-7 + 7 * i + d * 1.5, sign * (5.5 + .55 * d));
+        g.lineTo(-9 + 9 * i + d * 2, sign * (8.5 + .6 * d));
+        g.stroke();
+      }
+    }
+    ellipse(g, queen ? -10.5 : -7.7, 0, queen ? 10.5 : 6.2, queen ? 6.2 : 4.1, "#3d2319");
+    ellipse(g, queen ? -11 : -8.6, -.55, queen ? 9.8 : 5.35, queen ? 5.45 : 3.2, primary);
+    ellipse(g, queen ? -13 : -9.5, -1.6, queen ? 5.3 : 2.6, queen ? 1.6 : 1, secondary, -.14);
+    if (queen) {
+      g.lineWidth = .55;
+      g.strokeStyle = "#e9ab698f";
+      for (const x of [-15, -11.5, -8, -4.5]) {
+        g.beginPath();
+        g.ellipse(x, -.1, 1.5, 4.45, .05, -.68, .68);
+        g.stroke();
+      }
+    }
+    ellipse(g, -.4, 0, queen ? 4.6 : 3, queen ? 3.9 : 2.5, primary);
+    ellipse(g, 6.25, 0, queen || soldier ? 5.4 : 3.95, queen ? 4.55 : soldier ? 3.45 : 2.95, "#3c2319");
+    ellipse(g, 5.8, -.47, queen || soldier ? 4.61 : 3.45, queen ? 3.9 : soldier ? 2.75 : 2.5, primary);
+    ellipse(g, 6, -1.2, 1.8, .83, secondary);
+    ellipse(g, 8, -1.3, .65, .56, "#241811");
+    ellipse(g, 8, 1.35, .59, .54, "#241811");
+    const swing = Math.sin(phase * .63) * .75;
+    for (const sign of [-1, 1]) {
+      g.strokeStyle = secondary;
+      g.lineWidth = .61;
+      g.beginPath();
+      g.moveTo(8.15, sign * 1.9);
+      g.lineTo(13.45, sign * (4.4 + swing));
+      g.lineTo(15.3, sign * (2.95 + swing * .5));
+      g.stroke();
+    }
+    if (load) leaf(g, 10, .25, 8.5, -.8, "#809654", "#c4cd80");
+    g.restore();
+  }
+  function eggs(x, y, scale, count) {
+    for (let i = 0; i < count; i++) {
+      const ex = x + Math.sin(i * 2.61) * (4 + i * 1.3) * scale, ey = y + Math.cos(i * 2.38) * (3 + i * .41) * scale;
+      ellipse(g, ex + .5, ey + 1.2, 3.6 * scale, 2.3 * scale, "#241b17a2", i);
+      ellipse(g, ex, ey, 3.25 * scale, 2.35 * scale, i % 2 ? "#ddbd8c" : "#f2dbad", i);
+    }
+  }
+  function nestRim(x, y, rx, ry) {
+    const points = [];
+    for (let i = 0; i <= 30; i++) {
+      const a = i / 30 * TAU, r = 1 + Math.sin(a * 3.01) * .077 + Math.cos(a * 5.04) * .036;
+      points.push([x + Math.cos(a) * rx * r, y + Math.sin(a) * ry * r]);
+    }
+    g.beginPath();
+    curve(g, points);
+    g.closePath();
+  }
+  function props(type, x, y, rx, ry, t) {
+    if (type === "queen") {
+      eggs(x - 60, y + 18, 1, 9);
+      eggs(x + 54, y + 18, .86, 7);
+      ant(x + Math.sin(t * .7) * 5, y + 1, -0.07 + Math.sin(t * .7) * .17, 2.82, t * 1.8, "queen");
+      return;
+    }
+    const rng = seeded(183 + type.length * 17);
+    if (type === "nursery") {
+      eggs(x - 21, y + 6, 1.15, 11);
+      eggs(x + 22, y + 12, 1, 8);
+    } else if (type === "farm" || type === "lab") {
+      for (let i = 0; i < 7; i++) {
+        const px = x - rx * .53 + rng() * rx * 1.06, py = y + 8 + rng() * ry * .42;
+        mushroom(g, px, py, .31 + rng() * .52, type === "farm" ? "#ad945a" : "#909da2", type === "farm" ? "#eed28e" : "#c4d6ce", -.3 + rng() * .6);
+      }
+    } else if (type === "barracks" || type === "guard") {
+      for (let i = 0; i < 3; i++) ant(x - 24 + i * 22, y + Math.sin(t + i) * 6, Math.sin(t * .6 + i), 1.04, t * 8 + i, "soldier");
+    } else {
+      const tint = chamberColors[type] || "#bb8458";
+      for (let i = 0; i < 18; i++) {
+        const px = x + (rng() - .5) * rx, py = y + 4 + rng() * ry * .57;
+        const r = 2.4 + rng() * 5.5;
+        if (type === "pantry" || type === "resin") ellipse(g, px, py, r, r * .64, i % 3 ? tint : "#a05d39", rng() * 2);
+        else rock(g, px, py, r * 1.3, rng, "#604132", tint);
+      }
+    }
+  }
+  const chamberNames = {
+    queen:"Queen Chamber", nursery:"Nursery", pantry:"Pantry", workshop:"Workshop",
+    farm:"Fungal Garden", lab:"Laboratory", barracks:"Barracks", resin:"Resin Chamber", vault:"Vault", guard:"Guard Post"
+  };
+  const chamberSprites = new Map();
+  function chamber(occupant, i, t, building) {
+    const type = occupant.type;
+    if (building || !i || type === "barracks" || type === "guard") {
+      drawChamber(occupant, i, t, building);
+      return;
+    }
+    const selected = selection === i, highlighted = selected || hover === i;
+    const label = highlighted || cam.scale > .72;
+    const key = [i, type, selected, highlighted, label].join(":");
+    const [x,y] = location(i);
+    let sprite = chamberSprites.get(key);
+    if (!sprite) {
+      sprite = document.createElement("canvas");
+      sprite.width = 384;
+      sprite.height = 248;
+      const previous = g;
+      g = sprite.getContext("2d");
+      g.setTransform(2, 0, 0, 2, (96 - x) * 2, (62 - y) * 2);
+      drawChamber(occupant, i, 0, false);
+      g = previous;
+      if (chamberSprites.size >= 56) chamberSprites.delete(chamberSprites.keys().next().value);
+      chamberSprites.set(key, sprite);
+    }
+    g.drawImage(sprite, x - 96, y - 62, 192, 124);
+  }
+
+  function drawChamber(occupant, i, t, building) {
+    const [x, y] = location(i), type = occupant.type, queen = i === 0;
+    const rx = queen ? 113 : 75, ry = queen ? 60 : 46;
+    const active = selection === i || hover === i;
+    const tint = chamberColors[type] || "#b87d51";
+    g.save();
+    ellipse(g, x, y + 5, rx + 11, ry + 10, "#41261c69");
+    if (selection === i) {
+      nestRim(x, y, rx + 11, ry + 10);
+      g.strokeStyle = "#f4c4837b";
+      g.lineWidth = 2.1;
+      g.stroke();
+    }
+    nestRim(x, y, rx, ry);
+    const rim = g.createLinearGradient(0, y - ry, 0, y + ry);
+    rim.addColorStop(0, active ? "#f8ca8b" : "#d4985e");
+    rim.addColorStop(.58, "#805138");
+    rim.addColorStop(1, "#b47b50");
+    g.fillStyle = rim;
+    g.fill();
+    nestRim(x, y + 1, rx - 8, ry - 8);
+    const fill = g.createRadialGradient(x, y - ry * .29, 0, x, y, rx);
+    fill.addColorStop(0, queen ? "#694430" : "#573a2c");
+    fill.addColorStop(.75, "#38271f");
+    fill.addColorStop(1, "#241b18");
+    g.fillStyle = fill;
+    g.fill();
+    g.clip();
+    const rng = seeded(i * 83 + 234);
+    for (let j = 0; j < (queen ? 61 : 35); j++) {
+      const px = x + (rng() - .5) * (rx * 1.86), py = y + (rng() - .5) * ry * 1.73;
+      ellipse(g, px, py, .5 + rng() * 2, .4 + rng() * .9, j % 3 ? "#321e16a2" : tint + "48");
+    }
+    g.lineWidth = 1.2;
+    g.strokeStyle = tint + "61";
+    g.beginPath();
+    g.ellipse(x, y + 2, rx - 13, ry - 12, 0, Math.PI * 1.12, Math.PI * 1.88);
+    g.stroke();
+    if (building) {
+      for (let j = 0; j < 5; j++) rock(g, x - 24 + j * 12, y + 7 + rng() * 9, 6 + rng() * 7, rng, "#684333", "#a47554");
+      ant(x - 21 + Math.sin(t * 3) * 17, y - 4, Math.cos(t * 3) > 0 ? 0 : Math.PI, .83, t * 15, "worker");
+      const progress = clamp(occupant.duration ? occupant.progress / occupant.duration : occupant.progress || 0, 0, 1);
+      g.fillStyle = "#271c19";
+      g.fillRect(x - 28, y + 21, 56, 4);
+      g.fillStyle = "#dfac68";
+      g.fillRect(x - 28, y + 21, 56 * progress, 4);
+    } else props(type, x, y, rx, ry, t);
+    g.restore();
+    g.font = `700 ${queen ? 12 : 11}px system-ui, sans-serif`;
+    g.fillStyle = active ? "#fce0b1" : "#edd2a6";
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    if (queen || active || cam.scale > .72) {
+      g.strokeStyle = "#35241d99";
+      g.lineWidth = 3.5;
+      const title = building ? "Under construction" : chamberNames[type] || type;
+      g.strokeText(title, x, y + (queen ? 38 : 32));
+      g.fillText(title, x, y + (queen ? 38 : 32));
+    }
+  }
+  function buildSpot(i, t) {
+    const [x, y] = slot(i), active = i === selection || i === hover;
+    const pulse = .9 + .1 * Math.sin(t * 2 + i);
+    g.save();
+    g.globalAlpha = active ? 1 : pulse;
+    ellipse(g, x, y, active ? 40 : 35, active ? 29 : 25, active ? "#e9a96351" : "#472f2160");
+    g.beginPath();
+    g.ellipse(x, y, active ? 40 : 35, active ? 29 : 25, 0, 0, TAU);
+    g.setLineDash(active ? [4, 4] : [3, 5]);
+    g.strokeStyle = active ? "#f7d097e0" : "#efb57291";
+    g.lineWidth = active ? 1.9 : 1.4;
+    g.stroke();
+    g.setLineDash([]);
+    ellipse(g, x, y, 11, 11, active ? "#edbe7c" : "#d5a26bc9");
+    g.strokeStyle = "#563822";
+    g.lineWidth = 1.65;
+    g.lineCap = "round";
+    g.beginPath();
+    g.moveTo(x - 4.9, y);
+    g.lineTo(x + 4.9, y);
+    g.moveTo(x, y - 4.9);
+    g.lineTo(x, y + 4.9);
+    g.stroke();
+    if (active) {
+      g.font = "700 11px system-ui, sans-serif";
+      g.textAlign = "center";
+      g.fillStyle = "#ffd9a1";
+      g.fillText("Building plot", x, y + 43);
+    }
+    g.restore();
+  }
+  const entry = [825, 190];
+  const entryRoute = passage(entry, slot(0), -32);
+  const gatheredPaths = [
+    {ax:entry[0], ay:entry[1]-2, bx:745, by:176, cx:640, cy:142, dx:505, dy:151},
+    {ax:entry[0], ay:entry[1]-2, bx:922, by:182, cx:1003, cy:145, dx:1147, dy:143}
+  ];
+  function routeAnt(shape, t, phase, speed, size, role, load = false) {
+    const shift = (t * speed + phase) % 2, movingIn = shift <= 1;
+    const u = movingIn ? shift : 2 - shift;
+    const [x, y] = point(shape, u);
+    const [nx, ny] = point(shape, clamp(u + (movingIn ? .013 : -.013), 0, 1));
+    const a = x === nx && y === ny ? 0 : Math.atan2(ny - y, nx - x);
+    const lane = Math.sin(phase * 14) * 4;
+    ant(x - Math.sin(a) * lane, y + Math.cos(a) * lane, a, size, t * 28 + phase * 7, role, load && !movingIn);
+  }
+  function insects(t) {
+    const flutter = [[741,101,0,.8],[1092,99,2.4,1.05],[445,86,4.6,.69],[1453,104,1.2,.53]];
+    for (const [bx, by, phase, s] of flutter) {
+      const angle = t * .46 + phase;
+      const x = bx + Math.cos(angle) * 44, y = by + Math.sin(angle * 2.3) * 16;
+      const wing = (2.6 + Math.abs(Math.sin(t * 14 + phase)) * 5.7) * s;
+      g.save();
+      g.translate(x, y);
+      g.rotate(.22 + Math.sin(angle) * .82);
+      ellipse(g, -wing * .65, -2, wing, 4.2 * s, "#b6644e");
+      ellipse(g, wing * .65, -2, wing, 4.2 * s, "#c28254");
+      ellipse(g, -wing * .73, -2.9, wing * .32, 1.65 * s, "#e5b474");
+      ellipse(g, wing * .72, -2.9, wing * .32, 1.65 * s, "#ecc282");
+      ellipse(g, 0, 1, 1.2, 4.2 * s, "#62432e");
+      g.restore();
+    }
+  }
+  function findConnection(index, occupied) {
+    const target = location(index);
+    let from = slot(0), best = Math.hypot(from[0] - target[0], from[1] - target[1]);
+    for (const other of occupied.keys()) {
+      if (other >= index || other === 0) continue;
+      const source = location(other), distance = Math.hypot(source[0] - target[0], source[1] - target[1]);
+      if (distance < best) {
+        best = distance;
+        from = source;
+      }
+    }
+    return passage(from, target, Math.sin(index * 2.4) * 29);
+  }
+  function graphShape(a, b) {
+    const mid = Network.bend(a, b);
+    return {ax:a.x, ay:a.y, bx:mix(a.x, mid.x, 2/3), by:mix(a.y, mid.y, 2/3),
+      cx:mix(b.x, mid.x, 2/3), cy:mix(b.y, mid.y, 2/3), dx:b.x, dy:b.y};
+  }
+  function inside(x, y, pad = 0) {
+    return x >= cam.x - pad && x <= cam.x + viewWidth / cam.scale + pad &&
+      y >= cam.y - pad && y <= cam.y + viewHeight / cam.scale + pad;
+  }
+  function networkTunnels(t, state) {
+    if (!graph) return;
+    const joins = new Set([...(state.chambers || []), ...(state.building || [])].map(room => room.node));
+    const showPheromone = state.pheromone && state.pheromone !== "none";
+    const tint = {forage:"#aabd72", dig:"#e2a35d", brood:"#e3a8a0", guard:"#d76f5a"}[state.pheromone];
+    const left = cam.x - 45, top = cam.y - 45, right = cam.x + viewWidth / cam.scale + 45, bottom = cam.y + viewHeight / cam.scale + 45;
+    for (const edge of graph.edges) {
+      if ((edge.a === "queen" && edge.b === "surface") || (edge.b === "queen" && edge.a === "surface")) continue;
+      const a = nodes.get(edge.a), b = nodes.get(edge.b);
+      if (!(a && b)) continue;
+      if (Math.max(a.x,b.x)<left || Math.min(a.x,b.x)>right || Math.max(a.y,b.y)<top || Math.min(a.y,b.y)>bottom) continue;
+      const route = graphShape(a, b);
+      tunnel(route, 24);
+      if (showPheromone && tint) {
+        path(route);
+        g.setLineDash([2, 7]);
+        g.lineDashOffset = -t * 11;
+        g.lineWidth = 2.1;
+        g.strokeStyle = tint + "c9";
+        g.stroke();
+        g.setLineDash([]);
+      }
+    }
+    for (const node of graph.nodes) {
+      if (node.id === "surface" || node.id === "queen" || !inside(node.x,node.y,14)) continue;
+      if (!joins.has(node.id) || mode) {
+        ellipse(g, node.x, node.y, 6.6, 6.6, "#30231b");
+        ellipse(g, node.x, node.y, 3.75, 3.75, mode ? "#e4b579" : "#b47f51");
+      }
+    }
+    if (!state.population?.workers) return;
+    const targets = (state.chambers || []).filter(room=>room.node && room.node !== "queen").slice(0, 15);
+    for (let j = 0; j < targets.length; j++) {
+      const pathNodes = Network.route(graph, "queen", targets[j].node);
+      if (!pathNodes) continue;
+      const phase = (t * .081 + j * .37) % 2, forward = phase <= 1;
+      const p = Network.sample(pathNodes, forward ? phase : 2 - phase);
+      if (p && inside(p.x,p.y,16)) ant(p.x, p.y, p.angle + (forward ? 0 : Math.PI), .77, t * 24 + j, "worker", !forward && state.pheromone === "forage");
+    }
+  }
+  function cursorPreview() {
+    if (!mode || !pointer) return;
+    const target = {x:pointer.x / cam.scale + cam.x, y:pointer.y / cam.scale + cam.y};
+    const near = graph && Network.find(graph, target.x, target.y, 18 / cam.scale);
+    const origin = anchor && nodes.get(anchor);
+    if (origin && mode === "tunnel") {
+      const stop = near || target;
+      if (stop.x !== origin.x || stop.y !== origin.y) potential(graphShape(origin,stop), true);
+    }
+    if (near) {
+      g.beginPath();
+      g.arc(near.x, near.y, 12.5, 0, TAU);
+      g.lineWidth = 2.1;
+      g.strokeStyle = "#ffcf93";
+      g.stroke();
+    } else if (target.y >= 215 && mode === "tunnel") {
+      g.beginPath();
+      g.arc(target.x, target.y, 8, 0, TAU);
+      g.strokeStyle = "#f4c283b4";
+      g.lineWidth = 1.65;
+      g.stroke();
+    }
+  }
+  function biomeLight(state) {
+    const paints = [
+      ["meadow", 200, 154, 410, "#a8a26b"], ["roots", 1401, 295, 368, "#5e6742"],
+      ["hollow", 300, 629, 320, "#b8794a"], ["deep", 1325, 790, 375, "#88928b"],
+      ["abyss", 832, 1145, 410, "#a45541"]
+    ];
+    const active = state?.territory?.active;
+    for (const [zone, x, y, span, color] of paints) {
+      if (!inside(x,y,span)) continue;
+      const lit = active === zone ? "42" : "1f";
+      const tint = g.createRadialGradient(x, y, 10, x, y, span);
+      tint.addColorStop(0, color + lit);
+      tint.addColorStop(1, color + "00");
+      g.fillStyle = tint;
+      g.fillRect(x-span, y-span, span*2, span*2);
+    }
+  }
+  function floatingDust(t) {
+    for (let i = 0; i < 19; i++) {
+      const x = (85 + i * 87.6 + Math.sin(t * .23 + i * .8) * 19) % WIDTH;
+      const y = 20 + i * 12.1 % 142 + Math.cos(t * .33 + i * .3) * 8;
+      if (!inside(x,y)) continue;
+      ellipse(g, x, y, .94 + .38 * Math.sin(i), .91, i % 2 ? "#fff3c788" : "#f7e5a84f");
+    }
+  }
+  function visibleSlots() {
+    const result = [];
+    const right = cam.x + viewWidth / cam.scale + 135, bottom = cam.y + viewHeight / cam.scale + 125;
+    const left = cam.x - 135, top = cam.y - 115;
+    const first = Math.max(0, Math.floor((top - BASE_DEPTH - 32) / ROW_STEP));
+    const start = first > 0 ? slotPoints.length + first * 5 : 0;
+    for (const [i,[x,y]] of locations) {
+      if (x >= left && x <= right && y >= top && y <= bottom) result.push(i);
+    }
+    for (let i = start; i < slotCount; i++) {
+      const [x, y] = slot(i);
+      if (y > bottom && i >= slotPoints.length) break;
+      if (locations.has(i)) continue;
+      if (x >= left && x <= right && y >= top && y <= bottom) result.push(i);
+    }
+    return result;
+  }
+  function render(state, now = performance.now(), availableSlots) {
+    if (!canvas) return;
+    resize();
+    if (!viewWidth || !viewHeight) return;
+    const t = now / 1000;
+    const territory = state?.territory;
+    slotCount = Math.max(1, availableSlots ?? (6 + 3 * ((territory?.unlocked?.length || 1) - 1) + Math.floor((territory?.depth || 0) / 3)));
+    limitCamera();
+    graph = state?.network || null;
+    nodes = new Map((graph?.nodes || []).map(node => [node.id, node]));
+    const allRooms = [...(state?.chambers || []), ...(state?.building || [])];
+    locations = new Map(allRooms.filter(room => nodes.has(room.node)).map(room => {
+      const node = nodes.get(room.node);
+      return [room.slot, [node.x, node.y]];
+    }));
+    const ratio = cam.scale * pixelRatio;
+    g.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+    g.fillStyle = cam.y < 230 ? "#d3a579" : "#4a3028";
+    g.fillRect(0, 0, viewWidth, viewHeight);
+    g.setTransform(ratio, 0, 0, ratio, -cam.x * ratio, -cam.y * ratio);
+    g.drawImage(staticWorld, 0, 0);
+    const bottom = cam.y + viewHeight / cam.scale;
+    if (bottom > BASE_DEPTH) {
+      let y = BASE_DEPTH + Math.max(0, Math.floor((cam.y - BASE_DEPTH) / lowerTile.height)) * lowerTile.height;
+      while (y < bottom) {
+        g.drawImage(lowerTile, 0, y);
+        y += lowerTile.height;
+      }
+    }
+    biomeLight(state);
+    const occupied = new Map((state?.chambers || [{slot:0, type:"queen"}]).map(ch => [ch.slot, ch]));
+    const work = new Map((state?.building || []).map(ch => [ch.slot, ch]));
+    const nearby = visibleSlots(), activeRoutes = [];
+    for (const i of nearby) {
+      if (!i) continue;
+      const room = occupied.get(i) || work.get(i);
+      if (room?.node && nodes.has(room.node)) continue;
+      const route = findConnection(i, occupied);
+      if (occupied.has(i) || work.has(i)) {
+        const inProgress = work.has(i) && !occupied.has(i);
+        tunnel(route, inProgress ? 21 : 27, inProgress);
+        activeRoutes.push([i, route, inProgress]);
+      } else potential(route, i === hover || i === selection);
+    }
+    networkTunnels(t, state);
+    const surfaceNode = nodes.get("surface"), queenNode = nodes.get("queen");
+    const entrance = surfaceNode && queenNode ? graphShape(surfaceNode, queenNode) : entryRoute;
+    if (cam.y < 430) {
+      tunnel(entrance, 28);
+      mouth();
+    }
+    for (const i of nearby) {
+      if (occupied.has(i)) chamber(occupied.get(i), i, t, false);
+      else if (work.has(i)) chamber(work.get(i), i, t, true);
+      else buildSpot(i, t);
+    }
+    const workers = state?.population?.workers || 0;
+    const soldiers = state?.population?.soldiers || 0;
+    const gatherers = state?.jobs?.gather || 0;
+    if (cam.y < 379) {
+      for (let j = 0; j < Math.min(7, workers); j++) routeAnt(entrance, t, j * .326, .108 + j % 4 * .012, .80, "worker");
+      for (let j = 0; j < Math.min(10, gatherers); j++) routeAnt(gatheredPaths[j % 2], t, j * .237, .09 + j % 3 * .012, .69, "worker", true);
+      insects(t);
+      floatingDust(t);
+    }
+    for (const [i, route, inProgress] of activeRoutes) {
+      if (workers && (i < 9 || i % 2)) {
+        routeAnt(route, t, i * .629, .107, .8, soldiers && i % 4 === 2 ? "soldier" : "worker");
+        if (inProgress || workers > 23) routeAnt(route, t, 1 + i * .412, .115, .74, "worker", true);
+      }
+    }
+    cursorPreview();
+    g.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+    const vignette = g.createRadialGradient(viewWidth * .5, viewHeight * .42, Math.min(viewWidth, viewHeight) * .29,
+      viewWidth * .54, viewHeight * .48, Math.max(viewWidth, viewHeight) * .68);
+    vignette.addColorStop(0, "#231a1100");
+    vignette.addColorStop(1, "#281a192b");
+    g.fillStyle = vignette;
+    g.fillRect(0, 0, viewWidth, viewHeight);
+  }
+
+  function project(index) {
+    const [x, y] = location(index);
+    return {x:(x - cam.x) * cam.scale, y:(y - cam.y) * cam.scale};
+  }
+  function hit(p) {
+    let candidate = -1, distance = Infinity;
+    for (const i of visibleSlots()) {
+      const [x, y] = location(i);
+      const px = (x - cam.x) * cam.scale, py = (y - cam.y) * cam.scale;
+      const r = Math.max(23, (i === 0 ? 100 : 63) * cam.scale);
+      const d = Math.hypot(p.x - px, (p.y - py) * 1.25);
+      if (d < r && d < distance) {
+        candidate = i;
+        distance = d;
+      }
+    }
+    return candidate;
+  }
+  function position(e) {
+    const box = canvas.getBoundingClientRect();
+    return {x:e.clientX - box.left, y:e.clientY - box.top};
+  }
+  function midpoint() {
+    const [a, b] = Array.from(pointers.values());
+    return {x:(a.x + b.x) / 2, y:(a.y + b.y) / 2, spacing:Math.hypot(a.x - b.x, a.y - b.y)};
+  }
+  function setHover(next) {
+    if (hover === next) return;
+    hover = next;
+    canvas.style.cursor = mode ? "crosshair" : next < 0 ? "grab" : "pointer";
+    if (onHover) onHover(next);
+  }
+  function down(e) {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    canvas.setPointerCapture(e.pointerId);
+    const pos = position(e);
+    pointers.set(e.pointerId, pos);
+    if (pointers.size === 1) gesture = {start:pos, moved:false};
+    if (pointers.size === 2) {
+      gesture.moved = true;
+      gesture.pinch = midpoint();
+    }
+  }
+  function move(e) {
+    const pos = position(e), was = pointers.get(e.pointerId);
+    if (!was) {
+      pointer = e.pointerType === "mouse" ? pos : null;
+      if (e.pointerType === "mouse") setHover(hit(pos));
+      return;
+    }
+    pointers.set(e.pointerId, pos);
+    if (pointers.size === 1 && gesture) {
+      if (!gesture.moved && Math.hypot(pos.x - gesture.start.x, pos.y - gesture.start.y) > 5) {
+        gesture.moved = true;
+      }
+      if (gesture.moved) {
+        canvas.style.cursor = "grabbing";
+        pan(was.x - pos.x, was.y - pos.y);
+      }
+    } else if (pointers.size === 2 && gesture?.pinch) {
+      const next = midpoint(), last = gesture.pinch;
+      pan(last.x - next.x, last.y - next.y);
+      if (last.spacing > 12) zoom(next.spacing / last.spacing, next.x, next.y);
+      gesture.pinch = next;
+    }
+  }
+  function up(e) {
+    if (!pointers.has(e.pointerId)) return;
+    if (e.type === "pointerup" && pointers.size === 1 && gesture && !gesture.moved) {
+      const pos = position(e);
+      const id = hit(pos);
+      if (mode && onPlace) {
+        const x = cam.x + pos.x / cam.scale, y = cam.y + pos.y / cam.scale;
+        const node = graph ? Network.find(graph, x, y, 20 / cam.scale) : null;
+        onPlace({x, y, node, slot:id}, mode);
+      } else if (id >= 0) {
+        selection = id;
+        if (onSelect) onSelect(id);
+      }
+    }
+    pointers.delete(e.pointerId);
+    if (!pointers.size) gesture = null;
+    if (pointers.size === 1 && gesture) gesture.pinch = null;
+    canvas.style.cursor = mode ? "crosshair" : hover >= 0 ? "pointer" : "grab";
+  }
+  function key(e) {
+    const direction = {ArrowUp:[0,-72], ArrowDown:[0,72], ArrowLeft:[-72,0], ArrowRight:[72,0]}[e.key];
+    if (direction) {
+      e.preventDefault();
+      pan(...direction);
+    } else if (e.key === "+" || e.key === "=" || e.key === "-") {
+      e.preventDefault();
+      zoom(e.key === "-" ? 1 / 1.2 : 1.2);
+    } else if (e.key === "Home") {
+      e.preventDefault();
+      center();
+    }
+  }
+  function init(target, options = {}) {
+    canvas = target;
+    g = canvas.getContext("2d", {alpha:false});
+    onSelect = options.onSelect;
+    onHover = options.onHover;
+    onPlace = options.onPlace;
+    canvas.style.touchAction = "none";
+    canvas.style.cursor = "grab";
+    if (!canvas.hasAttribute("tabindex")) canvas.tabIndex = 0;
+    if (!staticWorld) scenery();
+    new ResizeObserver(() => { needsResize = true; }).observe(canvas);
+    canvas.addEventListener("pointerdown", down);
+    canvas.addEventListener("pointermove", move);
+    canvas.addEventListener("pointerup", up);
+    canvas.addEventListener("pointercancel", up);
+    canvas.addEventListener("lostpointercapture", up);
+    canvas.addEventListener("pointerleave", () => { if (!pointers.size) {pointer = null; setHover(-1);} });
+    canvas.addEventListener("wheel", e => {
+      e.preventDefault();
+      const p = position(e);
+      const delta = e.deltaY * (e.deltaMode === 1 ? 14 : e.deltaMode === 2 ? 600 : 1);
+      zoom(Math.exp(clamp(-delta * .0016, -.45, .45)), p.x, p.y);
+    }, {passive:false});
+    canvas.addEventListener("keydown", key);
+    resize();
+  }
+  function minimap(target, state) {
+    if (!target || !staticWorld || !target.clientWidth || !target.clientHeight) return;
+    const width = target.clientWidth, height = target.clientHeight, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const depth = extent(), scale = Math.min(width / WIDTH, height / depth);
+    const offsetX = (width - WIDTH * scale) / 2, offsetY = (height - depth * scale) / 2;
+    let info = minimaps.get(target);
+    if (!info) {
+      info = {};
+      minimaps.set(target, info);
+      target.addEventListener("click", e => {
+        const r = target.getBoundingClientRect();
+        centerAt((e.clientX-r.left-info.offsetX)/info.scale, (e.clientY-r.top-info.offsetY)/info.scale);
+      });
+      target.addEventListener("keydown", e => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          center();
+        }
+      });
+    }
+    const key = [width,height,dpr,depth,cam.x,cam.y,cam.scale,state?.chambers?.length,state?.network?.edges.length].join();
+    if (info.key === key) return;
+    Object.assign(info,{scale,offsetX,offsetY,key});
+    if (target.width !== Math.round(width*dpr) || target.height !== Math.round(height*dpr)) {
+      target.width = Math.round(width*dpr);
+      target.height = Math.round(height*dpr);
+    }
+    const ctx = target.getContext("2d");
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.fillStyle = "#453127";
+    ctx.fillRect(0,0,width,height);
+    ctx.drawImage(staticWorld,offsetX,offsetY,WIDTH*scale,BASE_DEPTH*scale);
+    ctx.setTransform(dpr*scale,0,0,dpr*scale,offsetX*dpr,offsetY*dpr);
+    ctx.lineWidth = 13;
+    ctx.strokeStyle = "#d8aa71";
+    for (const edge of graph?.edges || []) {
+      const a = nodes.get(edge.a), b = nodes.get(edge.b);
+      if (!a || !b) continue;
+      ctx.beginPath();
+      ctx.moveTo(a.x,a.y);
+      ctx.lineTo(b.x,b.y);
+      ctx.stroke();
+    }
+    for (const room of state?.chambers || []) {
+      const [x,y] = location(room.slot);
+      ellipse(ctx,x,y,room.slot === 0 ? 31 : 21,room.slot === 0 ? 23 : 15,room.slot === 0 ? "#f5c382" : "#ecab6d");
+    }
+    ctx.lineWidth = 1.25/scale;
+    ctx.strokeStyle = "#ffe6b7";
+    ctx.strokeRect(cam.x,cam.y,viewWidth/cam.scale,viewHeight/cam.scale);
+  }
+  return {
+    init, render, center, centerAt, pan, zoom, project, coords, minimap,
+    setSelection(index) {selection = index ?? -1;},
+    setMode(next) {mode = next || null; if (!mode) anchor = null; if (canvas)canvas.style.cursor = mode ? "crosshair" : "grab";},
+    setAnchor(id) {anchor = id;},
+    bounds() {return {minX:35,maxX:1615,minY:215,maxY:1190};}
+  };
+})();
+const Panels = (() => {
+  const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, character => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[character]);
+
+  const safeNumber = value => Number.isFinite(Number(value)) ? Number(value) : 0;
+  const labels = {
+    food: "Food", water: "Water", protein: "Protein", soil: "Soil", resin: "Resin", science: "Knowledge",
+    gather: "Forage", dig: "Excavate", nurse: "Tend brood", study: "Research",
+    queen: "Queen's chamber", worker: "Worker", builder: "Builder", soldier: "Soldier",
+    scout: "Scout", elite: "Elite"
+  };
+  const casteCounts = {worker: "workers", builder: "builders", soldier: "soldiers", scout: "scouts", elite: "elites"};
+  const phases = {egg: "Egg", larva: "Larva", pupa: "Pupa"};
+  const rooms = {
+    queen: "queen", nursery: "brood", brood: "brood", storage: "storage",
+    pantry: "storage", farm: "fungus", fungus: "fungus", garden: "fungus",
+    workshop: "chamber", lab: "science", laboratory: "science", library: "science",
+    barracks: "shield", guard: "shield", gate: "shield", tunnel: "chamber",
+    resin: "resin", vault: "storage"
+  };
+  const roleIcons = {gather: "food", water: "water", dig: "soil", nurse: "brood", study: "science"};
+  const autoIcons = {brood: "brood", jobs: "worker", repair: "shield"};
+
+  function render(tab, context) {
+    const {s, v, selectedSlot, icon} = context;
+    const data = Game.data;
+    const number = context.fmt || (value => new Intl.NumberFormat("en-US", {maximumFractionDigits: 1}).format(value));
+    const rateNumber = new Intl.NumberFormat("en-US", {maximumFractionDigits: 2});
+    const duration = context.duration || (seconds => seconds < 60 ? Math.ceil(seconds) + " s" : Math.ceil(seconds / 60) + " min");
+    const count = value => escapeHtml(number(safeNumber(value)));
+    const time = value => escapeHtml(duration(safeNumber(value)));
+    const glyph = (name, size = 17) => typeof icon === "function" ? icon(name, size) : "";
+    const quote = (action, ...args) => Game.quote(action, ...args) || {ok: false};
+    const nameOf = (entry, id) => entry?.name || labels[id] || id;
+    const reason = q => !q?.ok && q?.reason ? `<p class="reason">${escapeHtml(q.reason)}</p>` : "";
+
+    function button(action, args, label, options = {}) {
+      const cls = ["btn", options.style || "ghost", options.wide ? "wide" : ""].filter(Boolean).join(" ");
+      const q = options.quote || quote(action, ...args);
+      const aria = options.aria ? ` aria-label="${escapeHtml(options.aria)}"` : "";
+      const confirm = options.confirm ? ` data-confirm="${escapeHtml(options.confirm)}"` : "";
+      const title = options.title || (q.ok ? "" : q.reason);
+      return `<button type="button" class="${cls}" data-action="${escapeHtml(action)}" data-args="${escapeHtml(JSON.stringify(args))}"${aria}${confirm}${title ? ` title="${escapeHtml(title)}"` : ""}${q.ok ? "" : " disabled"}>${options.glyph ? glyph(options.glyph, 16) : ""}${escapeHtml(label)}</button>`;
+    }
+
+    function costList(cost, seconds, mode = "cost") {
+      const entries = Object.entries(cost || {}).filter(([, value]) => Number(value) > 0);
+      if (!entries.length && !(seconds > 0)) return "";
+      return `<div class="costs">${entries.map(([key, amount]) => {
+        const name = nameOf(data.resources?.[key], key);
+        const low = mode === "cost" && safeNumber(s.resources[key]) < safeNumber(amount);
+        const amountLabel = (mode === "cost" ? "" : "+") + (mode === "rate" ? rateNumber.format(amount) + "/s" : count(amount));
+        return `<span class="cost${low ? " resource-short" : ""}" title="${escapeHtml(name)}">${glyph(key, 14)}<span aria-label="${amountLabel} ${escapeHtml(name)}">${amountLabel}</span></span>`;
+      }).join("")}${seconds > 0 ? `<span class="cost" title="Duration">${glyph("clock", 14)}<span>${time(seconds)}</span></span>` : ""}</div>`;
+    }
+
+    function heading(title, description, symbol) {
+      return `<div class="panel-intro">${symbol ? `<span class="icon-tile" aria-hidden="true">${glyph(symbol, 21)}</span>` : ""}<div><h2 class="panel-title">${escapeHtml(title)}</h2><p class="lede">${escapeHtml(description)}</p></div></div>`;
+    }
+
+    function section(title, summary, contents) {
+      const tag = summary ? `<span class="badge">${escapeHtml(summary)}</span>` : "";
+      return `<section class="panel-section"><div class="section-head"><h3 class="section-label">${escapeHtml(title)}</h3>${tag}</div>${contents}</section>`;
+    }
+
+    function card({symbol, title, description, badge, classes = "", costs = "", extra = "", controls = "", note = ""}) {
+      return `<article class="action-card${classes ? " " + classes : ""}"><div class="card-head"><span class="icon-tile" aria-hidden="true">${glyph(symbol, 20)}</span><div class="card-copy"><h4 class="card-title">${escapeHtml(title)}</h4>${description ? `<p class="muted">${escapeHtml(description)}</p>` : ""}</div>${badge ? `<span class="badge">${escapeHtml(badge)}</span>` : ""}</div>${extra}${costs || controls ? `<div class="card-actions">${costs}${controls}</div>` : ""}${note}</article>`;
+    }
+
+    function progress(value, max, label) {
+      const percent = max > 0 ? Math.max(0, Math.min(100, 100 * safeNumber(value) / safeNumber(max))) : 0;
+      return `<div class="progress-track" role="progressbar" aria-label="${escapeHtml(label)}" aria-valuenow="${Math.round(percent)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${percent.toFixed(2)}%"></i></div>`;
+    }
+
+    function entry(queue, item, title) {
+      const full = safeNumber(item.duration), elapsed = safeNumber(item.progress);
+      const speed = {brood: v.broodSpeed, building: v.buildSpeed, research: v.researchSpeed, expedition: v.expeditionSpeed}[queue] || 1;
+      const remaining = Math.max(0, full - elapsed) / speed;
+      const args = [queue, item.id];
+      const q = quote("cancel", ...args);
+      const phase = queue === "brood" && (phases[item.phase] || (elapsed < full / 3 ? "Egg" : elapsed < 2 * full / 3 ? "Larva" : "Pupa"));
+      return `<div class="queue-entry action-card compact"><div class="card-head"><div class="card-copy"><h4 class="card-title">${escapeHtml(title)}</h4><p class="muted">${phase ? phase + " · " : ""}${time(remaining)} remaining</p></div>${q.ok ? button("cancel", args, "", {style: "mini ghost", glyph: "x", aria: "Cancel " + title, title: "Cancel", quote: q}) : ""}</div>${progress(elapsed, full, title)}</div>`;
+    }
+
+    function broodCard(kind) {
+      const info = data.brood?.[kind];
+      if (!info) return "";
+      const q = quote("brood", kind);
+      const title = nameOf(info, kind);
+      return card({
+        symbol: kind, title, description: info.desc, classes: kind === "worker" ? "featured" : "",
+        costs: costList(q.cost || info.cost, q.duration ?? info.duration),
+        controls: button("brood", [kind], "Lay egg", {
+          style: kind === "worker" ? "primary" : "ghost", aria: "Lay " + kind + " egg", quote: q
+        }),
+        note: reason(q)
+      });
+    }
+
+    function slotSelector(total, selected) {
+      if (!total) return "";
+      const first = Math.max(0, Math.floor(selected / 18) * 18);
+      const shown = Array.from({length: Math.min(18, total - first)}, (_, offset) => first + offset);
+      const jump = (index, direction) => `<button type="button" class="slot-chip" data-slot="${escapeHtml(index)}" aria-label="${direction === "back" ? "Previous chambers" : "More chambers"}">${direction === "back" ? "‹" : "›"}</button>`;
+      const chips = shown.map(index => {
+        const room = s.chambers.find(chamber => chamber.slot === index);
+        const planned = s.building.find(chamber => chamber.slot === index);
+        const type = room?.type || planned?.type;
+        const label = type ? nameOf(data.chambers[type], type) : "Empty building site";
+        const iconName = planned && !room ? "clock" : rooms[type] || (type ? "chamber" : "plus");
+        return `<button type="button" class="slot-chip ${type ? "occupied" : "vacant"}${selected === index ? " current" : ""}" data-slot="${escapeHtml(index)}" aria-pressed="${selected === index}" aria-label="${escapeHtml(label)}, site ${escapeHtml(index + 1)}" title="${escapeHtml(label)}">${glyph(iconName, 16)}<span>${escapeHtml(index + 1)}</span></button>`;
+      }).join("");
+      return `<div class="slot-list" aria-label="Chambers and building sites">${first > 0 ? jump(first - 1, "back") : ""}${chips}${first + shown.length < total ? jump(first + shown.length, "next") : ""}</div>`;
+    }
+
+    function roomDetails(index) {
+      const room = s.chambers.find(chamber => chamber.slot === index);
+      const planned = s.building.find(chamber => chamber.slot === index);
+      if (!room && planned) return entry("building", planned, nameOf(data.chambers[planned.type], planned.type));
+      if (room) {
+        const info = data.chambers[room.type];
+        const q = quote("upgrade", room.id);
+        const title = nameOf(info, room.type);
+        return card({
+          symbol: rooms[room.type] || "chamber", title, description: info?.desc, badge: "Level " + room.level,
+          costs: costList(q.cost, q.duration),
+          controls: button("upgrade", [room.id], "Upgrade", {aria: "Upgrade " + title, quote: q}),
+          note: reason(q)
+        });
+      }
+      const choices = Object.entries(data.chambers).filter(([id]) => id !== "queen").map(([id, info]) => {
+        const q = quote("build", id, index);
+        return {id, info, q};
+      });
+      choices.sort((first, second) => Number(Boolean(second.q.ok)) - Number(Boolean(first.q.ok)));
+      return `<p class="lede">Choose a chamber for site ${escapeHtml(index + 1)}.</p>${choices.map(({id, info, q}) => card({
+        symbol: rooms[id] || "chamber", title: nameOf(info, id), description: info.desc,
+        costs: costList(q.cost || info.cost, q.duration ?? info.duration),
+        controls: button("build", [id, index], "Build", {style: q.ok ? "primary" : "ghost", aria: "Build " + nameOf(info, id), quote: q}),
+        note: reason(q)
+      })).join("")}`;
+    }
+
+    function nest() {
+      const inhabitants = Object.values(casteCounts).reduce((total, key) => total + safeNumber(s.population[key]), 1);
+      const total = Math.max(0, Math.floor(safeNumber(v.slots)));
+      const selected = Number.isInteger(selectedSlot) && selectedSlot >= 0 && selectedSlot < total ? selectedSlot : 0;
+      const brood = s.brood.map(item => entry("brood", item, nameOf(data.brood[item.kind], item.kind))).join("");
+      const buildQueue = s.building.filter(item => item.slot !== selected || s.chambers.some(room => room.slot === selected)).map(item =>
+        entry("building", item, nameOf(data.chambers[item.type], item.type) + (item.level > 1 ? " level " + item.level : ""))).join("");
+      const occupied = Object.entries(casteCounts).filter(([, key]) => safeNumber(s.population[key]) > 0);
+      const population = occupied.length ? `<div class="costs caste-counts" aria-label="Colony castes">${occupied.map(([kind, key]) =>
+        `<span class="cost" title="${labels[kind]}">${glyph(kind, 15)}<span aria-label="${count(s.population[key])} ${s.population[key] === 1 ? kind : key}">${count(s.population[key])}</span></span>`).join("")}</div>` : "";
+      const basic = ["worker", "builder"].filter(kind => data.brood[kind]).map(broodCard).join("");
+      const advanced = Object.keys(data.brood).filter(kind => kind !== "worker" && kind !== "builder").map(broodCard).join("");
+      const guide = inhabitants === 1 && !s.brood.length ? "Lay your first worker egg to begin gathering and digging." : "Raise specialized ants and make room for a growing colony.";
+      return heading("Brood & chambers", guide, "queen")
+        + section("Nursery", inhabitants + " / " + (v.maxPopulation + 1) + " ants", population + brood + basic)
+        + section("Chambers", s.chambers.length + " / " + total + " built",
+          slotSelector(total, selected) + (total ? roomDetails(selected) : "") + buildQueue)
+        + (advanced ? section("Specialized brood", "", advanced) : "");
+    }
+
+    function jobs() {
+      const note = s.population.workers || s.population.builders ? "Assign idle ants to keep supplies flowing." : "Raise a worker in the nursery to begin assigning jobs.";
+      const roles = Object.entries(data.jobs).map(([id, info]) => {
+        const assigned = safeNumber(s.jobs[id]);
+        const less = quote("job", id, -1), more = quote("job", id, 1);
+        const title = nameOf(info, id);
+        return `<article class="job-row action-card"><span class="icon-tile" aria-hidden="true">${glyph(roleIcons[id] || "worker", 18)}</span><div class="card-copy"><h4 class="card-title">${escapeHtml(title)}</h4><p class="muted">${escapeHtml(info.desc)}</p>${v.freeWorkers > 0 ? reason(more) : ""}</div><div class="job-controls">${button("job", [id, -1], "−", {style: "mini ghost", aria: "Reduce " + title, quote: less})}<span class="job-count" aria-label="${assigned} assigned">${assigned}</span>${button("job", [id, 1], "+", {style: "mini ghost", aria: "Increase " + title, quote: more})}</div></article>`;
+      }).join("");
+      const automation = Object.entries(data.automation).map(([id, info]) => {
+        const q = quote("automation", id), enabled = Boolean(s.automation[id]);
+        const title = nameOf(info, id);
+        return card({
+          symbol: autoIcons[id] || "settings", title, description: info.desc, badge: enabled ? "On" : "Off", classes: enabled ? "ready" : "",
+          controls: button("automation", [id], enabled ? "Disable" : "Enable", {aria: (enabled ? "Disable " : "Enable ") + title, quote: q}),
+          note: reason(q)
+        });
+      }).join("");
+      const trails = Object.entries(data.pheromones || {}).map(([id, info]) => {
+        const enabled = s.pheromone === id, key = enabled ? "none" : id;
+        const q = quote("pheromone", key), title = nameOf(info, id);
+        return card({
+          symbol: id === "forage" ? "food" : id === "guard" ? "shield" : roleIcons[id] || "brood",
+          title, description: info.desc, badge: enabled ? "Active" : "", classes: enabled ? "ready" : "",
+          controls: button("pheromone", [key], enabled ? "Clear trail" : "Lay trail", {aria: (enabled ? "Clear " : "Lay ") + title, quote: q}),
+          note: reason(q)
+        });
+      }).join("");
+      return heading("Worker allocation", note, "worker") + section("Assignments", v.freeWorkers + " idle", roles)
+        + (automation ? section("Automation", "", automation) : "") + (trails ? section("Pheromone trails", "", trails) : "");
+    }
+
+    function research() {
+      const queue = s.researchQueue;
+      const technologies = ResearchTree.render({research: data.research, researched: s.researched, queue, quote, card, button, costList, reason, escapeHtml});
+      const active = queue ? section("Research in progress", "", entry("research", queue, nameOf(data.research[queue.id], queue.id))) : "";
+      return heading("Research tree", "Unlock new chambers, stronger castes and colony automation.", "science") + active
+        + section("Technologies", Object.values(s.researched).filter(Boolean).length + " researched", technologies);
+    }
+
+    function territoryHas(id) {
+      const owned = s.territory.unlocked;
+      return Array.isArray(owned) ? owned.includes(id) : Boolean(owned?.[id]);
+    }
+
+    function outposts() {
+      const options = Object.entries(data.outposts || {});
+      if (!options.length) return "";
+      const cards = options.map(([id, info]) => {
+        const outpost = s.goals?.outposts?.[id];
+        const building = Boolean(outpost && outpost.remaining > 0);
+        const q = outpost ? {ok: false} : quote("outpost", id);
+        const title = nameOf(info, id);
+        const extra = building ? progress(outpost.total - outpost.remaining, outpost.total, title)
+          : outpost ? costList(info.rates, 0, "rate") : "";
+        return card({
+          symbol: "chamber", title, description: info.desc, classes: outpost && !building ? "ready" : "",
+          badge: building ? duration(outpost.remaining) + " remaining" : outpost ? "Producing" : "",
+          extra, costs: outpost ? "" : costList(q.cost || info.cost, q.duration ?? info.duration),
+          controls: outpost ? "" : button("outpost", [id], "Establish", {
+            style: q.ok ? "primary" : "ghost", aria: "Establish " + title, quote: q
+          }),
+          note: outpost ? "" : reason(q)
+        });
+      }).join("");
+      return section("Outposts", "", cards);
+    }
+
+    function legacy() {
+      const info = data.prestige;
+      if (!info) return "";
+      const q = quote("prestige");
+      const {cycles = 0, points = 0} = s.goals?.prestige || {};
+      return section("Legacy", cycles ? cycles + " lineages" : "", card({
+        symbol: "queen", title: info.name || "Prestige", description: info.desc,
+        badge: points ? count(points) + " legacy points" : "",
+        controls: button("prestige", [], "Begin new lineage", {
+          style: q.ok ? "primary" : "ghost", confirm: "prestige", quote: q
+        }),
+        note: q.ok ? `<p class="muted">Reward +${count(q.rewardPoints)} lineage ${q.rewardPoints === 1 ? "point" : "points"}.</p>` : reason(q)
+      }));
+    }
+
+    function map() {
+      const zones = Object.entries(data.zones).map(([id, info]) => {
+        const owned = territoryHas(id);
+        const active = s.territory.active === id;
+        const action = owned ? "zone" : "expand";
+        const q = active ? {ok: false} : quote(action, id);
+        const title = nameOf(info, id);
+        return card({
+          symbol: info.icon || "map", title, description: info.desc,
+          badge: active ? "Active" : owned ? "Controlled" : "", classes: active ? "ready" : "",
+          costs: owned || active ? "" : costList(q.cost || info.cost, q.duration ?? info.duration),
+          controls: active ? "" : button(action, [id], owned ? "View" : "Expand", {style: q.ok && !owned ? "primary" : "ghost", aria: (owned ? "View " : "Expand into ") + title, quote: q}),
+          note: active || owned ? "" : reason(q)
+        });
+      }).join("");
+
+      const explore = quote("explore");
+      const expedition = s.expedition;
+      const depth = safeNumber(s.territory.depth);
+      const expeditionContents = expedition ? entry("expedition", expedition, "Deep expedition") : card({
+        symbol: "explore", title: "Deep expedition", description: "Send scouts deeper for new deposits and more room to build.",
+        badge: depth ? "Depth " + count(depth) : "", costs: costList(explore.cost, explore.duration),
+        controls: button("explore", [], "Depart", {style: explore.ok ? "primary" : "ghost", aria: "Launch expedition", quote: explore}),
+        note: reason(explore)
+      });
+
+      const defense = s.defense;
+      const guard = quote("defend"), repair = quote("repair");
+      const integrity = Math.max(0, Math.min(100, safeNumber(defense.integrity)));
+      const threat = safeNumber(v.threat ?? defense.threat), raidIn = safeNumber(defense.raidAt) - safeNumber(s.time);
+      const guardStatus = raidIn > 0 ? "Raid in " + duration(raidIn) : "Quiet";
+      const guardContents = card({
+        symbol: "shield", title: "Nest guard", description: "Soldiers and fortified chambers defend the colony automatically.",
+        badge: guardStatus, classes: raidIn > 0 ? "danger" : "",
+        extra: `<p class="status-line muted">${count(integrity)}% integrity · ${count(v.power)} power · ${count(defense.wins)} repelled${raidIn > 0 ? " · " + count(threat) + " enemy strength" : ""}</p>${progress(integrity, 100, "Nest integrity")}`,
+        costs: costList(guard.ok ? guard.cost : integrity < 100 ? repair.cost : null),
+        controls: button("repair", [], "Repair", {quote: repair}) + button("defend", [], "Counterattack", {quote: guard}),
+        note: raidIn > 0 ? reason(guard) : ""
+      });
+
+      return heading("Territory & defense", "Expand into new biomes and defend the nest.", "map")
+        + section("Nest defense", "", guardContents) + section("Biomes", "", zones)
+        + section("Exploration", "", expeditionContents) + outposts() + legacy();
+    }
+
+    function achievements() {
+      const options = Object.entries(data.achievements || {});
+      if (!options.length) return "";
+      const earned = s.goals?.achievements || [], claimed = s.goals?.claimed || [];
+      const sorted = options.slice().sort(([first], [second]) =>
+        Number(earned.includes(second) && !claimed.includes(second)) - Number(earned.includes(first) && !claimed.includes(first)));
+      const cards = sorted.map(([id, info]) => {
+        const complete = earned.includes(id), collected = claimed.includes(id);
+        const q = quote("achievement", id);
+        const title = nameOf(info, id);
+        return card({
+          symbol: complete ? "check" : "lock", title, description: info.desc,
+          classes: complete ? "ready" : "", badge: collected ? "Claimed" : complete ? "Unlocked" : "",
+          costs: collected ? "" : costList(info.reward, 0, "reward"),
+          controls: complete && !collected ? button("achievement", [id], "Claim", {
+            style: "primary", aria: "Claim " + title, quote: q
+          }) : "",
+          note: complete && !collected ? reason(q) : ""
+        });
+      }).join("");
+      return section("Achievements", earned.length + " / " + options.length + " unlocked", cards);
+    }
+
+    function log() {
+      const events = s.events.slice(0, 60).map(event => {
+        const type = event.type;
+        const identifier = ["warn", "danger", "raid", "attack", "loss"].includes(type) ? "shield"
+          : ["success", "research", "build", "brood", "expand", "complete"].includes(type) ? "check" : "log";
+        const since = Math.max(0, s.time - safeNumber(event.time));
+        const when = since < 10 ? "Just now" : time(since) + " ago";
+        return `<li class="event-row"><span class="icon-tile" aria-hidden="true">${glyph(identifier, 17)}</span><div class="card-copy"><p class="event-text">${escapeHtml(event.text)}</p><p class="muted">${when}</p></div></li>`;
+      }).join("");
+      return heading("Colony journal", "Review milestones, raids and discoveries.", "log") + achievements() + section("Recent events", "",
+        events ? `<ol class="event-list">${events}</ol>` : '<p class="empty">No events recorded.</p>');
+    }
+
+    const tabs = {nest, jobs, research, map, log};
+    return (tabs[tab] || nest)();
+  }
+  return {render};
+})();
+const ResearchTree = (() => {
+  function parentsOf(requirements, research) {
+    const known = id => typeof id === "string" && Object.hasOwn(research, id);
+    if (known(requirements)) return [requirements];
+    if (Array.isArray(requirements)) return [...new Set(requirements.filter(known))];
+    if (!requirements || typeof requirements !== "object") return [];
+    return [...new Set(Object.entries(requirements).flatMap(([key, value]) => {
+      if (known(key)) return value ? [key] : [];
+      if (known(value)) return [value];
+      return Array.isArray(value) ? value.filter(known) : [];
+    }))];
+  }
+
+  function orderResearch(research) {
+    const graph = new Map(Object.entries(research).map(([id, info]) => [
+      id, {id, info, parents: parentsOf(info.requires, research)}
+    ]));
+    const depths = new Map(), visiting = new Set();
+
+    function depthOf(id) {
+      if (depths.has(id)) return depths.get(id);
+      if (visiting.has(id)) return 0;
+      visiting.add(id);
+      const depth = graph.get(id).parents.reduce((max, parent) => Math.max(max, 1 + depthOf(parent)), 0);
+      visiting.delete(id);
+      depths.set(id, depth);
+      return depth;
+    }
+
+    const tiers = [];
+    for (const [id, node] of graph) {
+      const depth = depthOf(id);
+      (tiers[depth] ||= []).push(node);
+    }
+    return tiers;
+  }
+
+  function render({research, researched, queue, quote, card, button, costList, reason, escapeHtml}) {
+    const active = queue?.id;
+    const complete = id => Boolean(researched?.[id]) && !research[id].repeatable;
+    const tierMarkup = orderResearch(research).map((tier, index) => {
+      const nodes = tier.map(({id, info, parents}) => {
+        const finished = complete(id);
+        const running = id === active;
+        const idle = !finished && !running;
+        const q = idle ? quote("research", id) : null;
+        const title = info.name || id;
+        const prerequisites = parents.length ? `<div class="research-prereqs"><span>Requires</span>${parents.map(parent => {
+          const known = Boolean(researched?.[parent]);
+          const state = known ? "Complete" : "Missing";
+          return `<span class="research-prereq${known ? " met" : " missing"}" title="${state}">${escapeHtml(research[parent].name || parent)}<span class="sr-only"> (${state})</span></span>`;
+        }).join("")}</div>` : "";
+
+        return `<li class="research-node">${card({
+          symbol: info.icon || "science",
+          title, description: info.desc,
+          badge: finished ? "Researched" : running ? "In progress" : "",
+          classes: finished ? "ready" : "",
+          extra: prerequisites,
+          costs: idle ? costList(q.cost || info.cost, q.duration ?? info.duration) : "",
+          controls: idle ? button("research", [id], "Research", {
+            style: q.ok ? "primary" : "ghost", aria: "Research " + title, quote: q
+          }) : "",
+          note: idle ? reason(q) : ""
+        })}</li>`;
+      }).join("");
+      return `<li class="research-tier"><div class="research-tier-heading"><span class="research-tier-dot" aria-hidden="true"></span><h4 class="research-tier-label">${index ? "Tier " + (index + 1) : "Foundations"}</h4></div><ul class="research-branch">${nodes}</ul></li>`;
+    }).join("");
+
+    return `<ol class="research-tree" aria-label="Technology prerequisites">${tierMarkup}</ol>`;
+  }
+
+  return {render};
+})();
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const icons = {
+    ant: '<ellipse cx="12" cy="6" rx="2.6" ry="3"/><ellipse cx="12" cy="12" rx="2.5" ry="2.9"/><ellipse cx="12" cy="18.2" rx="3.5" ry="4"/><path d="M10 4 7 1M14 4l3-3M10 10 5 7 3 8m7 4-5 1-2 2m7 0-4 3-1 3m9-11 5-3 2 1m-7 4 5 1 2 2m-7 0 4 3 1 3"/>',
+    food: '<path d="M20 3C10 2 4 7 5 13c1 6 13 8 15-10ZM4 21l11-12m-5 6-1-5m1 5 5-1"/>',
+    water: '<path d="M12 2c-2 4-6.5 8-6.5 13a6.5 6.5 0 0 0 13 0C18.5 10 14 6 12 2Z"/><path d="M8.5 15a3.5 3.5 0 0 0 2 3.2"/>',
+    protein: '<path d="M7 6c2-3 7-3 10 0s4 8 1 12c-3 3-6 2-8 0l-2-2c-2-2-4-1-5-3-1-3 2-4 4-7Z"/><path d="M11 8c2-1 5 1 5 3s-2 3-4 2-2-4-1-5Z"/>',
+    soil: '<path d="m3 16 4-8 4 1 4-4 6 11v4H3ZM4 16h16M8 11l1 2m6-4 1 2"/>',
+    resin: '<path d="m11 2 5 5 4 9-5 5H8l-4-6 3-7Zm0 0 2 9-5 10m5-10 7 5m-7-5-6-3"/>',
+    science: '<path d="M9 3h6m-5 0v7l-6 8a2 2 0 0 0 2 3h12a2 2 0 0 0 2-3l-6-8V3M7 15h10m-7 3h1m3-2h1"/>',
+    settings: '<path d="m10 3 4 0 .7 3 2.4 1.4 2.8-.9 2 3.4-2.1 2.1v2.6l2.1 2.1-2 3.4-2.8-.9-2.4 1.4-.7 3h-4l-.7-3L7 19l-2.8.9-2-3.4 2.1-2.1v-2.6L2.2 9.7l2-3.4 2.8.9 2.3-1.4Z" transform="translate(0,-1) scale(1,.96)"/><circle cx="12" cy="12" r="3"/>',
+    pause: '<path d="M9 5v14m6-14v14" stroke-width="2.5"/>',
+    play: '<path d="M8 4l12 8-12 8Z" fill="currentColor" stroke="none"/>',
+    'map-pin': '<path d="M12 22c2-4 7-7.5 7-13A7 7 0 0 0 5 9c0 5.5 5 9 7 13Z"/><circle cx="12" cy="9" r="2.1"/>',
+    sun: '<circle cx="12" cy="12" r="4.3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/>',
+    terrain: '<path d="m2 8 5-4 5 4 6-3 4 3M2 12l5-3 5 3 6-2 4 2M2 17l5-3 5 3 6-2 4 2M2 21h20"/>',
+    minus: '<path d="M5 12h14"/>',
+    plus: '<path d="M5 12h14M12 5v14"/>',
+    center: '<circle cx="12" cy="12" r="6"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/><circle cx="12" cy="12" r="1"/>',
+    move: '<path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3m12-6 3 3-3 3"/>',
+    worker: '<path d="m3 20 9-9m-4-3c3-4 8-5 12-4l1 3c-4-.5-9 2-11 6l-2-1-2-2 2-2Z"/><path d="m13 13 2 2m-6 3 2 2"/>',
+    shield: '<path d="M12 22S4 18 4 10V5l8-3 8 3v5c0 8-8 12-8 12Z"/><path d="M12 6v11m-4-5 4 4 4-4"/>',
+    compass: '<circle cx="12" cy="12" r="9"/><path d="m16 8-2 6-6 2 2-6Z"/>',
+    branch: '<path d="M5 5v14m0-7h8a3 3 0 0 0 3-3V6m-3 6a3 3 0 0 1 3 3v3"/><circle cx="16" cy="4" r="2"/><circle cx="16" cy="20" r="2"/><circle cx="5" cy="4" r="2"/><circle cx="5" cy="20" r="2"/>',
+    chamber: '<path d="M2 17c0-6 4-11 10-11s10 5 10 11v3H2Zm6 3v-4h8v4M12 6V3"/>',
+    map: '<path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2ZM9 3v16m6-14v16"/>',
+    log: '<path d="M4 3h14a2 2 0 0 1 2 2v16H6a2 2 0 0 1-2-2Zm3 1v15m3-11h7m-7 4h7m-7 4h5"/>',
+    help: '<circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 2.8c-1 .4-1 1.2-1 2.2m0 3h.01"/>',
+    x: '<path d="m6 6 12 12M18 6 6 18"/>',
+    queen: '<path d="m3 7 5 4 4-7 4 7 5-4-2 11H5ZM5 21h14"/>',
+    egg: '<path d="M18 15c0 4-3 6-6 6s-6-2-6-6S9 3 12 3s6 8 6 12Z"/>',
+    storage: '<path d="M4 6h16v13H4Zm0 4h16m-11 3h6M3 4h18"/>',
+    fungus: '<path d="M3 13c0-6 4-9 9-9s9 3 9 9ZM9 13l-1 6c2 2 6 2 8 0l-1-6m-8-4h.01m5-2h.01m4 3h.01"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/>',
+    lock: '<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/>',
+    check: '<path d="m5 12 5 5 9-10"/>',
+    arrow: '<path d="M4 12h15m-5-5 5 5-5 5"/>',
+    trophy: '<path d="M7 3h10v7a5 5 0 0 1-10 0Zm0 2H3v3a4 4 0 0 0 4 4m10-7h4v3a4 4 0 0 1-4 4m-5 3v6m-4 0h8"/>',
+    pheromone: '<path d="M3 19C12 19 5 5 15 5h4m-4-3 4 3-4 3m-2 11h7m-3-3 3 3-3 3"/>',
+  };
+  const iconAliases = {builder:'worker',soldier:'shield',elite:'shield',scout:'compass',explore:'compass',brood:'egg',nursery:'egg',pantry:'storage',vault:'storage',lab:'science',farm:'fungus',guard:'shield',barracks:'shield',workshop:'worker',crown:'queen',automation:'branch',journal:'log',search:'compass',award:'trophy',warning:'shield',research:'science',build:'worker',gather:'food',dig:'soil',nurse:'egg',study:'science',achievements:'trophy',achievement:'trophy',outpost:'map-pin'};
+  function icon(name, size = 17) {
+    return `<svg width="${Number(size)||17}" height="${Number(size)||17}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[iconAliases[name] || name] || icons.chamber}</svg>`;
+  }
+  for (const element of document.querySelectorAll('[data-icon]')) element.innerHTML = icon(element.dataset.icon);
+  const number = new Intl.NumberFormat('en', {maximumFractionDigits: 1});
+  const compact = new Intl.NumberFormat('en', {notation: 'compact', maximumFractionDigits: 1});
+  const fmt = (value) => Number.isFinite(Number(value)) ? (Math.abs(value) >= 1e4 ? compact : number).format(value) : '–';
+  function duration(seconds) {
+    const n = Math.max(0, Math.ceil(Number(seconds) || 0));
+    if (n >= 3600) return `${Math.floor(n/3600)}h ${Math.floor(n%3600/60)}m`;
+    if (n >= 60) return `${Math.floor(n/60)}m ${n%60}s`;
+    return `${n}s`;
+  }
+
+  const resources = Object.keys(Game.data.resources);
+  $('resources').innerHTML = resources.map(id => `<div class="resource" data-resource="${id}"><span class="resource-symbol">${icon(id,16)}</span><div class="resource-info"><span class="resource-name">${Game.data.resources[id].name}</span><div class="resource-amount"><span id="res-${id}">0</span><small id="cap-${id}"></small></div></div></div>`).join('');
+  const placeable = Object.entries(Game.data.chambers).filter(([, detail]) => !detail.upgradeOnly);
+  $('room-type').innerHTML = placeable.map(([id,item])=>`<option value="${id}">${item.name}</option>`).join('');
+  const tabs = Array.from(document.querySelectorAll('[role=tab]'));
+  const panel = $('panel');
+  let activeTab = 'nest', selectedSlot = 0, placement = null, anchor = null;
+  let speed = [1,2,3].includes(Game.state.settings.speed) ? Game.state.settings.speed : 1;
+  let lastSpeed = speed, panelHTML = '', saveFlash = 0, audio = null, pointerOnPanel = false;
+  let previousEvent = Game.state.events[0], loadedAway = false, hiddenAt = 0;
+  let lastTick = null, simDelta = 0, renderAt = 0, savedAt = 0, miniAt = 0;
+  let motionTime = 0, returnToHome = null;
+  const prefersMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const dialogs = ['home','settings','help','prestige'];
+
+  function updateText(element, text) {
+    const el = typeof element === 'string' ? $(element) : element;
+    if (el.textContent !== String(text)) el.textContent = text;
+  }
+
+  const Platform = (() => {
+    let sdk, ready = false, running = false, wanted = false;
+    function setPlaying(next) {
+      wanted = next;
+      if (!ready || next === running) return;
+      running = next;
+      try {
+        const event = next ? sdk.game.gameplayStart() : sdk.game.gameplayStop();
+        Promise.resolve(event).catch(() => {});
+      } catch (_) {}
+    }
+    async function init() {
+      sdk = window.CrazyGames?.SDK;
+      if (!sdk || typeof sdk.init !== 'function' || typeof sdk.game?.gameplayStart !== 'function' || typeof sdk.game?.gameplayStop !== 'function') return;
+      try {
+        await sdk.init();
+        ready = true;
+        setPlaying(wanted);
+      } catch (_) {}
+    }
+    return {init,setPlaying};
+  })();
+
+  function sound(kind) {
+    if (!Game.state.settings.sound) return;
+    try {
+      const Context = window.AudioContext || window.webkitAudioContext;
+      if (!Context) return;
+      audio ||= new Context();
+      if (audio.state === 'suspended') audio.resume().catch(()=>{});
+      const start = audio.currentTime;
+      const tones = {good:[370,555], tap:[320], bad:[154,128], raid:[190,145,116]}[kind] || [320];
+      tones.forEach((frequency,i)=>{
+        const oscillator = audio.createOscillator(), gain = audio.createGain(), at = start+i*.065;
+        oscillator.type = 'sine'; oscillator.frequency.value = frequency;
+        gain.gain.setValueAtTime(.0001,at); gain.gain.exponentialRampToValueAtTime(.052,at+.013); gain.gain.exponentialRampToValueAtTime(.0001,at+.105);
+        oscillator.connect(gain); gain.connect(audio.destination); oscillator.start(at); oscillator.stop(at+.115);
+      });
+    } catch (_) {}
+  }
+
+  function notice(text, bad = false, ms = 4700) {
+    if (!text) return;
+    const container = $('notices');
+    while (container.childElementCount >= 3) container.firstElementChild.remove();
+    const item = document.createElement('div');
+    item.className = 'notice' + (bad ? ' danger' : '');
+    item.textContent = text;
+    container.append(item);
+    setTimeout(()=>item.remove(),ms);
+  }
+
+  function save(fromButton=false) {
+    const result = Game.save();
+    const ok = result !== false && result?.ok !== false;
+    $('save-status').dataset.state = ok ? 'ready' : 'warning';
+    if (ok) {saveFlash = performance.now() + 2200; updateText('save-label','Progress saved');}
+    else updateText('save-label','Save unavailable');
+    if (fromButton) notice(ok ? 'Colony saved.' : 'The browser is blocking local saves. Export a backup.', !ok);
+    return ok;
+  }
+
+  function syncPlay() {
+    const blocked = dialogs.some(id => $(id).open);
+    const playing = !blocked && !document.hidden && speed > 0;
+    Platform.setPlaying(playing);
+    $('world-status').dataset.state = playing ? 'active' : 'paused';
+    updateText($('world-status').lastElementChild, playing ? 'Colony active' : 'Colony paused');
+    const pause = $('pause'), paused = speed === 0;
+    pause.innerHTML = icon(paused?'play':'pause',15);
+    pause.setAttribute('aria-label', paused?'Resume':'Pause');
+    pause.title = paused?'Resume (Space)':'Pause (Space)';
+    pause.setAttribute('aria-pressed',String(paused));
+    for (const button of document.querySelectorAll('[data-speed]')) button.setAttribute('aria-pressed',String(Number(button.dataset.speed)===speed));
+    return playing;
+  }
+
+  function chooseSpeed(next) {
+    speed = next;
+    if (next) {lastSpeed = next; Game.state.settings.speed = next;}
+    syncPlay();
+  }
+
+  function tabTo(tab, {focus=false, scroll=false}={}) {
+    if (!tabs.some(button => button.dataset.tab===tab)) return;
+    const changed = tab !== activeTab;
+    activeTab = tab;
+    for (const button of tabs) {
+      const selected = button.dataset.tab === tab;
+      button.tabIndex = selected?0:-1;
+      button.setAttribute('aria-selected',String(selected));
+      if (selected) {
+        panel.setAttribute('aria-labelledby',button.id);
+        if (focus) button.focus();
+      }
+    }
+    drawPanel(true);
+    if (changed) panel.scrollTop = 0;
+    if (scroll) $('tabs').scrollIntoView({block:'start',behavior:prefersMotion.matches?'instant':'smooth'});
+  }
+
+  function drawPanel(force=false, metrics=Game.view()) {
+    if (!force && pointerOnPanel) return;
+    const html = Panels.render(activeTab,{s:Game.state,v:metrics,selectedSlot,icon,fmt,duration});
+    if (panelHTML === html) return;
+    const previous = panel.contains(document.activeElement) ? document.activeElement : null;
+    const memo = previous?.dataset;
+    const y = panel.scrollTop;
+    panel.innerHTML = panelHTML = html;
+    panel.scrollTop = y;
+    if (!memo) return;
+    const candidates = Array.from(panel.querySelectorAll('button:not(:disabled)'));
+    const selected = candidates.find(button => memo.slot != null ? button.dataset.slot===memo.slot : memo.action && button.dataset.action===memo.action && button.dataset.args===memo.args);
+    if (selected) selected.focus({preventScroll:true});
+  }
+
+  function updateObjective(s) {
+    const workers = s.population.workers;
+    let [title,desc,tab,label] = ['Your first worker','Lay a worker egg. When it hatches, assign the new worker to forage.','nest','Open nest'];
+    if (!workers && s.brood.length) [title,desc,tab,label]=['Brood is developing','Eggs become larvae, then pupae. Assign nurses later to speed development.','nest','View brood'];
+    else if (workers && !s.jobs.gather && !s.automation.jobs) [title,desc,tab,label]=['Send a forager outside','Assign a worker to Forage to bring food back to the colony.','jobs','Open work'];
+    else if (workers>0 && !s.chambers.some(room=>room.type==='nursery')) [title,desc,tab,label]=['Make space for brood','Assign workers to water and excavation, then build a nursery.','nest','Open building'];
+    else if (s.chambers.some(room=>room.type==='nursery') && !s.researched.observation) [title,desc,tab,label]=['Start the research tree','Research Observation to unlock the laboratory and generate knowledge.','research','Open research'];
+    else if (s.researched.observation && !s.chambers.some(room=>room.type==='lab')) [title,desc,tab,label]=['Establish a laboratory','Build a laboratory, then assign a worker to Research.','nest','Open building'];
+    else if (s.territory.unlocked.length>1) [title,desc,tab,label]=['Look beyond the nest','Form scout parties and establish outposts to supply your expanding colony.','map','Open regions'];
+    else if (s.chambers.some(room=>room.type==='lab')) [title,desc,tab,label]=['Set a trail to the meadow','Research Pheromone Trails and expand to Dewgrass Meadow.','map','Open regions'];
+    updateText('objective-title',title); updateText('objective-desc',desc);
+    const button=$('objective-action'); button.dataset.tab=tab; updateText(button,label);
+  }
+
+  function drawUI(now=performance.now(), force=false) {
+    if (!force && now < renderAt) return;
+    renderAt = now + 280;
+    const s = Game.state, metrics = Game.view();
+    for (const id of resources) {
+      updateText('res-'+id,fmt(Math.floor(s.resources[id])));
+      updateText('cap-'+id,' / '+fmt(Math.floor(metrics.caps[id]??0)));
+      const tile = $('res-'+id).closest('.resource');
+      const rate = metrics.rates[id] || 0;
+      tile.title = `${Game.data.resources[id].name}: ${fmt(s.resources[id])} / ${fmt(metrics.caps[id])}. ${rate>=0?'+':''}${fmt(rate)}/s. ${Game.data.resources[id].desc}`;
+    }
+    updateText('region',metrics.zone?.name || Game.data.zones[s.territory.active]?.name || 'Founding Nest');
+    updateText('colony-day','Day '+fmt(1+Math.floor(s.time/86400)));
+    updateText('population',fmt(1+Object.values(s.population).reduce((a,b)=>a+b,0))+' / '+fmt(1+metrics.maxPopulation));
+    updateText('free-workers',fmt(metrics.freeWorkers));
+    updateText('defense',fmt(metrics.power));
+    if (saveFlash && now >= saveFlash) {saveFlash = 0; updateText('save-label','Autosave active');}
+    updateObjective(s);
+    drawPanel(force,metrics);
+    const latest = s.events[0];
+    if (latest && latest !== previousEvent && latest.time > 0) {
+      previousEvent = latest;
+      if (!force && !dialogs.some(id=>$(id).open)) {
+        const danger = /raid|attack|rival|danger|loss/.test(latest.type);
+        notice(latest.text,danger);
+        if (danger) sound('raid');
+      }
+    }
+  }
+
+  function showOffline() {
+    if (loadedAway) return;
+    loadedAway = true;
+    const offline = Game.state.offline;
+    Game.clearOffline();
+    if (!offline) return;
+    const time = offline.seconds ?? offline.elapsed ?? offline.duration ?? 0;
+    if (time < 10) return;
+    const changes = offline.gains ?? offline.resources ?? offline.delta ?? {};
+    const gains = Object.entries(changes).filter(([id,value])=>Game.data.resources[id] && value >= 1).map(([id,value])=>`+${fmt(Math.floor(value))} ${Game.data.resources[id].name.toLowerCase()}`);
+    const hatch = offline.hatched || 0;
+    notice(`While you were away (${duration(time)})${gains.length?': '+gains.join(', '):'.'}${hatch?' Hatched: '+hatch+'.':''}`,false,8500);
+  }
+
+  function showDialog(id) {
+    const dialog = $(id);
+    if (dialog.open) return;
+    if ($('home').open && (id==='settings' || id==='help')) returnToHome=id;
+    for (const name of dialogs) if ($(name).open && name!==id) $(name).close();
+    if (id==='settings') {
+      $('reduced-motion').checked = Game.state.settings.reducedMotion ?? prefersMotion.matches;
+      $('sound').checked = !!Game.state.settings.sound;
+      $('reset-confirm').hidden = true;
+      $('save-feedback').textContent = '';
+    }
+    if (id==='home') updateText('continue',Game.state.settings.started?'Continue colony':'Found colony');
+    dialog.showModal();
+    syncPlay();
+  }
+
+  function doAction(action,args = []) {
+    const done = Game.act(action,...args);
+    const ok = done === true || done?.ok;
+    if (!ok) {
+      const reason = done?.reason ?? Game.quote(action,...args)?.reason ?? 'Action unavailable.';
+      notice(reason,true);
+      sound('bad');
+      return null;
+    }
+    if (action==='prestige') {Game.state.settings.started=true;resetView();}
+    if (action==='zone') World.center();
+    if (['research','build','brood','tunnel','place','prestige','achievement','expand','outpost'].includes(action)) sound('good');
+    else sound('tap');
+    drawUI(performance.now(),true);
+    save();
+    return done;
+  }
+
+  function showSelection(slot) {
+    if (!Number.isInteger(slot) || slot < 0) return;
+    selectedSlot = slot;
+    World.setSelection(slot);
+    tabTo('nest');
+  }
+
+  function setPlacement(mode) {
+    placement = mode;
+    anchor = null;
+    World.setMode?.(mode);
+    World.setAnchor?.(null);
+    $('scene').dataset.mode = mode || '';
+    $('placement-bar').hidden = !mode;
+    $('room-type').hidden = $('room-label').hidden = mode!=='build';
+    document.querySelector('[data-control=tunnel]').setAttribute('aria-pressed',String(mode==='tunnel'));
+    document.querySelector('[data-control=room]').setAttribute('aria-pressed',String(mode==='build'));
+    updateText('placement-hint',mode==='tunnel' ? 'Select an existing junction, then a point in the soil.' : 'Choose a chamber design, then tap an empty junction.');
+    $('map-tip').hidden = true;
+  }
+
+  function placementClick(point, mode) {
+    if (!point || !mode) return;
+    const graph = Game.state.network;
+    const picked = point.node || Network.find(graph, point.x, point.y, 36);
+    if (mode==='build') {
+      if (!picked) {notice('Choose an empty junction connected to the queen.',true);return;}
+      if (doAction('place',[$('room-type').value,picked.id])) notice('Construction started.');
+      return;
+    }
+    if (!anchor) {
+      if (!picked) {notice('Start at a connected junction. The queen chamber is one.',true);return;}
+      anchor = picked.id;
+      World.setAnchor?.(anchor);
+      updateText('placement-hint','Choose an endpoint in the soil. Digging spends soil.');
+      return;
+    }
+    const plan = Game.quote('tunnel',anchor,point.x,point.y);
+    if (doAction('tunnel',[anchor,point.x,point.y])) {
+      anchor = Network.find(Game.state.network,plan.x,plan.y)?.id || anchor;
+      World.setAnchor?.(anchor);
+      updateText('placement-hint','Tunnel connected. Choose another endpoint or select Done.');
+    }
+  }
+
+  function resetView() {
+    chooseSpeed(1); setPlacement(null); selectedSlot = 0; World.setSelection(0); World.center();
+    previousEvent=Game.state.events[0]; tabTo('nest'); drawUI(performance.now(),true);
+  }
+
+  panel.addEventListener('pointerdown',()=>{pointerOnPanel=true;});
+  window.addEventListener('pointerup',()=>{pointerOnPanel=false;});
+  window.addEventListener('pointercancel',()=>{pointerOnPanel=false;});
+  $('reduced-motion').addEventListener('change',event=>{Game.state.settings.reducedMotion=event.target.checked;save();});
+  $('sound').addEventListener('change',event=>{Game.state.settings.sound=event.target.checked;sound('good');save();});
+
+  $('home').addEventListener('cancel',event=>{
+    if (!Game.state.settings.started) event.preventDefault();
+  });
+  for (const id of dialogs) $(id).addEventListener('close',()=>{
+    const fromMenu = returnToHome===id;
+    if (fromMenu) returnToHome=null;
+    if (!dialogs.some(name=>$(name).open) && id!=='home' && (fromMenu || !Game.state.settings.started)) showDialog('home');
+    else syncPlay();
+  });
+
+  document.addEventListener('click', event => {
+    const b = event.target.closest('button');
+    if (!b || b.disabled) return;
+    if (b.dataset.close) {$(b.dataset.close).close();return;}
+    if (b.dataset.tab) {tabTo(b.dataset.tab,{scroll:b.id==='objective-action'});return;}
+    if (b.dataset.slot != null) {showSelection(Number(b.dataset.slot));return;}
+    if (b.dataset.action) {
+      const action = b.dataset.action;
+      if (action==='prestige') {showDialog('prestige');return;}
+      try {doAction(action,JSON.parse(b.dataset.args||'[]'));} catch (_) {notice('The action could not be completed.',true);}
+      return;
+    }
+    if (b.dataset.speed) {chooseSpeed(Number(b.dataset.speed));sound('tap');return;}
+    switch (b.dataset.control) {
+      case 'home': showDialog('home'); break;
+      case 'continue': Game.state.settings.started=true; $('home').close(); save(); showOffline(); sound('good'); break;
+      case 'settings': showDialog('settings'); break;
+      case 'help': showDialog('help'); break;
+      case 'pause': chooseSpeed(speed ? 0 : lastSpeed); break;
+      case 'zoom-in': World.zoom(1.16); break;
+      case 'zoom-out': World.zoom(1/1.16); break;
+      case 'center': World.center(); break;
+      case 'tunnel': setPlacement(placement==='tunnel'?null:'tunnel'); break;
+      case 'room': setPlacement(placement==='build'?null:'build'); break;
+      case 'cancel-placement': setPlacement(null); break;
+      case 'save': save(true); break;
+      case 'export': $('save-code').value=Game.exportSave(); $('save-code').focus(); $('save-code').select(); updateText('save-feedback','Save data is ready to copy.'); break;
+      case 'backup': {
+        const url=URL.createObjectURL(new Blob([Game.exportSave()],{type:'application/json'}));
+        const link=document.createElement('a'); link.href=url; link.download='ant-civilization-save.json';
+        $('settings').append(link); link.click(); link.remove(); setTimeout(()=>URL.revokeObjectURL(url),2000);
+        updateText('save-feedback','Backup prepared.');
+        break;
+      }
+      case 'import': {
+        const loaded=Game.importSave($('save-code').value);
+        const ok=loaded===true||loaded?.ok;
+        updateText('save-feedback',ok?'Colony imported.':loaded?.reason||'The save could not be read.');
+        if (ok) {Game.state.settings.started=true;resetView();loadedAway=false;showOffline();save();}
+        break;
+      }
+      case 'confirm-reset': $('reset-confirm').hidden=false; break;
+      case 'abort-reset': $('reset-confirm').hidden=true; break;
+      case 'reset': Game.reset(); $('settings').close(); resetView(); showDialog('home'); updateText('continue','Found colony'); break;
+      case 'prestige': if (doAction('prestige',[null,true])) {$('prestige').close();notice('A new lineage has begun.');} break;
+    }
+  });
+
+  $('tabs').addEventListener('keydown',event=>{
+    if (!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
+    event.preventDefault(); event.stopPropagation();
+    const index=tabs.findIndex(button=>button.dataset.tab===activeTab);
+    const next=event.key==='Home'?0:event.key==='End'?tabs.length-1:(index+(event.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;
+    tabTo(tabs[next].dataset.tab,{focus:true});
+  });
+  document.addEventListener('keydown',event=>{
+    if (event.defaultPrevented || dialogs.some(id=>$(id).open) || event.altKey || event.ctrlKey || event.metaKey || event.target.closest('input,textarea,select')) return;
+    if (event.key==='Escape' && placement) {setPlacement(null);return;}
+    const key=event.key;
+    if (key===' ' && !event.target.closest('button,[role=button]')) {event.preventDefault();chooseSpeed(speed?0:lastSpeed);}
+    else if (/^[1-5]$/.test(key)) tabTo(tabs[Number(key)-1].dataset.tab);
+    else if (key==='+'||key==='='||key==='-') World.zoom(key==='-'?1/1.16:1.16);
+    else if (key==='0') World.center();
+    else if (['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(key) && !event.target.closest('button,[role=tabpanel]')) {
+      event.preventDefault();
+      World.pan((key==='ArrowLeft'?1:key==='ArrowRight'?-1:0)*32,(key==='ArrowUp'?1:key==='ArrowDown'?-1:0)*32);
+    }
+  });
+
+  document.addEventListener('visibilitychange',()=>{
+    if (document.hidden) {hiddenAt=Date.now();save();syncPlay();return;}
+    if (hiddenAt && Date.now()-hiddenAt>=45000 && Game.load()) {loadedAway=false;showOffline();}
+    hiddenAt=0;lastTick=null;syncPlay();
+  });
+  window.addEventListener('pagehide',()=>{save();Platform.setPlaying(false);});
+
+  function hoverSlot(slot) {
+    const tip=$('map-tip');
+    tip.hidden=placement!==null || !Number.isInteger(slot) || slot<0;
+    if (tip.hidden) return;
+    const room=Game.state.chambers.find(item=>item.slot===slot);
+    updateText(tip,room?Game.data.chambers[room.type].name+' · Level '+fmt(room.level):'Building plot '+(slot+1));
+  }
+  World.init($('world'),{onSelect:showSelection,onPlace:placementClick,onHover:hoverSlot});
+  World.setSelection(selectedSlot);
+  drawUI(performance.now(),true);
+  if (!Game.state.settings.started) showDialog('home');
+  else {syncPlay();showOffline();}
+  void Platform.init();
+
+  function frame(now) {
+    const dt = lastTick == null ? 0 : Math.min(.25,(now-lastTick)/1000);
+    lastTick = now;
+    if (!document.hidden) {
+      const playing = speed > 0 && !dialogs.some(id=>$(id).open);
+      if (playing) {
+        simDelta += dt * speed;
+        if (simDelta >= .22) {Game.tick(simDelta);simDelta=0;}
+      }
+      if (!(Game.state.settings.reducedMotion ?? prefersMotion.matches)) motionTime += dt * 1000;
+      World.render(Game.state,motionTime);
+      if (now >= miniAt) {World.minimap?.($('minimap'),Game.state);miniAt=now+400;}
+      drawUI(now);
+      if (now>=savedAt && Game.state.settings.started) {save();savedAt=now+15000;}
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
