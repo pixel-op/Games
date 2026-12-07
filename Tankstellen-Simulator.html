@@ -1,0 +1,246 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Tankstellen Simulator</title>
+<style>
+*{box-sizing:border-box}body{margin:0;overflow:hidden;font:14px system-ui,sans-serif;background:#8ab;color:#fff}canvas{display:block;touch-action:none}
+#hud{position:fixed;top:0;left:0;right:0;display:flex;flex-wrap:wrap;gap:4px;padding:6px;background:#0a1220cc;z-index:2;align-items:center}#hud span{background:#1c2a44;padding:6px 9px;border-radius:6px}
+.b{background:#2a6fdb;color:#fff;border:0;border-radius:8px;padding:10px 12px;margin:3px;font:inherit;cursor:pointer;min-height:44px}.b:disabled{background:#556;opacity:.6}.b.g{background:#2e9e4f}.b.r{background:#c0392b}.b.on{outline:3px solid #ffd54a}
+#panel{position:fixed;right:0;bottom:0;width:360px;max-width:100%;max-height:46vh;overflow:auto;background:#0f1726f2;padding:8px;z-index:3;border-radius:12px 0 0 0}#panel.min #pc,#panel.min #tabs{display:none}
+#log{position:fixed;left:6px;bottom:6px;max-width:44vw;z-index:2;font-size:13px;text-shadow:0 1px 3px #000;pointer-events:none}
+#msg{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:#0f1726f5;border:2px solid #ffd54a;padding:10px 14px;border-radius:10px;z-index:5;max-width:90vw;display:none}
+#modal{position:fixed;inset:0;background:#000a;z-index:9;display:none;align-items:center;justify-content:center}#modal div{background:#14203a;padding:18px;border-radius:12px;max-width:420px;width:92%}
+progress{width:100%;height:12px}table{width:100%}td:last-child{text-align:right}h4{margin:8px 0 2px}.w{color:#ffb4a8}
+<style>
+body{background:#9cc7ea}
+#hud{background:rgba(12,22,40,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid #ffffff22}
+#hud span{background:#ffffff14;border:1px solid #ffffff1c;border-radius:999px;padding:6px 12px}
+.b{background:linear-gradient(#3a82ee,#2565c9);border-radius:10px;box-shadow:0 2px 6px #0005;transition:filter .15s,transform .1s}.b:hover{filter:brightness(1.12)}.b:active{transform:scale(.96)}
+#panel{background:rgba(12,22,40,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:18px 0 0 0;border:1px solid #ffffff1c}
+#cc{position:fixed;left:10px;top:50%;transform:translateY(-50%);z-index:3;display:flex;flex-direction:column;gap:6px;background:rgba(12,22,40,.68);padding:6px;border-radius:16px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid #ffffff1c}
+#cc .b{margin:0;width:46px;padding:0;font-size:20px}
+#info{position:fixed;left:70px;top:96px;width:min(calc(100vw - 84px),330px);background:rgba(12,22,40,.9);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid #ffffff2a;border-radius:16px;padding:12px;z-index:4;display:none;box-shadow:0 8px 28px #0006}
+.ih{display:flex;align-items:center;gap:8px;font-size:16px}.ih b{flex:1}.ie{font-size:28px}.x{background:#2a3550!important;min-height:32px;padding:4px 10px;margin:0}
+#info p{margin:8px 0;color:#cfd8ea;font-size:13px}.ok{color:#7be0a0}
+</style></head><body>
+<div id="hud"><span id="h1"></span><span id="h2"></span><span id="h3"></span><span id="h4"></span><span id="h5"></span><span id="h6"></span>
+<button class="b g" id="bs" onclick="serve()">Bedienen (Leertaste)</button><button class="b" onclick="paused=!paused">Pause (P)</button><button class="b" id="bsp" onclick="A('spd')">Tempo x1</button><button class="b" onclick="tut(0)">Hilfe</button></div>
+<div id="cc"><button class="b" title="Hineinzoomen (+)" onclick="zoomBy(.8)">＋</button><button class="b" title="Herauszoomen (-)" onclick="zoomBy(1.25)">－</button><button class="b" title="Drehen links (Q)" onclick="rot(-.3)">⟲</button><button class="b" title="Drehen rechts (E)" onclick="rot(.3)">⟳</button><button class="b" title="Steiler (R)" onclick="tilt(.15)">▲</button><button class="b" title="Flacher (F)" onclick="tilt(-.15)">▼</button><button class="b" title="Zurücksetzen (H)" onclick="home()">⌂</button></div><div id="info"></div><div id="log"></div><div id="msg"></div><div id="modal"><div id="mc"></div></div>
+<div id="panel"><button class="b" onclick="$('panel').classList.toggle('min')">Menü ein/aus</button><span id="tabs"></span><div id="pc"></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+'use strict';
+const $=i=>document.getElementById(i);
+if(!window.THREE){document.body.innerHTML='<p style="padding:20px">Three.js konnte nicht geladen werden. Lege three.min.js (r128) neben diese Datei und ändere den script-Pfad.</p>';throw 0}
+const FN=['Benzin','Diesel','Gas'],FC=[0x2e9e4f,0x2b2b2b,0x2a6fdb],BASE=[1.45,1.4,.75],PX=[-4,0,4],KEY='tanktycoon_v1';
+const SUP=[{n:'Billig-Öl (langsam, unsicher)',p:.9,t:300,r:.8,min:100},{n:'Standard',p:1,t:150,r:.95,min:50},{n:'Express (teuer, schnell)',p:1.25,t:50,r:1,min:50}];
+const BLD=[{id:'light',n:'Beleuchtung',l:3,c:250,u:5,p:4,e:0},{id:'shop',n:'Shop mit Kasse',l:10,c:2500,u:40,p:5,e:3,x:-10,z:-8,w:5,d:3,h:2.6,col:0xe8d9b8},{id:'wc',n:'Toiletten',l:15,c:1800,u:30,p:6,e:0,x:-4,z:-8,w:3,d:3,h:2.4,col:0xbfd4e0},{id:'cafe',n:'Café / Snack',l:20,c:4000,u:60,p:6,e:4,x:2,z:-8,w:4.5,d:3,h:2.6,col:0xd9a066},{id:'rest',n:'Rastgebäude',l:30,c:9000,u:90,p:8,e:5,x:8.5,z:-9,w:5,d:4,h:3,col:0x9fb7a0},{id:'truck',n:'LKW-Stopp + Duschen',l:40,c:12000,u:120,p:8,e:8,x:-16,z:-2,w:3.5,d:5,h:3,col:0x8f9bb3}];
+const PUMPC=[0,800,1500],PUMPL=[1,5,8];
+const S0=()=>({v:1,money:1500,lvl:1,xp:0,pop:50,t:0,day:1,tank:[150,0,0],cap:[400,400,400],pump:[1,0,0],sell:[1.9,1.8,1.0],mk:[...BASE],trend:[0,0,0],orders:[],b:{},auto:0,staff:0,re:0,debt:0,clean:100,tut:0,ds:{rev:0,buy:0,build:0,fix:0,cust:0,lost:0,del:0}});
+let S=S0(),paused=false,speed=1,tab='lager',ORD={f:0,s:1,q:100},logs=[];
+function load(t){try{const o=JSON.parse(t||localStorage.getItem(KEY));if(o&&o.v===1){S=Object.assign(S0(),o);S.ds=Object.assign(S0().ds,o.ds);return true}}catch(e){}return false}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+load();
+// ---------- 3D ----------
+const R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;document.body.prepend(R.domElement);
+const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(40,1,.5,900),CM={x:0,z:2,d:44,td:44,a:0,e:.9,fx:null,fz:null};
+const hemi=new THREE.HemisphereLight(0xcfe8ff,0x556644,.6),sun=new THREE.DirectionalLight(0xffffff,.9);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-50,right:50,top:50,bottom:-50,far:260});sc.add(hemi,sun,sun.target);
+const lamps=[-6,6].map(x=>{const l=new THREE.PointLight(0xffe0a0,0,22);l.position.set(x,4,3.5);sc.add(l);return l});
+const MC={},WIN=[];const M=(c,e)=>MC[c+'_'+e]||(MC[c+'_'+e]=new THREE.MeshStandardMaterial({color:c,roughness:.65,metalness:.1,emissive:e||0}));
+function bx(w,h,d,c,x,y,z,p,e){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M(c,e));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;p&&p.add(m);return m}
+function cyl(r,h,c,x,y,z,p,rx,rz){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,14),M(c));m.position.set(x,y,z);m.rotation.x=rx||0;m.rotation.z=rz||0;m.castShadow=true;p.add(m);return m}
+function label(t,w,x,y,z,p,bg){const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');g.fillStyle=bg||'#c0392b';g.fillRect(0,0,256,64);g.fillStyle='#fff';g.font='bold 34px sans-serif';g.textAlign='center';g.fillText(t,128,45);const m=new THREE.Mesh(new THREE.PlaneGeometry(w,w/4),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)}));m.position.set(x,y,z);p.add(m)}
+function wheels(g,W,L){[[-1,1],[1,1],[-1,-1],[1,-1]].forEach(a=>cyl(.38,.3,0x111111,a[0]*W/2,.38,a[1]*L*.32,g,0,Math.PI/2))}
+const CT=[[1.8,3.6],[2,4],[2.1,5]];
+function mkCar(ty,col){const g=new THREE.Group(),[W,L]=CT[ty];bx(W,.7,L,col,0,.65,0,g);
+ if(ty<2){bx(W*.85,.65,L*.5,col,0,1.3,-L*.05,g);bx(W*.87,.35,L*.52,0x223344,0,1.35,-L*.05,g)}else{bx(W,1.5,L*.7,col,0,1.55,-L*.15,g);bx(W*1.01,.4,L*.2,0x223344,0,1.9,L*.3,g)}
+ wheels(g,W,L);[-1,1].forEach(s=>{bx(.35,.2,.1,0xffffcc,s*W*.33,.75,L/2,g,0xffffaa);bx(.3,.18,.1,0xaa0000,s*W*.33,.75,-L/2,g)});
+ const bar=bx(1.6,.12,.12,0x44ff66,0,2.5,0,g);bar.scale.x=.001;g.userData={k:'car',bar};return g}
+function mkTruck(){const g=new THREE.Group();bx(2.2,1.8,1.6,0xeeeeee,0,1.4,2.2,g);bx(2.1,.5,.1,0x223344,0,1.8,3.02,g);cyl(1,3.8,0xc0392b,0,1.8,-.7,g,Math.PI/2);bx(2.3,.4,6,0x333333,0,.55,0,g);wheels(g,2.2,6);g.userData={k:'truck'};return g}
+function mkPump(f){const g=new THREE.Group();bx(1.2,.15,1,0x999999,0,.08,0,g);bx(.7,1.6,.6,FC[f],0,.95,0,g);bx(.8,.14,.7,0xdddddd,0,1.8,0,g);bx(.5,.35,.05,0x88ffcc,0,1.4,.32,g,0x44aa88);label(FN[f],.62,0,1.05,.33,g,'#'+(f==1?'444':FC[f].toString(16).padStart(6,'0')));cyl(.04,1,0x111111,.37,1,0,g);bx(.12,.3,.12,0xcccccc,.37,.55,.1,g);g.position.set(PX[f]+1.6,0,3.2);g.userData={k:'pump',f};g.visible=false;sc.add(g);return g}
+function mkBld(d){const g=new THREE.Group();bx(d.w,d.h,d.d,d.col,0,d.h/2,0,g);bx(d.w+.6,.3,d.d+.6,0x4a525e,0,d.h+.15,0,g);const n=Math.max(2,d.w/1.8|0);for(let i=0;i<n;i++){const wm=new THREE.MeshStandardMaterial({color:0x334455,emissive:0xffdd88,emissiveIntensity:.05});WIN.push(wm);const m=new THREE.Mesh(new THREE.BoxGeometry(.9,.9,.1),wm);m.position.set((i-(n-1)/2)*1.7,d.h*.55,d.d/2+.03);g.add(m)}bx(.9,1.6,.12,0x3b2a1a,d.w/2-.8,.8,d.d/2+.05,g);label(d.n.split(' ')[0],Math.min(d.w,3),0,d.h+.9,d.d/2,g);const aw=bx(d.w*.8,.12,1.3,0xc0392b,0,d.h*.62,d.d/2+.65,g);aw.rotation.x=.28;bx(1.1,.55,1,0xb8c0cc,-d.w/4,d.h+.6,0,g);bx(.9,.5,.9,0xb8c0cc,d.w/4,d.h+.55,.2,g);g.userData={k:'spot',id:d.id};g.position.set(d.x,0,d.z);g.visible=false;sc.add(g);return g}
+// Szene
+bx(900,.2,900,0x68a64f,0,-.15,0,sc).receiveShadow=true;bx(30,.2,22,0x4b4f57,-4,0,-2,sc);bx(900,.25,6,0x3b3e45,0,.02,11,sc);
+for(let x=-130;x<130;x+=6){bx(2.5,.02,.2,0xffffff,x,.17,11,sc);bx(2,.03,.3,0xe5c100,x,.16,7.9,sc)}
+bx(30,.35,.4,0xbbbbbb,-4,.15,8.2,sc);bx(.4,.35,22,0xbbbbbb,11.2,.15,-2,sc);bx(.4,.35,22,0xbbbbbb,-19.2,.15,-2,sc);
+[-4,0,4].forEach(x=>bx(2.6,.01,6,0xffffff,x,.12,3.2,sc,0x111111).material=M(0x5a5e66,0));
+const can=new THREE.Group();bx(17,.35,8,0xd8d8d8,0,5,3.4,can);bx(17,.2,8.1,0xc0392b,0,4.75,3.4,can);[[-6.8,.5],[6.8,.5],[-6.8,6.3],[6.8,6.3]].forEach(c=>bx(.35,5,.35,0x888888,c[0],2.5,c[1],can));sc.add(can);
+const TK=[0,1,2].map(f=>{const g=new THREE.Group();cyl(1.2,3.2,FC[f],0,1.3,0,g,Math.PI/2);bx(.3,2.4,.3,0xdddddd,1.8,1.2,0,g);const l=bx(.2,1,.2,0xffcc33,1.8,0,0,g);g.position.set(16,0,-3+3*f);sc.add(g);return l});
+const PUMPS=[0,1,2].map(mkPump),BM={};BLD.filter(d=>d.x!==undefined).forEach(d=>BM[d.id]=mkBld(d));
+const LIGHTP=[];[-6.8,6.8].forEach(x=>{const g=new THREE.Group();cyl(.08,3.5,0x555555,0,1.75,0,g);bx(.5,.2,.5,0xffffaa,0,3.6,0,g,0xffeeaa);g.userData={k:'spot',id:'light'};g.position.set(x,0,-.5);g.visible=false;sc.add(g);LIGHTP.push(g)});
+// Umgebung
+const rnd=i=>{const v=Math.sin(i*127.1)*43758.5453;return v-Math.floor(v)};
+{const NT=140,mt=new THREE.Matrix4(),qt=new THREE.Quaternion(),sv=new THREE.Vector3(),pv=new THREE.Vector3(),col=new THREE.Color(),
+ mat=()=>new THREE.MeshStandardMaterial({roughness:.8}),
+ tr=new THREE.InstancedMesh(new THREE.CylinderGeometry(.22,.32,1.6,8),M(0x6b4a2a),NT),a1=new THREE.InstancedMesh(new THREE.ConeGeometry(1.7,3,9),mat(),NT),a2=new THREE.InstancedMesh(new THREE.ConeGeometry(1.2,2.4,9),mat(),NT);
+ let n=0;for(let i=0;i<900&&n<NT;i++){const a=i*2.399,r=24+Math.sqrt(i)*5.2,x=Math.cos(a)*r,z=Math.sin(a)*r*.9;
+  if(z>4&&z<19)continue;if(x>-26&&x<24&&z>-16&&z<19)continue;if(Math.hypot(x+36,z+24)<12)continue;
+  const k=.8+rnd(i)*.8;qt.setFromAxisAngle(pv.set(0,1,0),rnd(i+9)*6);sv.set(k,k,k);
+  mt.compose(pv.set(x,.8*k,z),qt,sv);tr.setMatrixAt(n,mt);mt.compose(pv.set(x,2.5*k,z),qt,sv);a1.setMatrixAt(n,mt);mt.compose(pv.set(x,3.7*k,z),qt,sv);a2.setMatrixAt(n,mt);
+  col.setHSL(.27+rnd(i+3)*.08,.45,.28+rnd(i+5)*.1);a1.setColorAt(n,col);col.offsetHSL(0,.03,.04);a2.setColorAt(n,col);n++}
+ [tr,a1,a2].forEach(m=>{m.count=n;m.castShadow=true;m.receiveShadow=true;sc.add(m)})}
+{const pond=new THREE.Mesh(new THREE.CircleGeometry(8,40),new THREE.MeshStandardMaterial({color:0x4a90c8,roughness:.15,metalness:.3}));pond.rotation.x=-Math.PI/2;pond.position.set(-36,.01,-24);sc.add(pond);
+ for(let i=0;i<14;i++){const a=i/14*6.283+.3,r=230+i%3*25,h=40+i%5*14,m=new THREE.Mesh(new THREE.ConeGeometry(38+i%4*10,h,7),M(i%2?0x4f7f5a:0x5c8a67));m.position.set(Math.cos(a)*r,h/2-2,Math.sin(a)*r);sc.add(m)}}
+const ANI=[];function popIn(g){g.scale.setScalar(.01);ANI.push({g,t:0})}
+function syncB(first){const set=(g,on)=>{if(on&&!g.visible&&!first)popIn(g);g.visible=on};[0,1,2].forEach(f=>set(PUMPS[f],!!S.pump[f]));BLD.forEach(d=>{if(BM[d.id])set(BM[d.id],!!S.b[d.id])});LIGHTP.forEach(l=>set(l,!!S.b.light))}
+// ---------- Symbole & Bauplätze auf der Karte ----------
+const EM={light:'💡',shop:'🛒',wc:'🚻',cafe:'☕',rest:'🍽️',truck:'🚚',pump0:'⛽',pump1:'⛽',pump2:'⛽',cap:'🛢️'},
+DESC={light:'Beleuchtung macht die Station nachts attraktiver und zieht mehr Kunden an.',shop:'Der Shop mit Kasse bringt Zusatzumsatz bei jedem Kunden.',wc:'Saubere Toiletten steigern die Beliebtheit. Die Sauberkeit pflegst du im Tab Bauen.',cafe:'Kaffee und Snacks bringen Zusatzumsatz pro Kunde.',rest:'Das Rastgebäude lockt Reisende an und bringt gutes Zusatzgeschäft.',truck:'LKW-Stopp mit Duschen: viel Zusatzumsatz und Beliebtheit.',pump1:'Diesel-Kunden können jetzt tanken. Danach Kraftstoff bestellen!',pump2:'Gas-Kunden können jetzt tanken. Danach Kraftstoff bestellen!',cap:'Vergrößert alle drei Tanks um 200 Liter.'},
+TXC={},SP={};
+function badge(em,col,txt){const k=em+col+txt;if(TXC[k])return TXC[k];const c=document.createElement('canvas');c.width=192;c.height=240;const g=c.getContext('2d');
+ g.shadowColor='rgba(0,0,0,.35)';g.shadowBlur=14;g.shadowOffsetY=5;g.fillStyle='#fff';g.beginPath();g.arc(96,92,70,0,7);g.fill();g.beginPath();g.moveTo(68,142);g.lineTo(96,178);g.lineTo(124,142);g.fill();
+ g.shadowColor='transparent';g.lineWidth=11;g.strokeStyle=col;g.beginPath();g.arc(96,92,62,0,7);g.stroke();
+ g.font='66px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#000';g.fillText(em,96,98);
+ if(txt){g.font='bold 32px system-ui,sans-serif';const w=Math.max(60,g.measureText(txt).width+30);g.fillStyle=col;g.beginPath();g.arc(96-w/2+20,208,20,0,7);g.fill();g.beginPath();g.arc(96+w/2-20,208,20,0,7);g.fill();g.fillRect(96-w/2+20,188,w-40,40);g.fillStyle='#fff';g.fillText(txt,96,210)}
+ const t=new THREE.CanvasTexture(c);t.anisotropy=4;return TXC[k]=t}
+function mkSpr(){const m=new THREE.Sprite(new THREE.SpriteMaterial({depthTest:false,transparent:true}));m.center.set(.5,.1);m.renderOrder=20;sc.add(m);return m}
+function addSpot(o){o.gh=[];o.spr=mkSpr();o.spr.userData={k:'spot',id:o.id};o.em=EM[o.id];o.d=DESC[o.id]||'';SP[o.id]=o;return o}
+function ghost(s,w,h,d,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.28,depthWrite:false}));m.position.set(x,y,z);m.userData={k:'spot',id:s.id};
+ m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry),new THREE.LineBasicMaterial({color:0xffffff})));sc.add(m);s.gh.push(m)}
+BLD.forEach(d=>{const s=addSpot({id:d.id,n:d.n,lv:d.l,c:()=>d.c,u:d.u,p:d.p,e:d.e,x:d.x===undefined?0:d.x,z:d.z===undefined?-.5:d.z,y:(d.h||3.6)+1.2,built:()=>!!S.b[d.id],buy:()=>A('buy',d.id)});
+ if(d.x!==undefined)ghost(s,d.w,d.h,d.d,d.x,d.h/2,d.z);else[-6.8,6.8].forEach(x=>ghost(s,.7,3.8,.7,x,1.9,-.5))});
+[0,1,2].forEach(f=>{const p=PUMPS[f].position,s=addSpot({id:'pump'+f,n:FN[f]+'-Zapfsäule',f,lv:PUMPL[f],c:()=>PUMPC[f],u:10,x:p.x,z:p.z,y:2.4,built:()=>!!S.pump[f],buy:()=>A('pump',f)});if(f)ghost(s,1.2,1.9,1,p.x,.95,p.z)});
+addSpot({id:'cap',n:'Tank-Erweiterung +200 L',lv:2,c:()=>Math.round(250*S.cap[0]/200),x:16,z:0,y:3.6,built:()=>S.cap[0]>=2000,buy:()=>A('cap')});
+const carMk=mkSpr();carMk.userData={k:'carmk'};carMk.visible=false;
+function updSpots(){for(const id in SP){const s=SP[id],b=s.built(),c=s.c(),lock=S.lvl<s.lv,can=!lock&&S.money>=c;let col,txt,gc=0;
+ if(b&&s.f!==undefined){const e=S.tank[s.f]<=0;col=e?'#c0392b':pumpCar[s.f]?'#e08a00':'#2e9e4f';txt=e?'leer':pumpCar[s.f]?'belegt':'frei'}
+ else if(b){col='#2e9e4f';txt='✓'}else if(lock){col='#7d8799';txt='Lv '+s.lv;gc=0x8a93a3}else if(!can){col='#e0a100';txt=c+' €';gc=0xffb02e}else{col='#25b15f';txt=c+' €';gc=0x3ddc84}
+ s.can=!b&&can;const m=s.spr.material,t=badge(s.em,col,txt);if(m.map!==t){const fi=!m.map;m.map=t;if(fi)m.needsUpdate=true}
+ s.gh.forEach(g=>{g.visible=!b;if(gc){g.material.color.setHex(gc);g.children[0].material.color.setHex(gc)}})}
+ const l=leader();if(l){const w=why(l),f=l.f,t=badge('⛽',w?'#e0a100':'#2e9e4f',w?FN[f]:'Bedienen'),m=carMk.material;if(m.map!==t){const fi=!m.map;m.map=t;if(fi)m.needsUpdate=true}}carMk.visible=!!l}
+let hov=null;
+function anim(dt){const t=performance.now()/1000,k=Math.max(1.8,Math.min(8,CM.d*.045));let i=0;
+ for(const id in SP){const s=SP[id],h=hov==id?1.2:1;s.spr.position.set(s.x,s.y+.3*Math.sin(t*2+i++),s.z);s.spr.scale.set(k*.8*h,k*h,1);
+  s.gh.forEach(g=>{g.material.opacity=s.can?.2+.14*Math.sin(t*3):hov==id?.4:.26})}
+ const l=leader();if(l){carMk.position.set(l.m.position.x,4+.3*Math.sin(t*2.5),l.m.position.z);carMk.scale.set(k*.7,k*.875,1)}
+ for(const a of ANI){a.t+=dt;const q=Math.min(1,a.t/.6),e=1+2.70158*Math.pow(q-1,3)+1.70158*Math.pow(q-1,2);a.g.scale.setScalar(Math.max(.01,e))}
+ for(let j=ANI.length-1;j>=0;j--)if(ANI[j].t>=.6){ANI[j].g.scale.setScalar(1);ANI.splice(j,1)}
+ const z=Math.max(34,Math.min(130,CM.d*.8));if(Math.abs(sun.shadow.camera.right-z)>2){Object.assign(sun.shadow.camera,{left:-z,right:z,top:z,bottom:-z});sun.shadow.camera.updateProjectionMatrix()}}
+// Info-Karte
+let sel=null,lastI='';
+function showInfo(id){sel=id;const s=SP[id];CM.fx=s.x;CM.fz=s.z;CM.td=Math.min(CM.td,40);lastI='';infoR()}
+window.closeInfo=()=>{sel=null;infoR()};window.buySpot=id=>{SP[id].buy();infoR()};
+function infoR(){const c=$('info');if(!sel){c.style.display='none';lastI='';return}
+ const s=SP[sel],b=s.built(),cost=s.c(),lock=S.lvl<s.lv,can=!lock&&S.money>=cost,cap=sel=='cap',rows=[['Level',s.lv],['Kosten',cost+' €']];
+ if(s.u)rows.push(['Unterhalt pro Tag',s.u+' €']);if(s.p)rows.push(['Beliebtheit','+'+s.p]);if(s.e)rows.push(['Extra pro Kunde','+'+s.e+' €']);if(cap)rows.push(['Kapazität',S.cap[0]+' L je Tank']);
+ const st=b?(cap?'<b class="ok">Maximal ausgebaut</b>':'<b class="ok">✓ Gebaut</b>'):lock?'<span class="w">Freigeschaltet ab Level '+s.lv+'</span>':!can?'<span class="w">Zu wenig Geld</span>':'';
+ const h=`<div class="ih"><span class="ie">${s.em}</span><b>${s.n}</b><button class="b x" onclick="closeInfo()">✕</button></div><p>${s.d}</p><table>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table><div style="margin-top:6px">${st}${b?'':`<button class="b g" style="float:right;margin:0" ${can?'':'disabled'} onclick="buySpot('${sel}')">${cap?'Erweitern':'Bauen'}</button>`}</div>`;
+ if(h!==lastI){lastI=h;c.innerHTML=h;c.style.display='block'}}
+// ---------- Kamera ----------
+const DMIN=5,DMAX=220,cl=v=>Math.max(DMIN,Math.min(DMAX,v)),LIM=90;
+function setCam(){CM.d+=(CM.td-CM.d)*.18;if(CM.fx!=null){CM.x+=(CM.fx-CM.x)*.12;CM.z+=(CM.fz-CM.z)*.12;if(Math.hypot(CM.fx-CM.x,CM.fz-CM.z)<.05)CM.fx=null}
+ const e=CM.e,d=CM.d;cam.position.set(CM.x+Math.sin(CM.a)*Math.cos(e)*d,Math.sin(e)*d+.3,CM.z+Math.cos(CM.a)*Math.cos(e)*d);cam.lookAt(CM.x,0,CM.z)}
+const zoomBy=f=>{CM.td=cl(CM.td*f)},rot=v=>{CM.a+=v},tilt=v=>{CM.e=Math.max(.25,Math.min(1.5,CM.e+v))},home=()=>{Object.assign(CM,{x:0,z:2,td:44,a:0,e:.9,fx:null})};
+function pan(dx,dy){CM.fx=null;const k=.76*CM.d/innerHeight,ky=k/Math.max(.35,Math.sin(CM.e));CM.x=Math.max(-LIM,Math.min(LIM,CM.x-Math.cos(CM.a)*dx*k-Math.sin(CM.a)*dy*ky));CM.z=Math.max(-LIM,Math.min(LIM,CM.z+Math.sin(CM.a)*dx*k-Math.cos(CM.a)*dy*ky))}
+function rs(){R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}addEventListener('resize',rs);rs();if(innerWidth<700)CM.d=CM.td=62;
+const ptr=new Map(),cv=R.domElement,rc=new THREE.Raycaster();let mv=0,mode=0;
+function pick(e){rc.setFromCamera({x:e.clientX/innerWidth*2-1,y:-e.clientY/innerHeight*2+1},cam);
+ let h=rc.intersectObjects([...Object.values(SP).map(s=>s.spr),carMk].filter(o=>o.visible))[0];
+ if(!h)h=rc.intersectObjects([...Object.values(SP).flatMap(s=>s.gh),...Object.values(BM),...LIGHTP,...PUMPS,...cars.map(c=>c.m)].filter(o=>o.visible),true)[0];
+ if(!h)return null;let o=h.object;while(o&&!o.userData.k)o=o.parent;return o?o.userData:null}
+function act(u){if(!u)return;if(u.k=='car'||u.k=='carmk')serve();else if(u.k=='pump')serve(u.f);else if(u.k=='spot'){const s=SP[u.id];if(s.f!==undefined&&s.built())serve(s.f);else showInfo(u.id)}}
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+cv.addEventListener('pointerdown',e=>{ptr.set(e.pointerId,[e.clientX,e.clientY]);mv=0;mode=(e.button==2||e.shiftKey)?1:0;cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);
+ if(!p){if(e.pointerType=='mouse'){const u=pick(e);hov=u&&u.k=='spot'?u.id:null;cv.style.cursor=u?'pointer':'grab'}return}
+ const dx=e.clientX-p[0],dy=e.clientY-p[1];
+ if(ptr.size==2){const o=[...ptr.entries()].find(a=>a[0]!=e.pointerId)[1],d0=Math.hypot(p[0]-o[0],p[1]-o[1]),d1=Math.hypot(e.clientX-o[0],e.clientY-o[1]);let da=Math.atan2(e.clientY-o[1],e.clientX-o[0])-Math.atan2(p[1]-o[1],p[0]-o[0]);da=Math.atan2(Math.sin(da),Math.cos(da));
+  CM.td=CM.d=cl(CM.td*d0/Math.max(d1,1));CM.a+=da;mv=99}
+ else{mv+=Math.abs(dx)+Math.abs(dy);if(mv>8){if(mode){CM.a+=dx*.006;tilt(dy*.004)}else pan(dx,dy)}}
+ ptr.set(e.pointerId,[e.clientX,e.clientY])});
+cv.addEventListener('pointerup',e=>{ptr.delete(e.pointerId);if(mv<8&&e.button!=2)act(pick(e))});
+cv.addEventListener('pointercancel',e=>ptr.delete(e.pointerId));
+cv.addEventListener('wheel',e=>{e.preventDefault();zoomBy(Math.exp(Math.max(-120,Math.min(120,e.deltaY))*.0014))},{passive:false});
+const K={};addEventListener('keyup',e=>K[e.key.toLowerCase()]=0);
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();K[k]=1;if(e.code=='Space'){e.preventDefault();serve()}else if(k=='p')paused=!paused;else if(k=='+'||k=='=')zoomBy(.85);else if(k=='-')zoomBy(1.18);else if(k=='q')rot(-.1);else if(k=='e')rot(.1);else if(k=='r')tilt(.08);else if(k=='f')tilt(-.08);else if(k=='h')home();else if(k=='escape')closeInfo()});
+function keys(dt){const x=(K.arrowright||K.d?1:0)-(K.arrowleft||K.a?1:0),y=(K.arrowup||K.w?1:0)-(K.arrowdown||K.s?1:0);if(x||y)pan(-x*500*dt,y*500*dt)}
+// ---------- Spiellogik ----------
+let cars=[],truck=null,spawnT=3,autoT=0,saveT=0,uiT=0,modalOpen=false;const pumpCar=[null,null,null];
+const ref=f=>S.mk[f]*1.35,need=l=>25+8*l,abs=()=>S.day*1440+S.t,pad=n=>String(Math.floor(n)).padStart(2,'0'),clk=m=>{m=(360+m)%1440;return pad(m/60)+':'+pad(m%60)},hr=()=>((360+S.t)/60)%24;
+function note(m){logs.push(m);if(logs.length>4)logs.shift();$('log').innerHTML=logs.join('<br>')}
+function xp(n){S.xp+=n;while(S.xp>=need(S.lvl)){S.xp-=need(S.lvl);S.lvl++;let u=[];PUMPL.forEach((l,i)=>l==S.lvl&&i&&u.push(FN[i]+'-Säule'));BLD.forEach(d=>d.l==S.lvl&&u.push(d.n));if(S.lvl==50)u.push('Auto-Service');if(S.lvl==60)u.push('Auto-Nachbestellung');note('Level '+S.lvl+'! '+(u.length?'Neu: '+u.join(', '):''))}}
+function pop(v){S.pop=Math.max(0,Math.min(100,S.pop+v))}
+function spawn(){if(cars.filter(c=>c.st=='wait').length>=6)return;const av=[0,1,2].filter(f=>S.pump[f]),f=av[Math.random()*av.length|0],pay=ref(f)*(.85+Math.random()*.4)*(1+(S.pop-50)/400);
+ if(S.sell[f]>pay){pop(-.3);if(Math.random()<.4)note('Ein Kunde fährt vorbei: '+FN[f]+' zu teuer');return}
+ const ty=S.lvl>=10&&Math.random()<.3?2:Math.random()<.65?0:1,m=mkCar(ty,[0xd33,0x39c,0xeeb,0x3a6,0xf90,0x669,0xccc][Math.random()*7|0]);m.position.set(-60,0,10);m.rotation.y=Math.PI/2;sc.add(m);
+ cars.push({m,f,L:ty==2?60+Math.random()*30:20+Math.random()*30,pat:25,st:'wait',path:[],sp:6,h:[1,0],id:Math.random()})}
+function all(){return truck?[...cars,truck]:cars}
+function step(c,dt){const p=c.path[0];if(!p)return true;const P=c.m.position,dx=p[0]-P.x,dz=p[1]-P.z,d=Math.hypot(dx,dz);if(d<.06){c.path.shift();return !c.path.length}c.h=[dx/d,dz/d];
+ for(const o of all()){if(o===c)continue;const ex=o.m.position.x-P.x,ez=o.m.position.z-P.z,e=Math.hypot(ex,ez);if(e<3.4&&ex*c.h[0]+ez*c.h[1]>.6*e)return false}
+ const s=Math.min(c.sp*dt,d);P.x+=dx/d*s;P.z+=dz/d*s;let da=Math.atan2(dx,dz)-c.m.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));c.m.rotation.y+=da*Math.min(1,dt*8);return false}
+function kill(c){sc.remove(c.m);c.m.traverse(o=>o.geometry&&o.geometry.dispose())}
+function leader(){return cars.filter(c=>c.st=='wait')[0]}
+function why(c,f){if(!c)return'Kein Auto wartet.';if(!S.pump[c.f])return'Keine Säule für '+FN[c.f];if(S.tank[c.f]<=0)return FN[c.f]+' ist ausverkauft: bitte bestellen (Lager).';if(pumpCar[c.f])return'Die '+FN[c.f]+'-Säule ist belegt.';if(f!==undefined&&f!==c.f)return'Das erste Auto braucht '+FN[c.f]+', nicht '+FN[f]+'.';return''}
+function serve(f){const c=leader(),w=why(c,f);if(w){note(w);return}if(c.m.position.x>-8.5){note('Das Auto ist noch nicht an der Einfahrt.');return}
+ c.st='go';pumpCar[c.f]=c;c.path=[[-9,7],[PX[c.f],7],[PX[c.f],3.2]]}
+function finish(c){const L=Math.min(c.L,S.tank[c.f]+c.done),pr=S.sell[c.f]*L;let ex=0;BLD.forEach(d=>{if(S.b[d.id])ex+=d.e});if(S.b.wc)S.clean=Math.max(0,S.clean-.8);
+ S.money+=pr+ex;S.ds.rev+=pr+ex;S.ds.cust++;xp(10+Math.round(pr/10));pumpCar[c.f]=null;c.st='out';c.path=[[PX[c.f],-5],[9,-5],[9,10],[70,10]];
+ const q=c.pat/25;if(q>.5){pop(.8);note('Zufriedener Kunde ('+FN[c.f]+', '+L.toFixed(0)+' L, '+pr.toFixed(2)+' EUR)')}else{pop(.3);note('Kunde war lange ungeduldig')}}
+function endDay(){const fix=15+S.pump.reduce((a,b)=>a+b*10,0)+BLD.reduce((a,d)=>a+(S.b[d.id]?d.u:0),0)+(S.auto?S.staff*150:0);S.money-=fix;S.ds.fix=fix;let rp='';if(S.debt>0){const r=Math.min(S.debt,200);if(S.money>=r){S.money-=r;S.debt-=r;rp='<tr><td>Kredit-Rate</td><td>-'+r+'</td></tr>'}}
+ for(let f=0;f<3;f++){const o=S.mk[f];S.mk[f]=Math.max(BASE[f]*.7,Math.min(BASE[f]*1.4,o*(1+(Math.random()-.5)*.12)));S.trend[f]=S.mk[f]-o}
+ const d=S.ds,gain=d.rev-d.buy-d.build-fix;modalOpen=true;$('modal').style.display='flex';
+ $('mc').innerHTML=`<h3>Tagesbericht Tag ${S.day}</h3><table><tr><td>Bediente Kunden</td><td>${d.cust}</td></tr><tr><td>Verloren / vorbeigefahren</td><td>${d.lost}</td></tr><tr><td>Lieferungen erledigt</td><td>${d.del}</td></tr><tr><td>Umsatz</td><td>${d.rev.toFixed(0)}</td></tr><tr><td>Kraftstoffeinkauf</td><td>-${d.buy.toFixed(0)}</td></tr><tr><td>Bau</td><td>-${d.build}</td></tr><tr><td>Betrieb (Strom, Unterhalt, Personal)</td><td>-${fix}</td></tr>${rp}<tr><td><b>Gewinn</b></td><td><b>${gain.toFixed(0)}</b></td></tr><tr><td>Beliebtheit</td><td>${S.pop.toFixed(0)} / 100</td></tr></table>${S.money<0?'<p class="w">Dein Konto ist im Minus! Nimm im Tab Finanzen einen Kredit auf, senke Kosten oder passe Preise an.</p>':''}<button class="b g" onclick="closeM()">Nächster Tag</button>`;
+ S.day++;S.t=0;S.ds={rev:0,buy:0,build:0,fix:0,cust:0,lost:0,del:0};xp(20);save()}
+window.closeM=()=>{modalOpen=false;$('modal').style.display='none'};
+function tick(dt){S.t+=dt*6;if(S.t>=1440)endDay();const h=hr(),dayf=h>=6&&h<10?1.2:h>=10&&h<16?1:h>=16&&h<21?1.3:.4;
+ let base=38;BLD.forEach(d=>{if(S.b[d.id])base+=d.p});if(S.b.wc)base+=(S.clean-70)*.1;pop((base-S.pop)*.01*dt);
+ spawnT-=dt;if(spawnT<=0){const rate=(.5+S.pop/100)*dayf*Math.min(2,1+S.lvl*.02)*(1+.15*S.pump.reduce((a,b)=>a+b,0));spawn();spawnT=12/rate*(.7+Math.random()*.6)}
+ // Autos
+ let qi=0;const ld=leader();
+ cars.forEach(c=>{if(c.st=='wait'){c.path=[[-9-3.4*qi,10]];qi++;step(c,dt);if(c===ld&&c.m.position.x>-9.3){c.pat-=dt*(S.tank[c.f]<=0||!S.pump[c.f]?3:1);if(c.pat<=0){c.st='out';c.path=[[70,10]];S.ds.lost++;pop(-2);note('Kunde frustriert weggefahren'+(S.tank[c.f]<=0?' (ausverkauft!)':''))}}}
+  else if(c.st=='go'){if(step(c,dt)){c.st='fuel';c.m.rotation.y=Math.PI;c.t=0;c.done=0}}
+  else if(c.st=='fuel'){const tt=6/(1+.15*S.staff*(S.auto?1:0));c.t+=dt;const L=Math.min(c.L,S.tank[c.f]+c.done),p=Math.min(1,c.t/tt),nd=L*p,dd=nd-c.done;S.tank[c.f]-=dd;c.done=nd;c.m.userData.bar.scale.x=Math.max(.001,p);if(p>=1)finish(c)}
+  else if(step(c,dt)){kill(c);c.dead=1}});cars=cars.filter(c=>!c.dead);
+ // Lieferungen
+ if(!truck){const o=S.orders.find(o=>o.eta<=abs());if(o){S.orders.splice(S.orders.indexOf(o),1);const m=mkTruck();m.position.set(70,0,12);m.rotation.y=-Math.PI/2;sc.add(m);truck={m,o,st:'go',path:[[12.5,12],[12.5,-3+3*o.f]],sp:5,h:[-1,0]};note('Lieferwagen ('+FN[o.f]+') ist angekommen')}}
+ else if(truck.st=='go'){if(step(truck,dt)){truck.st='un';truck.t=0;truck.m.rotation.y=Math.PI}}
+ else if(truck.st=='un'){truck.t+=dt;if(truck.t>6){S.tank[truck.o.f]=Math.min(S.cap[truck.o.f],S.tank[truck.o.f]+truck.o.q);S.ds.del++;note('Entladen: +'+truck.o.q+' L '+FN[truck.o.f]);truck.st='out';truck.path=[[12.5,12],[75,12]]}}
+ else if(step(truck,dt)){kill(truck);truck=null}
+ // Auto-Service
+ if(S.lvl>=50&&S.auto&&S.staff>0){autoT-=dt;if(autoT<=0){autoT=3/S.staff;const l=leader();if(l&&!why(l)&&l.m.position.x<-8.5)serve()}}
+ if(S.lvl>=60&&S.re){[0,1,2].forEach(f=>{if(S.pump[f]&&S.tank[f]<S.cap[f]*.25&&!S.orders.some(o=>o.f==f)){const q=Math.min(200,S.cap[f]-S.tank[f]),p=S.mk[f]*SUP[1].p*q;if(S.money>=p){order(f,1,q,1)}}})}
+ TK.forEach((l,f)=>{const r=S.tank[f]/S.cap[f];l.scale.y=Math.max(.01,r*2.4);l.position.y=r*1.2});
+ saveT+=dt;if(saveT>10){saveT=0;save()}}
+function order(f,s,q,au){const sp=SUP[s],p=S.mk[f]*sp.p*q,pend=S.orders.filter(o=>o.f==f).reduce((a,o)=>a+o.q,0);if(q<sp.min||q>S.cap[f]-S.tank[f]-pend||S.money<p)return;S.money-=p;S.ds.buy+=p;S.orders.push({f,q,s,eta:abs()+sp.t*(Math.random()>sp.r?1.5:1)});note((au?'Auto-':'')+'Bestellung: '+q+' L '+FN[f]+' (-'+p.toFixed(0)+' EUR)');save()}
+// ---------- Oberfläche ----------
+const TABS={preise:'Preise',lager:'Lager',bau:'Bauen',pers:'Personal',fin:'Finanzen',menu:'Menü'};
+$('tabs').innerHTML=Object.keys(TABS).map(k=>`<button class="b" onclick="A('tab','${k}')">${TABS[k]}</button>`).join('');
+const TUT=['Willkommen! Du leitest die Tankstelle. Ziehen = Karte verschieben, Mausrad oder Pinch = Zoom (rein und raus), Rechtsklick/Shift+Ziehen oder zwei Finger drehen = Ansicht drehen und kippen.','Die schwebenden Symbole auf der Karte zeigen alles, was du anklicken oder bauen kannst: grün = jetzt bauen, gelb = zu wenig Geld, grau = noch gesperrt. Tippe ein Symbol an für Details und zum Bauen.','Ein Auto wartet vorn in der Schlange. Tippe das Auto oder die Säule an (oder drücke Bedienen), um den Verkauf zu starten.','Im Tab Lager siehst du deinen Tank. Der Vorrat ist begrenzt: bestelle rechtzeitig, der Lieferwagen braucht Zeit.','Im Tab Preise stellst du den Verkaufspreis ein. Zu teuer vertreibt Kunden, zu billig bringt Verlust.','Sammle Erfahrung, steige auf und baue aus. Ab Level 50 gibt es Auto-Service. Viel Erfolg!'];
+function tut(i){S.tut=i;const m=$('msg');if(i>=TUT.length){m.style.display='none';save();return}m.style.display='block';m.innerHTML=TUT[i]+'<br><button class="b g" onclick="tut('+(i+1)+')">'+(i==TUT.length-1?'Los':'Weiter')+'</button><button class="b" onclick="tut(99)">Überspringen</button>'}
+window.tut=tut;
+function money(v){return v.toFixed(2)}
+function buildBtn(d){if(S.b[d.id])return'<td>gebaut</td>';return`<td><button class="b" ${S.lvl<d.l||S.money<d.c?'disabled':''} onclick="A('buy','${d.id}')">${d.c}</button></td>`}
+function render(){const p=$('pc');let h='';
+ if(tab=='preise'){h='<h4>Verkaufspreise</h4>';for(let f=0;f<3;f++){if(!S.pump[f])continue;const r=S.sell[f]/ref(f),bp=S.mk[f]*SUP[1].p;h+=`<div><b>${FN[f]}</b> Markt-Einkauf ${money(bp)} ${S.trend[f]>0?'(steigt)':S.trend[f]<0?'(sinkt)':''}<br>Verkauf <button class="b" onclick="A('sell',${f},-.05)">-</button><b>${money(S.sell[f])}</b><button class="b" onclick="A('sell',${f},.05)">+</button> Gewinn/L ${money(S.sell[f]-bp)}<br>Nachfrage: ${r<.9?'hoch (günstig)':r<1.1?'normal':r<1.25?'sinkt (teuer)':'sehr niedrig (zu teuer)'}${S.sell[f]<bp?'<div class="w">Verlust pro Liter!</div>':''}</div>`}}
+ else if(tab=='lager'){h='<h4>Tanks</h4>';[0,1,2].forEach(f=>{if(S.pump[f])h+=`${FN[f]}: ${S.tank[f].toFixed(0)}/${S.cap[f]} L<progress max="${S.cap[f]}" value="${S.tank[f]}"></progress>`});
+  const o=ORD,sp=SUP[o.s],pr=S.mk[o.f]*sp.p*o.q,pend=S.orders.filter(x=>x.f==o.f).reduce((a,x)=>a+x.q,0),free=S.cap[o.f]-S.tank[o.f]-pend,ok=o.q>=sp.min&&o.q<=free&&S.money>=pr;
+  h+='<h4>Bestellung</h4>'+[0,1,2].filter(f=>S.pump[f]).map(f=>`<button class="b ${o.f==f?'on':''}" onclick="A('of',${f})">${FN[f]}</button>`).join('')+'<br>'+SUP.map((s,i)=>`<button class="b ${o.s==i?'on':''}" onclick="A('os',${i})">${s.n}</button>`).join('')+`<br>Menge <button class="b" onclick="A('oq',-50)">-50</button><b>${o.q} L</b><button class="b" onclick="A('oq',50)">+50</button><br>Preis ${money(S.mk[o.f]*sp.p)}/L, gesamt <b>${money(pr)}</b> (wird jetzt abgebucht)<br>Lieferzeit ca. ${(sp.t/60).toFixed(1)} h, Ankunft ca. ${clk(abs()+sp.t-1440*Math.floor((abs()+sp.t)/1440)+0)} Uhr, Zuverlässigkeit ${sp.r*100|0} %<br>Freie Kapazität: ${free.toFixed(0)} L, Mindestmenge ${sp.min} L${o.q>free?'<div class="w">Passt nicht in den Tank!</div>':''}<br><button class="b g" ${ok?'':'disabled'} onclick="A('order')">Bestellen</button><h4>Unterwegs</h4>`+(S.orders.length?S.orders.map(x=>`${x.q} L ${FN[x.f]}, in ca. ${Math.max(0,x.eta-abs()).toFixed(0)} Min`).join('<br>'):'keine')}
+ else if(tab=='bau'){h='<h4>Ausbau</h4><table>';for(let f=1;f<3;f++)h+=`<tr><td>${FN[f]}-Zapfsäule (Lv ${PUMPL[f]})</td>${S.pump[f]?'<td>gebaut</td>':`<td><button class="b" ${S.lvl<PUMPL[f]||S.money<PUMPC[f]?'disabled':''} onclick="A('pump',${f})">${PUMPC[f]}</button></td>`}</tr>`;
+  const cc=Math.round(250*S.cap[0]/200);h+=`<tr><td>Tanks +200 L (Lv 2)</td><td><button class="b" ${S.lvl<2||S.money<cc||S.cap[0]>=2000?'disabled':''} onclick="A('cap')">${cc}</button></td></tr>`;
+  BLD.forEach(d=>h+=`<tr><td>${d.n} (Lv ${d.l})<br><small>Unterhalt ${d.u}/Tag, +${d.p} Beliebtheit${d.e?', +'+d.e+' pro Kunde':''}</small></td>${buildBtn(d)}</tr>`);h+='</table>';
+  if(S.b.wc)h+=`<h4>Toiletten</h4>Sauberkeit ${S.clean.toFixed(0)} %<br><button class="b" ${S.money<10?'disabled':''} onclick="A('clean')">Reinigen (10)</button>`}
+ else if(tab=='pers'){h=S.lvl<50?'<p>Personal und Auto-Service werden mit Level 50 freigeschaltet (aktuell Level '+S.lvl+'). Bis dahin bedienst du Kunden per Klick.</p>':`<p>Servicekräfte: <b>${S.staff}</b> (150 EUR/Tag je Kraft)</p><button class="b" ${S.staff>=4||S.money<150?'disabled':''} onclick="A('hire',1)">Einstellen</button><button class="b r" ${S.staff?'':'disabled'} onclick="A('hire',-1)">Entlassen</button><br><button class="b ${S.auto?'g':''}" onclick="A('auto')">Auto-Service: ${S.auto?'AN':'AUS'}</button><p>Jede Kraft bedient schneller. Preise, Bestellungen und Ausbau bleiben deine Aufgabe.</p>`+(S.lvl>=60?`<button class="b ${S.re?'g':''}" onclick="A('re')">Auto-Nachbestellung (unter 25 %): ${S.re?'AN':'AUS'}</button>`:'<p>Auto-Nachbestellung ab Level 60.</p>')}
+ else if(tab=='fin'){const d=S.ds,fx=15+S.pump.reduce((a,b)=>a+b*10,0)+BLD.reduce((a,x)=>a+(S.b[x.id]?x.u:0),0)+(S.auto?S.staff*150:0);h=`<h4>Heute</h4><table><tr><td>Umsatz</td><td>${d.rev.toFixed(0)}</td></tr><tr><td>Kraftstoffeinkauf</td><td>-${d.buy.toFixed(0)}</td></tr><tr><td>Bau</td><td>-${d.build}</td></tr><tr><td>Betriebskosten am Tagesende</td><td>-${fx}</td></tr></table><p>Kredit-Schuld: ${S.debt.toFixed(0)} (Rate 200/Tag)</p><button class="b" ${S.debt>4000?'disabled':''} onclick="A('loan')">Kredit +1000 (Rückzahlung 1150)</button>${S.money<fx+100?'<div class="w">Achtung: Geld reicht bald nicht für die Tageskosten.</div>':''}`}
+ else h=`<button class="b" onclick="A('exp')">Spielstand exportieren</button><button class="b" onclick="$('imp').click()">Importieren</button><input id="imp" type="file" hidden accept=".txt" onchange="A('imp',this)"><button class="b r" onclick="A('reset')">Neustart</button><p>Das Spiel speichert automatisch im Browser.</p>`;
+ p.innerHTML=h}
+window.A=(k,a,b)=>{if(k=='tab')tab=a;else if(k=='spd'){speed=speed==1?2:speed==2?4:1;$('bsp').textContent='Tempo x'+speed}
+ else if(k=='sell')S.sell[a]=Math.max(.3,+(S.sell[a]+b).toFixed(2));else if(k=='of'){ORD.f=a;ORD.q=Math.max(ORD.q,SUP[ORD.s].min)}else if(k=='os'){ORD.s=a;ORD.q=Math.max(ORD.q,SUP[a].min)}else if(k=='oq')ORD.q=Math.max(50,ORD.q+a);else if(k=='order')order(ORD.f,ORD.s,ORD.q);
+ else if(k=='pump'&&S.lvl>=PUMPL[a]&&S.money>=PUMPC[a]){S.money-=PUMPC[a];S.ds.build+=PUMPC[a];S.pump[a]=1;syncB();note(FN[a]+'-Säule gebaut. Bestelle jetzt Kraftstoff!')}
+ else if(k=='cap'){const c=Math.round(250*S.cap[0]/200);if(S.money>=c){S.money-=c;S.ds.build+=c;S.cap=S.cap.map(v=>v+200)}}
+ else if(k=='buy'){const d=BLD.find(x=>x.id==a);if(S.lvl>=d.l&&S.money>=d.c&&!S.b[a]){S.money-=d.c;S.ds.build+=d.c;S.b[a]=1;syncB();note(d.n+' gebaut')}}
+ else if(k=='clean'){S.money-=10;S.clean=100}else if(k=='hire')S.staff=Math.max(0,Math.min(4,S.staff+a));else if(k=='auto')S.auto=!S.auto?1:0;else if(k=='re')S.re=!S.re?1:0;
+ else if(k=='loan'){S.money+=1000;S.debt+=1150}
+ else if(k=='exp'){const u=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'text/plain'})),l=document.createElement('a');l.href=u;l.download='tankstelle-save.txt';l.click()}
+ else if(k=='imp'){const f=a.files[0];if(f)f.text().then(t=>{if(load(t)){syncB();save();note('Spielstand importiert')}else note('Datei ungültig')})}
+ else if(k=='reset'&&confirm('Wirklich neu starten? Der Spielstand geht verloren.')){S=S0();syncB(true);cars.forEach(kill);cars=[];pumpCar.fill(null);save();tut(0)}
+ render();hud();infoR()};
+function hud(){const q=cars.filter(c=>c.st=='wait').length,h=hr(),pt=h>=6&&h<11?'Morgen':h>=11&&h<17?'Mittag':h>=17&&h<22?'Abend':'Nacht';
+ $('h1').textContent='Geld '+S.money.toFixed(0)+' EUR';$('h2').textContent='Level '+S.lvl+' ('+S.xp+'/'+need(S.lvl)+' XP)';$('h3').textContent='Beliebtheit '+S.pop.toFixed(0)+'/100';
+ $('h4').textContent='Tag '+S.day+', '+clk(S.t)+' '+pt;$('h5').textContent='Kunden heute '+S.ds.cust+', wartend '+q;$('h6').textContent=[0,1,2].filter(f=>S.pump[f]).map(f=>FN[f][0]+' '+S.tank[f].toFixed(0)+'/'+S.cap[f]+(pumpCar[f]?' (belegt)':' (frei)')).join(' | ');
+ $('h1').style.color=S.money<100?'#ffb4a8':'#fff'}
+// Tag/Nacht
+function light(){const h=hr(),d=Math.max(0,Math.sin((h-6)/12*Math.PI)),n=1-Math.min(1,d*2.2);sc.background=new THREE.Color().setRGB(.04+.5*d,.06+.72*d,.12+.85*d);sc.fog=new THREE.Fog(sc.background,190,540);
+ hemi.intensity=.22+.5*d;sun.intensity=.12+.95*d;sun.position.set(CM.x+Math.cos((h-6)/12*Math.PI)*-30,12+30*d,CM.z+18);sun.target.position.set(CM.x,0,CM.z);WIN.forEach(w=>w.emissiveIntensity=.05+1.1*n);lamps.forEach(l=>l.intensity=(S.b.light?1.4:.7)*n*1.5)}
+// Schleife
+const clock=new THREE.Clock();let lastR=0;
+function loop(){requestAnimationFrame(loop);const dt=Math.min(.1,clock.getDelta());if(!paused&&!modalOpen)tick(dt*speed);keys(dt);setCam();anim(dt);light();R.render(sc,cam);uiT+=dt;if(uiT>.3){uiT=0;updSpots();infoR();hud();if(!(document.activeElement&&document.activeElement.tagName=='INPUT'))render()}}
+addEventListener('beforeunload',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+syncB(true);updSpots();render();hud();if(!S.tut||S.tut<TUT.length)tut(S.tut||0);loop();
+</script></body></html>
