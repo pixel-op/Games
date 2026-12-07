@@ -31,7 +31,7 @@ const D={slime:[14,55,8,14,1],bat:[8,115,6,11,1],skel:[30,70,12,16,2],witch:[26,
 const N=["slime","bat","skel","witch","imp","troll","dmage","hound","garg"],UW=[1,2,3,4,6,7,8,9,10];
 const NM={slime:["Schleimling","teilt sich beim Tod"],bat:["Fledermaus","schnell"],skel:["Skelett","zäher Nahkämpfer"],witch:["Hexe","hält Abstand und schießt"],imp:["Höllenkugel","feuert rote Kugeln"],troll:["Troll","langsam und sehr zäh"],dmage:["Dunkelmagier","kündigt Zauber an"],hound:["Höllenhund","springt nach Vorwarnung"],garg:["Gargoyle","nur mit offenen Flügeln verwundbar"]};
 const SH={witch:[3.2,.7,1,0,150,200,320,9],imp:[3.6,.8,1,0,125,230,330,12],dmage:[4.2,1,3,.28,165,320,430,11]};
-const WN=["Schwert","Bogen","Granatwerfer","AK"],WR=[0,20,500,5000];
+const WN=["Schwert","Bogen","Granatwerfer","AK"],WR=[0,20,100,250];
 const META=[{id:"hp",n:"Lebenskraft",d:"+10 Startleben",max:10,cost:l=>4+3*l},{id:"dmg",n:"Kriegsschmiede",d:"+8% Schaden",max:10,cost:l=>5+4*l},{id:"xp",n:"Weisheit",d:"+8% Erfahrung",max:10,cost:l=>5+4*l},{id:"spd",n:"Windstiefel",d:"+4% Lauftempo",max:5,cost:l=>6+5*l}];
 const U=[["Klingenschärfe","+12% Schaden",8,h=>h.dm*=1.12],["Sturmhieb","+8% Angriffstempo (max. 2x)",6,h=>h.as=Math.min(2,h.as*1.08)],["Löwenherz","+15 max. Leben, heilt 30",5,h=>{h.mx+=15;h.hp=Math.min(h.mx,h.hp+30)}],["Windschritt","+5% Lauftempo",4,h=>h.sp*=1.05],["Heiltrank","Heilt 40% Leben",99,h=>h.hp=Math.min(h.mx,h.hp+h.mx*.4)]];
 const need=l=>6+Math.floor(l*3+l*l*.08);
